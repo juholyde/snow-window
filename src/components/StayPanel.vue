@@ -41,7 +41,13 @@ function setDriving(v: boolean) {
 const copied = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 async function copyPrompt() {
-  await navigator.clipboard.writeText(stayPrompt(props.trip, props.people))
+  const text = stayPrompt(props.trip, props.people)
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    window.prompt('Copy this prompt:', text)
+    return
+  }
   copied.value = true
   clearTimeout(copiedTimer)
   copiedTimer = setTimeout(() => (copied.value = false), 2500)

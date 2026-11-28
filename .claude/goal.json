@@ -252,14 +252,14 @@
       "id": "t17",
       "title": "Stays after agreement + calmer controls (Juho 2026-11-26): stay options with an AI prompt and paste-back once a trip is on; no native selects or date pickers",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "M",
       "milestone": "m1",
       "why": "The suggest form asked for a place before anyone agreed on dates; native dropdowns and date pickers clashed with the app.",
       "doneWhen": "Migration 20261126120000 live in the sandbox, app pushed, a stay pasted on the live site.",
       "dependsOn": [],
-      "note": "2026-11-26: migration 20261126120000 live (tables, gates, 6 functions checked; API sees them), app a40c90f deployed. Left: one real trip marked on with a pasted stay on the live site. 2026-11-27: full flow checked in demo mode with mock places (suggest, mark on, budget/driving, copy prompt, bad paste error, paste 3 STAY lines, vote, book, reopen keeps data, mobile 375px). Found and fixed: numbered '3. STAY' lines were dropped and trailing '**' kept. Left: Juho's own live try."
+      "note": "2026-11-26: migration 20261126120000 live (tables, gates, 6 functions checked; API sees them), app a40c90f deployed. Left: one real trip marked on with a pasted stay on the live site. 2026-11-27: full flow checked in demo mode with mock places (suggest, mark on, budget/driving, copy prompt, bad paste error, paste 3 STAY lines, vote, book, reopen keeps data, mobile 375px). Found and fixed: numbered '3. STAY' lines were dropped and trailing '**' kept. Left: Juho's own live try. 2026-11-28: live run by Claude on the real site (crew 't17 test crew (delete me)'): mark days, suggest, mark on, paste 3 STAY lines, remove, vote, book, reload keeps the booking. Found: Copy prompt failed silently when the clipboard was denied; now falls back to window.prompt like the other copy buttons. Not fixed: pasting the same STAY lines twice adds duplicates (× removes them)."
     },
     {
       "id": "t18",
@@ -745,7 +745,7 @@
       "result": "81eb6d6: home city picker in the profile, area toggles in the crew sheet (any member, at least one), resort chips, forecast menu and Resorts tab filtered by crew areas, 'From <city>: km · drive/fly' line, and a collapsed 'How far for each of you' list on trip cards. 82 tests; checked at 390px (child) and on desktop (lead). App push waits for Juho's live push of 20261128120000"
     }
   ],
-  "next": "t17",
+  "next": "t35",
   "questions": [
     {
       "question": "Season range",
