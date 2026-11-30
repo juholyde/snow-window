@@ -743,9 +743,55 @@
         "t47"
       ],
       "result": "81eb6d6: home city picker in the profile, area toggles in the crew sheet (any member, at least one), resort chips, forecast menu and Resorts tab filtered by crew areas, 'From <city>: km · drive/fly' line, and a collapsed 'How far for each of you' list on trip cards. 82 tests; checked at 390px (child) and on desktop (lead). App push waits for Juho's live push of 20261128120000"
+    },
+    {
+      "id": "t49",
+      "title": "Phone first-run: mark-days hint and scroll to the action",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 5,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30 P1: phones hide every hint and nextStep goes silent once a trip is on, so new joiners never learn to mark days",
+      "doneWhen": "On a 390px phone a person with 0 days sees a short mark-days hint even when a trip is on, and the board opens scrolled to the first trip or overlap"
+    },
+    {
+      "id": "t50",
+      "title": "One meaning for orange across Board and Suggest",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30 P1: orange means everyone free, fresh snow and your pick depending on the view",
+      "doneWhen": "Everyone-free uses one encoding in both views, fresh snow has its own non-orange glyph, and the key shows You vs others"
+    },
+    {
+      "id": "t51",
+      "title": "Day strip shows only the crew's regions; drop Scopely break",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "why": "Critique 2026-11-30 P2: App.vue weather uses RESORTS not allowed (t48 regression); a private key date shows to everyone",
+      "doneWhen": "Day details list only resorts in the crew's areas, and KEY_DATES no longer holds the Scopely winter break"
+    },
+    {
+      "id": "t52",
+      "title": "Trip card distill, undo toasts, overlap warning",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "why": "Critique 2026-11-30 P2s: on-trip card has 6 footer buttons; cancel/remove act with no undo; overlapping trips allowed",
+      "doneWhen": "On card has one primary action plus More; cancel trip, remove stay and remove car offer undo; the trip form warns about overlapping trips"
     }
   ],
-  "next": "t35",
+  "next": "t49",
   "questions": [
     {
       "question": "Season range",
