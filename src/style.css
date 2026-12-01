@@ -731,7 +731,8 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
   .person-name .days-part { display: none; }
   .trip-nudge { margin-bottom: 6px; padding: 6px 10px; gap: 8px; font-size: 13px; line-height: 1.2; }
   .board-top { padding: 4px 8px; }
-  .board-hint { display: none; }
+  .board-hint { padding: 6px 10px; font-size: 12px; }
+  .board-hint .hint-more { display: none; }
 }
 
 /* Primary controls are at least 40px tall on phones and touch screens; desktop keeps its tighter sizes. */

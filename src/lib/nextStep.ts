@@ -23,8 +23,8 @@ export function nextStep(s: CrewState): Step | null {
     return { kind: 'answer', text, button: 'Answer' }
   }
   if (s.people < 2) return null
-  if (s.trips.some((t) => t.status === 'on')) return null
   if (!s.iMarked) return { kind: 'mark', text: 'Mark the days you are free: tap your row below.', button: null }
+  if (s.trips.some((t) => t.status === 'on')) return null
   if (s.marked < 2) return { kind: 'nudge', text: 'Waiting for the others to mark their days.', button: 'Copy invite link' }
   if (s.trips.some((t) => t.status === 'open')) return null
   if (s.hasWindow) return { kind: 'suggest', text: 'You share free days. Suggest a trip.', button: 'Suggest a trip' }

@@ -24,6 +24,10 @@ describe('nextStep', () => {
     expect(kind({ waiting: 2, trips: [{ status: 'on' }], iMarked: false })).toBe('answer')
   })
 
+  it('asks a new joiner to mark days even with a trip on', () => {
+    expect(kind({ iMarked: false, marked: 1, trips: [{ status: 'on' }] })).toBe('mark')
+  })
+
   it('hides once a trip is on or while an open one is answered', () => {
     expect(kind({ trips: [{ status: 'on' }] })).toBeNull()
     expect(kind({ trips: [{ status: 'open' }] })).toBeNull()

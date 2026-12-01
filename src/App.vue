@@ -157,7 +157,12 @@ async function refresh() {
     lastLoadError = ''
     if (first) {
       await nextTick()
-      const begin = todayLocal() > SEASON.start && todayLocal() <= SEASON.end ? todayLocal() : SEASON.start
+      const today = todayLocal()
+      const inSeason = today > SEASON.start && today <= SEASON.end
+      // Open on the crew's action: the next live trip, else the first day everyone is free, else today.
+      const upcoming = trips.value.filter((t) => t.status !== 'cancelled' && t.end >= today).sort((a, b) => a.start.localeCompare(b.start))[0]
+      const shared = bestWindows(SEASON, counts.value, marked.value).windows.filter((w) => w.end >= today).sort((a, b) => a.start.localeCompare(b.start))[0]
+      const begin = upcoming?.start ?? shared?.start ?? (inSeason ? today : SEASON.start)
       timeline.value?.scrollToDay(begin, false)
     }
   } catch (e) {
@@ -704,8 +709,9 @@ onBeforeUnmount(() => {
             <button type="button" class="primary" @click="copyInvite">Copy invite link</button>
           </section>
           <p v-else class="board-hint">
-            Tap or drag across your row to mark free days; they're the same in every crew. Tap any day for who's free and the snow.
-            <em>Snow windows</em> lists the best stretches.
+            Tap or drag across your row to mark free days.
+            <span class="hint-more">They're the same in every crew. Tap any day for who's free and the snow.
+            <em>Snow windows</em> lists the best stretches.</span>
           </p>
         </div>
 
