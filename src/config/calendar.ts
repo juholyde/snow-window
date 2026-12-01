@@ -23,5 +23,5 @@ export const HOLIDAYS: Holiday[] = [
 
 export type KeyDate = { start: Day; end: Day; name: string }
 
-/** Dates Juho picked to highlight. Add more here. */
-export const KEY_DATES: KeyDate[] = [{ start: '2026-12-28', end: '2026-12-31', name: 'Scopely winter break' }]
+/** Dates the whole crew should see highlighted. Keep personal dates (one person's work break) out: everyone sees these. */
+export const KEY_DATES: KeyDate[] = []

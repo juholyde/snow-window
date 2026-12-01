@@ -516,7 +516,7 @@ const focusInfo = computed(() => {
   const d = focused.value
   if (!d) return null
   const free = people.value.filter((p) => p.days.includes(d))
-  const weather = RESORTS.flatMap((r) => {
+  const weather = allowed.value.flatMap((r) => {
     const w = forecasts.value?.[r.id]?.[d]
     return w ? [{ resort: r, w }] : []
   }).sort((a, b) => b.w.snowCm - a.w.snowCm)

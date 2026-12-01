@@ -49,9 +49,9 @@ describe('paint', () => {
   })
 })
 
-it('marks weekends, holidays and key dates', () => {
+it('marks weekends and holidays', () => {
   expect(markDay('2026-12-26')).toEqual({ weekend: true, holiday: 'Sant Esteve (Catalonia)' })
-  expect(markDay('2026-12-29')).toEqual({ weekend: false, keyDate: 'Scopely winter break' })
+  expect(markDay('2026-12-29')).toEqual({ weekend: false })
 })
 
 it('rejects days outside the season or malformed', () => {
