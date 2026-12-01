@@ -787,11 +787,12 @@
       "id": "t52",
       "title": "Trip card distill, undo toasts, overlap warning",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "why": "Critique 2026-11-30 P2s: on-trip card has 6 footer buttons; cancel/remove act with no undo; overlapping trips allowed",
-      "doneWhen": "On card has one primary action plus More; cancel trip, remove stay and remove car offer undo; the trip form warns about overlapping trips"
+      "doneWhen": "On card has one primary action plus More; cancel trip, remove stay and remove car offer undo; the trip form warns about overlapping trips",
+      "result": "Card footer is one primary + More menu; Undo toast for cancel trip (status restored) and remove place/car (deferred commit, so votes and seats survive); Suggest form warns on overlapping trips. 91 tests. Commit 320b6d7."
     }
   ],
   "next": "t35",
