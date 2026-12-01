@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { SEASON } from '../config/calendar'
 import type { Resort } from '../config/resorts'
+import AppIcon from './AppIcon.vue'
 import { type Day, formatLong } from '../lib/dates'
 import { type Person, stretchPicks } from '../lib/overlap'
 import { type Range, span } from '../lib/selection'
@@ -161,8 +162,9 @@ const waiting = computed(
         />
         <div class="suggest-legend">
           <span><i class="sw sw-option" /> Someone's free</span>
-          <span><i class="sw sw-fresh" /> Everyone's free</span>
+          <span><i class="sw sw-all" /> Everyone's free</span>
           <span><i class="sw sw-picked" /> Your pick</span>
+          <span><i class="sw sw-fresh"><AppIcon name="snow" :size="10" /></i> Fresh snow</span>
         </div>
         <section v-if="best.length" class="best-picks" aria-label="Best stretches">
           <h3>Best stretches <small>most people free first</small></h3>

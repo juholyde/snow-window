@@ -176,11 +176,13 @@ const stopDay = computed<Day | null>(() => {
   return props.days.includes(today) ? today : (props.days[0] ?? null)
 })
 const tabStop = (d: Day) => (d === stopDay.value ? 0 : -1)
-const dayState = (p: Person, d: Day) => `${formatLong(d)}, ${p.days.includes(d) ? 'free' : 'not marked'}, ${props.counts.get(d) ?? 0} of ${total.value} free`
+const freeText = (d: Day) => `${props.counts.get(d) ?? 0} of ${total.value} free${heat(d) === 'all' ? ', everyone free' : ''}`
+const isFresh = (d: Day) => (props.forecast?.[d]?.snowCm ?? 0) >= 5
+const dayState = (p: Person, d: Day) => `${formatLong(d)}, ${p.days.includes(d) ? 'free' : 'not marked'}, ${freeText(d)}`
 const pickState = (d: Day) => {
   const r = lit.value
   const picked = r !== null && d >= r.start && d <= r.end
-  return `${formatLong(d)}, ${picked ? 'in your trip, ' : ''}${props.counts.get(d) ?? 0} of ${total.value} free`
+  return `${formatLong(d)}, ${picked ? 'in your trip, ' : ''}${freeText(d)}`
 }
 
 // Shift+Arrow paints (or picks) a range like a drag; releasing Shift commits it.
@@ -358,7 +360,7 @@ defineExpose({ scrollToDay })
           :tabindex="tabStop(d)"
           :class="[columnClass(d), heat(d)]"
           :data-day="d"
-          :aria-label="`${formatLong(d)}: ${counts.get(d) ?? 0} of ${total} free`"
+          :aria-label="`${formatLong(d)}: ${freeText(d)}`"
           @click="focus(d)"
         >
           <AppIcon v-if="heat(d) === 'all'" name="check" :size="16" />
@@ -385,12 +387,13 @@ defineExpose({ scrollToDay })
           role="gridcell"
           data-row="forecast"
           :tabindex="tabStop(d)"
-          :class="[columnClass(d), { fresh: (forecast?.[d]?.snowCm ?? 0) >= 5, none: !forecast?.[d] }]"
+          :class="[columnClass(d), { fresh: isFresh(d), none: !forecast?.[d] }]"
           :data-day="d"
-          :aria-label="forecast?.[d] ? `${formatLong(d)}: ${forecast[d].kind}, ${forecast[d].snowCm} cm snow, ${forecast[d].tMin} to ${forecast[d].tMax} °C` : `${formatLong(d)}: no forecast yet`"
+          :aria-label="forecast?.[d] ? `${formatLong(d)}: ${forecast[d].kind}, ${forecast[d].snowCm} cm snow, ${forecast[d].tMin} to ${forecast[d].tMax} °C${isFresh(d) ? ', fresh snow' : ''}` : `${formatLong(d)}: no forecast yet`"
           @click="focus(d)"
         >
           <template v-if="forecast?.[d]">
+            <AppIcon v-if="isFresh(d)" name="snow" :size="10" class="fresh-flake" />
             <AppIcon :name="forecast[d].kind" :size="16" />
             <span v-if="forecast[d].snowCm" class="fc-snow">{{ forecast[d].snowCm }}</span>
             <span v-else class="fc-temp">{{ forecast[d].tMax }}°</span>
@@ -421,9 +424,9 @@ defineExpose({ scrollToDay })
             :aria-label="pickState(d)"
             :class="[columnClass(d), slotClass(d)]"
             :data-day="d"
-            :title="`${counts.get(d) ?? 0} of ${total} free`"
+            :title="freeText(d)"
           >
-            <span class="slot" />
+            <span class="slot"><AppIcon v-if="heat(d) === 'all'" name="check" :size="16" /></span>
           </div>
         </div>
         </div>

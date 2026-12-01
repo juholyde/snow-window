@@ -19,6 +19,8 @@
   --orange: #ff9569;
   --orange-deep: #9b351a;
   --orange-wash: #fff0df;
+  /* Fresh snow: a cool frost tint plus a snowflake glyph; orange is reserved for "everyone free". */
+  --frost: #d9e0f7;
 
   --berry: oklch(53% 0.19 14);
   --berry-wash: oklch(95.5% 0.025 14);
@@ -120,8 +122,9 @@ body { overflow: hidden; }
 .sw-holiday { background: var(--berry-wash); box-shadow: inset 0 0 0 1.5px var(--berry); }
 .sw-key { background: repeating-linear-gradient(135deg, var(--lilac-wash) 0 3px, var(--lilac-stripe) 3px 6px); box-shadow: inset 0 0 0 1.5px var(--lilac); }
 .sw-free { background: var(--glacier); }
+.sw-others { background: var(--glacier-soft); }
 .sw-all { background: var(--orange); }
-.sw-fresh { background: var(--orange-wash); box-shadow: inset 0 0 0 1.5px var(--orange); }
+.sw-fresh { display: inline-grid; place-items: center; background: var(--frost); color: var(--ink); }
 
 /* Board */
 .board { display: flex; flex-direction: column; min-height: 0; background: var(--snow-1); border: 1px solid var(--snow-3); border-radius: var(--radius); box-shadow: 0 18px 40px -28px oklch(24% 0.05 255 / 0.45); overflow: hidden; }
@@ -210,7 +213,7 @@ body { overflow: hidden; }
 .row.editable .cell:hover { box-shadow: inset 0 0 0 2px var(--glacier-soft); }
 .cell.free { background: var(--glacier); box-shadow: inset 1px 0 0 oklch(100% 0 0 / 0.25); }
 .row:not(.editable) .cell.free { background: var(--glacier-soft); }
-.cell.lit:not(.free), .day-head.lit { background: var(--orange-wash); }
+.cell.lit:not(.free), .day-head.lit { background: color-mix(in oklch, var(--ink) 9%, transparent); }
 
 .overlap-name { background: var(--snow-0); }
 .overlap-row .cell { display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ink-2); }
@@ -227,7 +230,9 @@ body { overflow: hidden; }
 .resort-pick .pick-button { width: 100%; justify-content: space-between; padding: 0; color: var(--ink); font-size: 14px; }
 .forecast-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--ink-2); font-size: 11px; font-weight: 650; }
 .forecast-cell.none { background-image: radial-gradient(circle, var(--snow-3) 1px, transparent 1.2px); background-size: 8px 8px; }
-.forecast-cell.fresh { background: var(--orange-wash); color: var(--orange-deep); }
+.forecast-cell { position: relative; }
+.forecast-cell.fresh { background: var(--frost); color: var(--ink); font-weight: 800; }
+.fresh-flake { position: absolute; top: 2px; right: 2px; }
 .fc-snow::after { content: 'cm'; font-size: 9px; margin-left: 1px; }
 
 
@@ -321,7 +326,7 @@ body { overflow: hidden; }
 .suggest-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 12px; border-top: 1px solid var(--snow-3); font-size: 12px; color: var(--ink-2); }
 .suggest-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw-option { background: var(--glacier-wash); box-shadow: inset 0 0 0 1px var(--glacier-soft); }
-.sw-picked { background: var(--orange); }
+.sw-picked { background: var(--snow-1); box-shadow: inset 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink); }
 .best-picks { padding: 10px 12px 12px; border-top: 1px solid var(--snow-3); }
 .best-picks h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
 .best-picks h3 small { font-weight: 500; color: var(--ink-2); }
@@ -329,26 +334,29 @@ body { overflow: hidden; }
 .pick { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border: 1px solid var(--snow-3); border-radius: 8px; background: var(--snow-0); font-size: 13px; text-align: left; }
 .pick:hover { border-color: var(--orange); }
 .pick small { font-size: 11px; color: var(--ink-2); }
-.pick.on { background: var(--orange-wash); border-color: var(--orange); }
+.pick.on { background: var(--snow-1); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .answer-view { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); align-content: start; grid-auto-rows: max-content; gap: 12px; }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--orange-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .timeline.picking .cell, .timeline.picking .day-head { cursor: pointer; }
-.pick-name { background: var(--orange-wash); }
+.pick-name { background: var(--snow-0); }
 .pick-name, .pick-row .cell { height: 60px; }
 .pick-cell { position: relative; cursor: pointer; touch-action: pan-x; }
 .pick-cell .slot { position: absolute; inset: 12px 3px; border-radius: 8px; transition: background-color 120ms ease-out; }
 .pick-cell.option .slot { background: var(--glacier-wash); box-shadow: inset 0 0 0 1px var(--glacier-soft); }
-.pick-cell.best .slot { background: var(--orange-wash); box-shadow: inset 0 0 0 1.5px var(--orange); }
+.pick-cell.best .slot { display: grid; place-items: center; background: var(--orange); color: var(--ink); }
 .pick-cell:hover .slot { box-shadow: inset 0 0 0 2px var(--orange-deep); }
-.pick-cell.picked .slot { left: 0; right: 0; border-radius: 0; background: var(--orange); box-shadow: none; }
-.pick-cell.picked.pstart .slot { left: 3px; border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
-.pick-cell.picked.pend .slot { right: 3px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.pick-cell.picked .slot { top: 8px; bottom: 8px; left: 0; right: 0; border-radius: 0; box-shadow: inset 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink); }
+.pick-cell.picked:not(.option) .slot { background: var(--snow-1); }
+.pick-cell.picked.pstart .slot { left: 3px; border-top-left-radius: 8px; border-bottom-left-radius: 8px; box-shadow: inset 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink), inset 3px 0 0 var(--ink); }
+.pick-cell.picked.pend .slot { right: 3px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; box-shadow: inset 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink), inset -3px 0 0 var(--ink); }
+.pick-cell.picked.pstart.pend .slot { box-shadow: inset 0 0 0 3px var(--ink); }
 .timeline.picking .overlap-row .cell:hover { box-shadow: inset 0 0 0 2px var(--orange); }
-.timeline.picking .overlap-cell.lit { box-shadow: inset 0 0 0 2px var(--orange-deep); }
+.timeline.picking .overlap-cell.lit { box-shadow: inset 0 0 0 2px var(--ink); }
 
 .pick-summary { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .pick-row { display: flex; align-items: center; gap: 12px; }
+.row.pick-row { gap: 0; align-items: stretch; }
 .pick-row > div { flex: 1; min-width: 0; }
 .pick-place { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--snow-3); }
 .place-head { display: flex; align-items: center; gap: 10px; }
@@ -409,7 +417,7 @@ body { overflow: hidden; }
 .badge.off { background: var(--snow-2); color: var(--ink-2); }
 .trip-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 13px; color: var(--ink-2); }
 .snow-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--snow-2); font-weight: 650; }
-.snow-tag.fresh { background: var(--orange-wash); color: var(--orange-deep); }
+.snow-tag.fresh { background: var(--frost); color: var(--ink); }
 .trip-note { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-line; }
 .stay-later { margin: 0; }
 /* Where to stay (a trip that's on) */
@@ -546,7 +554,7 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .week li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 8px; font-size: 11px; font-weight: 650; color: var(--ink-2); }
 .week .wd { color: var(--ink-3); font-weight: 600; }
-.week li.fresh { background: var(--orange-wash); color: var(--orange-deep); }
+.week li.fresh { background: var(--frost); color: var(--ink); }
 .travel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .travel li { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 8px; background: var(--snow-0); min-width: 0; }
 .t-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: var(--snow-0); }
@@ -650,8 +658,8 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .day-strip .muted-note { margin: 0; color: oklch(80% 0.03 245); }
 .day-strip-snow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .day-strip-snow li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: oklch(100% 0 0 / 0.08); font-size: 13px; }
-.day-strip-snow li.fresh { background: var(--orange); color: var(--ink); }
-.day-strip-snow li.fresh .fc-num.muted { color: oklch(30% 0.06 40); }
+.day-strip-snow li.fresh { background: var(--frost); color: var(--ink); }
+.day-strip-snow li.fresh .fc-num.muted { color: var(--ink-2); }
 .solo-band { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 8px 18px; padding: 12px 18px; border-top: 1px solid var(--snow-3); background: var(--orange-wash); }
 .solo-band img { width: 96px; height: 96px; }
 .solo-band h3 { margin: 0; font: 800 26px/1 var(--display); text-transform: uppercase; }
@@ -757,7 +765,7 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .countdown-head span { color: var(--ink-2); font-size: 14px; font-weight: 650; }
 .powder { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .powder li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--snow-2); font-size: 12px; font-weight: 600; }
-.powder li.fresh { background: var(--orange-wash); color: var(--orange-deep); }
+.powder li.fresh { background: var(--frost); color: var(--ink); }
 .grow { display: contents; }
 .cell:focus-visible, .day-head:focus-visible { outline-offset: -2px; position: relative; z-index: 1; }
 

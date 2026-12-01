@@ -653,9 +653,10 @@ onBeforeUnmount(() => {
               <span><i class="sw sw-weekend" /> Weekend</span>
               <span><i class="sw sw-holiday" /> Holiday</span>
               <span v-for="k in KEY_DATES" :key="k.name"><i class="sw sw-key" /> {{ k.name }}</span>
-              <span><i class="sw sw-free" /> Free</span>
-              <span><i class="sw sw-fresh" /> Fresh snow</span>
+              <span><i class="sw sw-free" /> You</span>
+              <span><i class="sw sw-others" /> Others</span>
               <span><i class="sw sw-all" /> Everyone free</span>
+              <span><i class="sw sw-fresh"><AppIcon name="snow" :size="10" /></i> Fresh snow</span>
             </div>
             </details>
             <span v-if="store.kind === 'local'" class="demo">Demo: saved in this browser only</span>
