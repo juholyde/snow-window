@@ -5,12 +5,14 @@ import { type CarAction, MAX_CAR_NOTE, MAX_SEATS, type Trip } from '../lib/trips
 import AppIcon from './AppIcon.vue'
 
 /** Who drives, once a trip is on: members offer a car with N free seats; the others take or leave one. */
-const props = defineProps<{ trip: Trip; people: Person[]; me: string | null; busy: boolean }>()
+const props = defineProps<{ trip: Trip; people: Person[]; me: string | null; busy: boolean; hidden?: ReadonlySet<string> }>()
 const emit = defineEmits<{ act: [action: CarAction] }>()
 
 const who = (id: string) => props.people.find((p) => p.id === id)
-const myCar = computed(() => props.trip.cars.find((c) => c.driverId === props.me) ?? null)
-const mySeat = computed(() => props.trip.cars.find((c) => props.me && c.riders.includes(props.me)) ?? null)
+/** Cars left after the ones just removed (still waiting on Undo). */
+const cars = computed(() => props.trip.cars.filter((c) => !props.hidden?.has(c.id)))
+const myCar = computed(() => cars.value.find((c) => c.driverId === props.me) ?? null)
+const mySeat = computed(() => cars.value.find((c) => props.me && c.riders.includes(props.me)) ?? null)
 
 const offering = ref(false)
 const seats = ref(3)
@@ -27,11 +29,11 @@ function offer() {
   <section class="car-panel" :aria-labelledby="`cars-${trip.id}`">
     <header class="stay-head">
       <h3 :id="`cars-${trip.id}`" tabindex="-1">Cars</h3>
-      <span class="muted-note">{{ trip.cars.length ? 'Take a seat, or offer yours' : 'Who is driving?' }}</span>
+      <span class="muted-note">{{ cars.length ? 'Take a seat, or offer yours' : 'Who is driving?' }}</span>
     </header>
 
-    <ul v-if="trip.cars.length" class="car-list">
-      <li v-for="c in trip.cars" :key="c.id" :data-car="c.id">
+    <ul v-if="cars.length" class="car-list">
+      <li v-for="c in cars" :key="c.id" :data-car="c.id">
         <div class="car-main">
           <strong>{{ who(c.driverId)?.emoji }} {{ c.driverId === me ? 'You drive' : `${who(c.driverId)?.name ?? 'Someone who left'} drives` }}</strong>
           <span v-if="c.note" class="stay-why">{{ c.note }}</span>

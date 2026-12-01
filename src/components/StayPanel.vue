@@ -9,15 +9,17 @@ import AppIcon from './AppIcon.vue'
  * copies a prompt into Claude (or any chatbot), pastes the STAY lines back,
  * votes and marks the one they booked.
  */
-const props = defineProps<{ trip: Trip; people: Person[]; me: string | null; busy: boolean }>()
+const props = defineProps<{ trip: Trip; people: Person[]; me: string | null; busy: boolean; hidden?: ReadonlySet<string> }>()
 const emit = defineEmits<{ act: [action: StayAction] }>()
 
 const n = computed(() => nights(props.trip))
-const booked = computed(() => props.trip.stays.find((s) => s.id === props.trip.bookedStay) ?? null)
+/** Places left after the ones just removed (still waiting on Undo). */
+const stays = computed(() => props.trip.stays.filter((s) => !props.hidden?.has(s.id)))
+const booked = computed(() => stays.value.find((s) => s.id === props.trip.bookedStay) ?? null)
 const options = computed(() =>
-  [...props.trip.stays].sort((a, b) => Number(b.id === props.trip.bookedStay) - Number(a.id === props.trip.bookedStay)),
+  [...stays.value].sort((a, b) => Number(b.id === props.trip.bookedStay) - Number(a.id === props.trip.bookedStay)),
 )
-const room = computed(() => MAX_STAYS - props.trip.stays.length)
+const room = computed(() => MAX_STAYS - stays.value.length)
 const nameOf = (id: string) => props.people.find((p) => p.id === id)
 
 const budget = ref<string>('')

@@ -327,3 +327,87 @@ it('a home city shows my distance on the suggest form, and without one a link op
   expect(document.querySelector('.pick-place .t-setup')).toBeNull()
   expect(document.querySelector('.pick-place .t-mine')?.textContent).toMatch(/From Madrid: .*km/)
 })
+
+const undoButton = () => buttonNamed('Undo')
+
+it('Cancel trip is in the More menu, acts at once, and Undo puts the status back', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05', '2026-12-06'] }])
+  const tripId = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-06', on: true })
+  await openApp('ann')
+  await click(tab(/Trips/))
+
+  // One primary button, the rest behind More; Cancel trip is last.
+  const footer = document.querySelector('.trip-actions')
+  expect([...(footer?.querySelectorAll(':scope > button') ?? [])].map((b) => b.textContent?.trim())).toEqual(['Copy summary', 'More'])
+  expect([...document.querySelectorAll('[role=menuitem]')].at(-1)?.textContent?.trim()).toBe('Cancel trip')
+
+  await click(document.querySelector('[data-more=cancel]'))
+  expect((await storeFor('ann').loadCrew(seed.crewId)).trips[0]?.status).toBe('cancelled')
+  expect(document.querySelector('.undo-toast')?.textContent).toContain('Trip cancelled.')
+  expect(document.querySelector('[role=status]')?.textContent).toContain('Trip cancelled.')
+
+  await click(undoButton())
+  expect((await storeFor('ann').loadCrew(seed.crewId)).trips.find((t) => t.id === tripId)?.status).toBe('on')
+  expect(document.querySelector('.undo-toast')).toBeNull()
+  expect(document.activeElement?.tagName).toBe('H3')
+})
+
+it('Remove place waits on Undo: hidden at once, kept by Undo, deleted when the toast expires', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05', '2026-12-06', '2026-12-07'] }])
+  const tripId = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-07', on: true })
+  await seed.ownerStore.addStays(tripId, [
+    { name: 'Hotel Tuca', url: null, price: 60, why: null },
+    { name: 'Chalet Aran', url: null, price: 45, why: null },
+  ])
+  await openApp('ann')
+  await click(tab(/Trips/))
+  const stays = async () => (await storeFor('ann').loadCrew(seed.crewId)).trips[0]?.stays.map((s) => s.name).sort()
+
+  await click(buttonNamedLabel('Remove Hotel Tuca'))
+  expect(text()).not.toContain('Hotel Tuca')
+  expect(text()).toContain('Chalet Aran')
+  expect(document.querySelector('.undo-toast')?.textContent).toContain('Place removed.')
+  expect(await stays()).toEqual(['Chalet Aran', 'Hotel Tuca'])
+
+  await click(undoButton())
+  expect(text()).toContain('Hotel Tuca')
+  expect(await stays()).toEqual(['Chalet Aran', 'Hotel Tuca'])
+
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    await click(buttonNamedLabel('Remove Hotel Tuca'))
+    expect(await stays()).toEqual(['Chalet Aran', 'Hotel Tuca'])
+    await vi.advanceTimersByTimeAsync(6100)
+    await flushPromises()
+  } finally {
+    vi.useRealTimers()
+  }
+  expect(await stays()).toEqual(['Chalet Aran'])
+  expect(text()).not.toContain('Hotel Tuca')
+  expect(document.querySelector('.undo-toast')).toBeNull()
+})
+
+it('a second removal commits the first, and leaving the page commits a pending one', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05', '2026-12-06', '2026-12-07'] }])
+  const tripId = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-07', on: true })
+  await seed.ownerStore.addStays(tripId, [
+    { name: 'Hotel Tuca', url: null, price: 60, why: null },
+    { name: 'Chalet Aran', url: null, price: 45, why: null },
+  ])
+  await seed.ownerStore.offerCar(tripId, 3, '')
+  await openApp('ann')
+  await click(tab(/Trips/))
+  const crew = async () => (await storeFor('ann').loadCrew(seed.crewId)).trips[0]
+
+  await click(buttonNamedLabel('Remove Hotel Tuca'))
+  await click(buttonNamedLabel('Remove Chalet Aran'))
+  expect((await crew())?.stays.map((s) => s.name)).toEqual(['Chalet Aran'])
+
+  await click(buttonNamedLabel('Remove Ann car'))
+  expect(document.querySelector('.undo-toast')?.textContent).toContain('Car removed.')
+  expect((await crew())?.cars).toHaveLength(1)
+  window.dispatchEvent(new Event('pagehide'))
+  await flushPromises()
+  expect((await crew())?.cars).toHaveLength(0)
+  expect((await crew())?.stays).toHaveLength(0)
+})

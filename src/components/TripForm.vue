@@ -4,7 +4,7 @@ import { RESORTS, type Resort } from '../config/resorts'
 import { formatLong } from '../lib/dates'
 import type { Person } from '../lib/overlap'
 import type { Range } from '../lib/selection'
-import { coverage, nights, type TripDraft } from '../lib/trips'
+import { coverage, nights, overlappingTrips, overlapWarning, type Trip, type TripDraft } from '../lib/trips'
 import ResortTravel from './ResortTravel.vue'
 
 /** A suggestion: dates picked on the timeline beside it, a resort and a plan. Where to stay comes once it's on. */
@@ -12,6 +12,8 @@ const props = defineProps<{
   people: Person[]
   mine: Person[]
   range: Range | null
+  /** The crew's trips, to warn when the dates collide with one. */
+  trips: Trip[]
   resortId: string
   /** The crew's resorts: the chips. The chosen one always shows, even outside them. */
   resorts: Resort[]
@@ -39,6 +41,7 @@ const resort = computed(() => RESORTS.find((r) => r.id === props.resortId) ?? nu
 const chips = computed(() => (resort.value && !props.resorts.some((r) => r.id === resort.value?.id) ? [resort.value, ...props.resorts] : props.resorts))
 const n = computed(() => (props.range ? nights(props.range) : 0))
 const cover = computed(() => (props.range ? coverage(props.range, props.people) : null))
+const overlap = computed(() => (props.range ? overlapWarning(overlappingTrips(props.trips, props.range)) : ''))
 const when = computed(() => {
   const r = props.range
   if (!r) return null
@@ -81,6 +84,7 @@ function submit() {
       </section>
     </header>
 
+    <p v-if="overlap" class="overlap-warn">{{ overlap }}</p>
     <p v-if="cover" class="cover">
       <strong>{{ cover.free.length }} free</strong> for all of it<template v-if="cover.free.length">:
         <span v-for="p in cover.free" :key="p.id" :title="p.name">{{ p.emoji }}</span></template>

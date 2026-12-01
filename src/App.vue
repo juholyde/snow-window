@@ -18,6 +18,7 @@ import { MAX_PEOPLE } from './lib/rules'
 import { inviteMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
 import { type Crew, type CrewPreview, type CrewStore, inviteLink, parseInvite, type Session, storeError } from './lib/store'
+import { createUndoSlot, type Undoable } from './lib/undoSlot'
 import { type Answer, awaitingAnswer, type CarAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
 import { type Forecasts, loadForecasts } from './lib/weather'
 
@@ -46,6 +47,16 @@ const busy = ref(false)
 const toast = ref<{ text: string; error?: boolean } | null>(null)
 /** Messages for the always-mounted live region; screen readers miss text that arrives with its own element. */
 const announced = ref<string[]>([])
+/** The one pending Undo (cancel, remove place, remove car) and the ids hidden while a removal waits on it. */
+const undoable = shallowRef<Undoable | null>(null)
+const hiddenIds = shallowRef<ReadonlySet<string>>(new Set())
+const undoSlot = createUndoSlot((u) => (undoable.value = u))
+function setHidden(id: string, hide: boolean) {
+  const next = new Set(hiddenIds.value)
+  if (hide) next.add(id)
+  else next.delete(id)
+  hiddenIds.value = next
+}
 /** The trip just suggested: its card is highlighted for a moment. */
 const freshTrip = ref<string | null>(null)
 const focused = ref<Day | null>(null)
@@ -125,6 +136,7 @@ async function act<T>(run: () => Promise<T>, ok?: string): Promise<{ value: T } 
 }
 
 function selectCrew(id: string | null) {
+  undoSlot.flush()
   crewId.value = id
   if (id) localStorage.setItem(CREW_KEY, id)
   else localStorage.removeItem(CREW_KEY)
@@ -427,6 +439,7 @@ async function tripAction<T>(run: () => Promise<T>, ok?: string) {
   return res
 }
 
+const tripOf = (has: (t: Trip) => boolean) => trips.value.find(has)?.id
 const tripSel = (id: string) => `[data-trip="${id}"]`
 let freshTimer: ReturnType<typeof setTimeout> | undefined
 async function showNewTrip(id: string) {
@@ -449,9 +462,30 @@ async function createTrip(_personId: string, draft: TripDraft) {
 }
 const respond = (tripId: string, _personId: string, answer: Answer) => tripAction(() => props.store.respond(tripId, answer))
 async function setStatus(tripId: string, _personId: string, status: TripStatus) {
+  const before = trips.value.find((t) => t.id === tripId)?.status
   const res = await tripAction(() => props.store.setTripStatus(tripId, status), status === 'on' ? "It's on! Everyone can see it." : undefined)
   // The button that was pressed is replaced (or the card is gone): land on the card heading.
-  if (res) await focusAt(`${tripSel(tripId)} h3`)
+  if (!res) return
+  if (status === 'cancelled' && before && before !== 'cancelled') {
+    announce('Trip cancelled.')
+    undoSlot.show({ text: 'Trip cancelled.', undo: () => void setStatus(tripId, _personId, before) })
+  }
+  await focusAt(`${tripSel(tripId)} h3`)
+}
+
+/** Hides a removal at once and runs the store call only when its Undo toast ends: removing loses votes and seat claims. */
+async function removeLater(id: string, tripId: string | undefined, text: string, run: () => Promise<unknown>) {
+  setHidden(id, true)
+  announce(text)
+  undoSlot.show({
+    text,
+    undo: () => setHidden(id, false),
+    commit: async () => {
+      await tripAction(run)
+      setHidden(id, false)
+    },
+  })
+  if (tripId) await focusAt(`${tripSel(tripId)} h3`)
 }
 
 async function stayDone(a: StayAction, res: unknown) {
@@ -471,7 +505,7 @@ function runStay(a: StayAction) {
     case 'add':
       return tripAction(() => s.addStays(a.tripId, a.stays), a.stays.length === 1 ? 'Place added.' : `${a.stays.length} places added.`)
     case 'remove':
-      return tripAction(() => s.removeStay(a.stayId))
+      return removeLater(a.stayId, tripOf((t) => t.stays.some((x) => x.id === a.stayId)), 'Place removed.', () => s.removeStay(a.stayId))
     case 'vote':
       return tripAction(() => s.voteStay(a.stayId, a.vote))
     case 'book':
@@ -486,7 +520,7 @@ async function carAction(a: CarAction) {
       case 'offer':
         return tripAction(() => s.offerCar(a.tripId, a.seats, a.note), 'Car offered.')
       case 'remove':
-        return tripAction(() => s.removeCar(a.carId))
+        return removeLater(a.carId, tripOf((t) => t.cars.some((x) => x.id === a.carId)), 'Car removed.', () => s.removeCar(a.carId))
       case 'claim':
         return tripAction(() => s.claimSeat(a.carId), 'Seat taken.')
       case 'leave':
@@ -543,6 +577,12 @@ const onHash = () => {
   openInvite(code)
 }
 
+/** A removal waiting on Undo is committed when the page is left or hidden, so it isn't lost. */
+const flushNow = () => undoSlot.flush()
+function flushOnHide() {
+  if (document.visibilityState === 'hidden') undoSlot.flush()
+}
+
 onMounted(async () => {
   refreshForecast()
   weatherPoll = setInterval(refreshForecast, 30 * 60_000)
@@ -550,13 +590,18 @@ onMounted(async () => {
   if (props.authError) say(storeError(props.authError).message, true)
   poll = setInterval(refresh, 30_000)
   document.addEventListener('visibilitychange', onVisible)
+  document.addEventListener('visibilitychange', flushOnHide)
+  window.addEventListener('pagehide', flushNow)
   window.addEventListener('hashchange', onHash)
 })
 onBeforeUnmount(() => {
   clearInterval(poll)
   clearInterval(weatherPoll)
   document.removeEventListener('visibilitychange', onVisible)
+  document.removeEventListener('visibilitychange', flushOnHide)
+  window.removeEventListener('pagehide', flushNow)
   window.removeEventListener('hashchange', onHash)
+  undoSlot.dispose()
 })
 </script>
 
@@ -753,6 +798,7 @@ onBeforeUnmount(() => {
           :range="tripRange"
           :busy="busy"
           :fresh="freshTrip"
+          :hidden="hiddenIds"
           :crew-name="crew?.name ?? ''"
           :crew-url="crewUrl"
           @view="(v) => (tripsPicked = v)"
@@ -817,6 +863,10 @@ onBeforeUnmount(() => {
     />
 
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="false">{{ announced.join(' ') }}</div>
+    <div v-if="undoable" class="undo-toast">
+      <span>{{ undoable.text }}</span>
+      <button type="button" @click="undoSlot.undo()">Undo</button>
+    </div>
     <div v-if="toast" class="toast" :class="{ error: toast.error }" aria-hidden="true">{{ toast.text }}</div>
   </div>
 </template>

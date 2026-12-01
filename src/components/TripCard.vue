@@ -11,6 +11,7 @@ import { type Answer, allGoing, coverage, nights, type CarAction, type StayActio
 import type { DayWeather } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import CarPanel from './CarPanel.vue'
+import MoreMenu, { type MoreItem } from './MoreMenu.vue'
 import StayPanel from './StayPanel.vue'
 
 const props = defineProps<{
@@ -20,6 +21,8 @@ const props = defineProps<{
   forecast: Record<Day, DayWeather> | null
   busy: boolean
   fresh?: boolean
+  /** Stay and car ids removed a moment ago and waiting on Undo: left out of the panels. */
+  hidden?: ReadonlySet<string>
   crewName: string
   crewUrl: string
 }>()
@@ -101,6 +104,7 @@ async function copySummary() {
     return
   }
   copied.value = true
+  emit('announce', 'Summary copied.')
   clearTimeout(copiedTimer)
   copiedTimer = setTimeout(() => (copied.value = false), 2500)
 }
@@ -136,6 +140,39 @@ async function shareCard() {
 
 function addToCalendar() {
   downloadIcs(props.trip, tripIcs(props.trip, props.people, props.crewName, props.crewUrl))
+}
+
+/** One primary action per card; everything else lives in More. */
+type Primary = 'on' | 'nudge' | 'summary' | 'reopen' | 'show'
+const primary = computed<Primary>(() => {
+  if (props.trip.status === 'open' && isMine.value) return 'on'
+  if (props.trip.status === 'open' && waiting.value.length) return 'nudge'
+  if (props.trip.status === 'on') return 'summary'
+  if (closed.value && isMine.value) return 'reopen'
+  return 'show'
+})
+const menu = computed<MoreItem[]>(() => {
+  const p = primary.value
+  const on = props.trip.status === 'on'
+  const items: (MoreItem | false)[] = [
+    p !== 'show' && { id: 'show', label: 'Show on board', icon: 'board' },
+    p !== 'nudge' && waiting.value.length > 0 && { id: 'nudge', label: nudged.value ? 'Nudge copied' : 'Copy nudge', icon: nudged.value ? 'check' : 'copy' },
+    on && { id: 'card', label: sharing.value ? 'Making card…' : 'Share card', icon: 'external', disabled: sharing.value },
+    on && { id: 'calendar', label: 'Add to calendar', icon: 'calendar' },
+    isMine.value && p !== 'reopen' && props.trip.status !== 'open' && { id: 'reopen', label: 'Reopen' },
+    isMine.value && !closed.value && { id: 'cancel', label: 'Cancel trip', danger: true },
+  ]
+  return items.filter((i): i is MoreItem => !!i)
+})
+async function onMenu(id: string) {
+  if (id === 'show') emit('show')
+  else if (id === 'nudge') {
+    await copyNudge()
+    if (nudged.value) emit('announce', 'Nudge copied.')
+  } else if (id === 'card') await shareCard()
+  else if (id === 'calendar') addToCalendar()
+  else if (id === 'reopen') emit('status', props.trip.proposerId, 'open')
+  else if (id === 'cancel') emit('status', props.trip.proposerId, 'cancelled')
 }
 
 const base = import.meta.env.BASE_URL
@@ -233,40 +270,21 @@ const GROUPS: { id: Answer | 'none'; label: string }[] = [
       </details>
       <p v-if="trip.note" class="trip-note">{{ trip.note }}</p>
 
-      <StayPanel v-if="trip.status === 'on' && n > 0" :trip="trip" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('stay', a)" />
+      <StayPanel v-if="trip.status === 'on' && n > 0" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('stay', a)" />
       <p v-else-if="trip.status === 'open' && n > 0" class="hint stay-later">Where to stay opens once {{ isMine ? 'you mark' : 'the proposer marks' }} it on.</p>
-      <CarPanel v-if="trip.status === 'on'" :trip="trip" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('car', a)" />
+      <CarPanel v-if="trip.status === 'on'" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('car', a)" />
 
       <footer class="trip-actions">
-        <button type="button" class="ghost" @click="emit('show')">Show on board</button>
-        <button v-if="waiting.length" type="button" class="ghost" @click="copyNudge">
+        <button v-if="primary === 'on'" type="button" class="primary" @click="emit('status', trip.proposerId, 'on')">Mark it on</button>
+        <button v-else-if="primary === 'nudge'" type="button" class="ghost" @click="copyNudge">
           <AppIcon :name="nudged ? 'check' : 'copy'" :size="15" /> {{ nudged ? 'Nudge copied' : 'Copy nudge' }}
         </button>
-        <button v-if="trip.status === 'on'" type="button" class="ghost" @click="copySummary">
+        <button v-else-if="primary === 'summary'" type="button" class="ghost" @click="copySummary">
           <AppIcon :name="copied ? 'check' : 'copy'" :size="15" /> {{ copied ? 'Summary copied' : 'Copy summary' }}
         </button>
-        <button v-if="trip.status === 'on'" type="button" class="ghost" :disabled="sharing" @click="shareCard">
-          <AppIcon name="external" :size="15" /> {{ sharing ? 'Making card…' : 'Share card' }}
-        </button>
-        <button v-if="trip.status === 'on'" type="button" class="ghost" @click="addToCalendar">
-          <AppIcon name="calendar" :size="15" /> Add to calendar
-        </button>
-        <template v-if="isMine">
-          <button v-if="trip.status === 'open'" type="button" class="primary" @click="emit('status', trip.proposerId, 'on')">
-            Mark it on
-          </button>
-          <button v-if="trip.status !== 'open'" type="button" class="ghost" @click="emit('status', trip.proposerId, 'open')">
-            Reopen
-          </button>
-          <button
-            v-if="trip.status !== 'cancelled'"
-            type="button"
-            class="ghost danger"
-            @click="emit('status', trip.proposerId, 'cancelled')"
-          >
-            Cancel trip
-          </button>
-        </template>
+        <button v-else-if="primary === 'reopen'" type="button" class="ghost" @click="emit('status', trip.proposerId, 'open')">Reopen</button>
+        <button v-else type="button" class="ghost" @click="emit('show')">Show on board</button>
+        <MoreMenu v-if="menu.length" :items="menu" :label="`More actions for ${trip.title || resort?.name || 'this trip'}`" @pick="onMenu" />
       </footer>
     </div>
   </article>

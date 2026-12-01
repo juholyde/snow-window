@@ -1,6 +1,6 @@
 import { SEASON } from '../config/calendar'
 import { RESORTS } from '../config/resorts'
-import { type Day, daysBetween, eachDay, formatLong, isDay } from './dates'
+import { type Day, daysBetween, eachDay, formatDayMonth, formatLong, isDay } from './dates'
 import type { Person } from './overlap'
 
 /** Trip suggestions. The database enforces the same limits (…__trips.sql). */
@@ -189,4 +189,25 @@ export function cleanCar(seats: number, note: string): { seats: number; note: st
 /** Open or on trips where this person has not answered yet; cancelled ones never wait. */
 export function awaitingAnswer(trips: readonly Trip[], personId: string): number {
   return trips.filter((t) => t.status !== 'cancelled' && !t.responses[personId]).length
+}
+
+/** The crew's trips (cancelled ones don't count) whose dates share a day with the range, ends included. */
+export function overlappingTrips(trips: readonly Trip[], range: { start: Day; end: Day }): Trip[] {
+  return trips.filter((t) => t.status !== 'cancelled' && t.start <= range.end && t.end >= range.start)
+}
+
+/** "9–13 Dec" within one month, "28 Dec – 2 Jan" across, "9 Dec" for one day. */
+export function shortRange(start: Day, end: Day): string {
+  if (start === end) return formatDayMonth(start)
+  const [s, e] = [formatDayMonth(start), formatDayMonth(end)]
+  const [sd, sm] = s.split(' ')
+  return sm === e.split(' ')[1] ? `${sd}–${e}` : `${s} – ${e}`
+}
+
+/** One line for the suggest form: "Overlaps Baqueira, 9–13 Dec." or "Overlaps 2 trips: …". Empty when none. */
+export function overlapWarning(trips: readonly Trip[]): string {
+  const part = (t: Trip) => `${t.title || RESORTS.find((r) => r.id === t.resortId)?.name || 'a trip'}, ${shortRange(t.start, t.end)}`
+  if (!trips.length) return ''
+  if (trips.length === 1 && trips[0]) return `Overlaps ${part(trips[0])}.`
+  return `Overlaps ${trips.length} trips: ${trips.map(part).join('; ')}.`
 }

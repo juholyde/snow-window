@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Person } from '../src/lib/overlap'
 import { LocalStore } from '../src/lib/store'
-import { allGoing, awaitingAnswer, cleanDraft, coverage, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally } from '../src/lib/trips'
+import { allGoing, awaitingAnswer, cleanDraft, coverage, overlappingTrips, overlapWarning, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally } from '../src/lib/trips'
 
 const person = (id: string, days: string[]): Person => ({ id, name: id, emoji: '🏂', days, homeCity: null })
 const draft = (over: Partial<TripDraft> = {}): TripDraft => ({
@@ -138,4 +138,31 @@ it('allGoing needs two or more people, all yes, and a trip that is not cancelled
   expect(allGoing(go({ a: 'yes' }), people)).toBe(false)
   expect(allGoing(go({ a: 'yes', b: 'yes' }, 'cancelled'), people)).toBe(false)
   expect(allGoing(go({ a: 'yes' }), [people[0] as Person])).toBe(false)
+})
+
+describe('overlappingTrips', () => {
+  const t = (id: string, start: string, end: string, status: Trip['status'] = 'open') => trip({ id, start, end, status })
+  const ids = (list: Trip[]) => list.map((x) => x.id)
+
+  it('counts a shared first or last day, and misses a day either side', () => {
+    const trips = [t('a', '2026-12-09', '2026-12-13')]
+    expect(ids(overlappingTrips(trips, { start: '2026-12-13', end: '2026-12-15' }))).toEqual(['a'])
+    expect(ids(overlappingTrips(trips, { start: '2026-12-07', end: '2026-12-09' }))).toEqual(['a'])
+    expect(ids(overlappingTrips(trips, { start: '2026-12-10', end: '2026-12-10' }))).toEqual(['a'])
+    expect(overlappingTrips(trips, { start: '2026-12-14', end: '2026-12-15' })).toEqual([])
+    expect(overlappingTrips(trips, { start: '2026-12-07', end: '2026-12-08' })).toEqual([])
+  })
+
+  it('ignores cancelled trips and keeps on and open ones', () => {
+    const trips = [t('x', '2026-12-09', '2026-12-13', 'cancelled'), t('y', '2026-12-09', '2026-12-13', 'on'), t('z', '2026-12-10', '2026-12-10')]
+    expect(ids(overlappingTrips(trips, { start: '2026-12-10', end: '2026-12-11' }))).toEqual(['y', 'z'])
+  })
+
+  it('words one overlap by name and dates, several as a count', () => {
+    const a = trip({ resortId: 'baqueira', start: '2026-12-09', end: '2026-12-13' })
+    const b = trip({ title: 'Easter', start: '2026-12-28', end: '2027-01-02' })
+    expect(overlapWarning([a])).toBe('Overlaps Baqueira-Beret, 9–13 Dec.')
+    expect(overlapWarning([a, b])).toBe('Overlaps 2 trips: Baqueira-Beret, 9–13 Dec; Easter, 28 Dec – 2 Jan.')
+    expect(overlapWarning([])).toBe('')
+  })
 })

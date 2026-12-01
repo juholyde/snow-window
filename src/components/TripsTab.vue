@@ -42,6 +42,8 @@ const props = defineProps<{
   fresh?: string | null
   crewName: string
   crewUrl: string
+  /** Stay and car ids hidden while their removal waits on Undo. */
+  hidden?: ReadonlySet<string>
 }>()
 const emit = defineEmits<{
   view: [view: TripsView]
@@ -190,6 +192,7 @@ const waiting = computed(
           :people="people"
           :mine="mine"
           :range="range"
+          :trips="trips"
           :resort-id="resort"
           :resorts="resorts"
           :home-city="homeCity"
@@ -228,6 +231,7 @@ const waiting = computed(
         :forecast="forecasts?.[t.resortId] ?? null"
         :busy="busy"
         :fresh="fresh === t.id"
+        :hidden="hidden"
         :crew-name="crewName"
         :crew-url="crewUrl"
         @stay="(a) => emit('stay', a)"
