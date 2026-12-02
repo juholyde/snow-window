@@ -13,6 +13,7 @@ const props = defineProps<{ autofocus?: boolean; taken?: readonly { name: string
 // One radio group per instance: the welcome form and the account dialog can both be mounted.
 const id = useId()
 const group = `avatar-${id}`
+const nameId = `name-${id}`
 const countId = `name-count-${id}`
 /** Who already uses each emoji in the crew: a hint, never a block. */
 const takenBy = computed(() => new Map((props.taken ?? []).map((t) => [t.emoji, t.name] as const)))
@@ -47,15 +48,16 @@ const EMOJIS = ['⛷️', '🏂', '🎿', '❄️', '☃️', '🏔️', '🐧',
         <input v-model="emoji" type="text" maxlength="16" aria-label="Any emoji" />
       </label>
     </fieldset>
+    <label class="field name-field" :for="nameId"><span>Your name</span></label>
     <div class="add-line">
       <span class="avatar big">{{ emoji || '?' }}</span>
       <input
         v-model="name"
+        :id="nameId"
         class="name-input"
         type="text"
         :maxlength="MAX_NAME"
         placeholder="Your name"
-        aria-label="Your name"
         autocomplete="given-name"
         :aria-describedby="countId"
         required

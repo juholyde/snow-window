@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Resort } from '../config/resorts'
+import { groupByArea } from '../lib/areas'
 import { type Day, addDays, formatWeekday, todayLocal } from '../lib/dates'
 import type { Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
@@ -21,14 +22,19 @@ const cards = computed(() =>
     return { r, days, snow }
   }).sort((a, b) => b.snow - a.snow),
 )
+
+/** Grouped by area; the snow sort holds inside each group. */
+const groups = computed(() => groupByArea(cards.value, (c) => c.r.area))
 </script>
 
 <template>
   <div class="resorts">
     <h2 class="visually-hidden">Resorts</h2>
     <p v-if="error" class="fc-error">Couldn't reach the weather service. Webcams still work.</p>
+    <section v-for="g in groups" :key="g.id" class="resort-group" :aria-labelledby="`area-${g.id}`">
+    <h3 :id="`area-${g.id}`" class="group-label">{{ g.label }}</h3>
     <ul class="resort-grid">
-      <li v-for="c in cards" :key="c.r.id" class="resort" :class="{ picked: c.r.id === resortId }">
+      <li v-for="c in g.items" :key="c.r.id" class="resort" :class="{ picked: c.r.id === resortId }">
         <figure class="resort-photo">
           <img :src="base + c.r.photo.file" :alt="`${c.r.name} in winter`" loading="lazy" width="960" height="720" />
           <figcaption>
@@ -37,7 +43,7 @@ const cards = computed(() =>
         </figure>
         <header class="resort-head">
           <div>
-            <h3>{{ c.r.name }}</h3>
+            <h4>{{ c.r.name }}</h4>
             <small>{{ c.r.region }} · {{ c.r.elevation }} m</small>
           </div>
           <span class="week-snow" :class="{ fresh: c.snow >= 10 }">
@@ -76,5 +82,6 @@ const cards = computed(() =>
         </div>
       </li>
     </ul>
+    </section>
   </div>
 </template>

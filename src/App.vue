@@ -391,6 +391,7 @@ function pickWindow(w: TripWindow) {
 const openTrips = computed(() => trips.value.filter((t) => t.status !== 'cancelled').length)
 // Trips opens on Answer when there is something to answer, otherwise on Suggest.
 const waiting = computed(() => awaitingAnswer(trips.value, me.value))
+const waitingText = computed(() => `${waiting.value} ${waiting.value === 1 ? 'trip' : 'trips'} waiting for your answer`)
 const tripsPicked = ref<TripsView | null>(null)
 const tripsView = computed<TripsView>(() => tripsPicked.value ?? (openTrips.value ? 'answer' : 'suggest'))
 const tripRange = ref<Range | null>(null)
@@ -648,7 +649,7 @@ onBeforeUnmount(() => {
           <AppIcon :name="t.icon" />
           <span class="tab-long">{{ t.label }}</span>
           <span class="tab-short" aria-hidden="true">{{ t.short }}</span>
-          <span v-if="t.id === 'trips' && waiting" class="tab-count" :title="`${waiting} waiting for your answer`">{{ waiting }}</span>
+          <span v-if="t.id === 'trips' && waiting" class="tab-count" :title="waitingText" role="img" :aria-label="waitingText">{{ waiting }}</span>
         </button>
       </div>
     </header>

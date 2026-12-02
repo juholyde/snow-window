@@ -58,12 +58,12 @@ function saveName() {
         <button
           v-if="owner && p.id !== me"
           type="button"
-          class="ghost icon-only"
+          class="ghost remove-member"
           :aria-label="`Remove ${p.name} from the crew`"
           :disabled="busy"
           @click="emit('remove', p)"
         >
-          <AppIcon name="close" />
+          Remove
         </button>
       </li>
     </ul>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { RESORTS, type Resort } from '../config/resorts'
+import { groupByArea } from '../lib/areas'
 import { formatLong } from '../lib/dates'
 import type { Person } from '../lib/overlap'
 import type { Range } from '../lib/selection'
@@ -39,6 +40,7 @@ const d = reactive({ title: '', note: '' })
 const base = import.meta.env.BASE_URL
 const resort = computed(() => RESORTS.find((r) => r.id === props.resortId) ?? null)
 const chips = computed(() => (resort.value && !props.resorts.some((r) => r.id === resort.value?.id) ? [resort.value, ...props.resorts] : props.resorts))
+const chipGroups = computed(() => groupByArea(chips.value, (r) => r.area))
 const n = computed(() => (props.range ? nights(props.range) : 0))
 const cover = computed(() => (props.range ? coverage(props.range, props.people) : null))
 const overlap = computed(() => (props.range ? overlapWarning(overlappingTrips(props.trips, props.range)) : ''))
@@ -95,11 +97,14 @@ function submit() {
 
     <fieldset class="field resort-chips">
       <legend>Resort <small>the timeline shows its forecast</small></legend>
-      <div class="chips">
-        <label v-for="r in chips" :key="r.id" class="chip" :class="{ on: r.id === resortId }">
-          <input type="radio" name="resort" :value="r.id" :checked="r.id === resortId" @change="emit('resort', r.id)" />
-          {{ r.name }}
-        </label>
+      <div v-for="g in chipGroups" :key="g.id" class="chip-group">
+        <p class="group-label">{{ g.label }}</p>
+        <div class="chips">
+          <label v-for="r in g.items" :key="r.id" class="chip" :class="{ on: r.id === resortId }">
+            <input type="radio" name="resort" :value="r.id" :checked="r.id === resortId" @change="emit('resort', r.id)" />
+            {{ r.name }}
+          </label>
+        </div>
       </div>
     </fieldset>
     <label class="field">

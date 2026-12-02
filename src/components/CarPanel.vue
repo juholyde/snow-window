@@ -39,7 +39,7 @@ function offer() {
           <span v-if="c.note" class="stay-why">{{ c.note }}</span>
           <span class="car-seats">
             <span class="seat-dots" aria-hidden="true">
-              <span v-for="r in c.riders" :key="r" class="seat taken" :title="who(r)?.name">{{ who(r)?.emoji }}</span>
+              <span v-for="r in c.riders" :key="r" class="seat taken">{{ who(r)?.emoji }}</span>
               <span v-for="i in c.seats - c.riders.length" :key="`free-${i}`" class="seat" />
             </span>
             <span class="muted-note">

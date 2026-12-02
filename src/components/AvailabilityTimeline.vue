@@ -178,7 +178,7 @@ const stopDay = computed<Day | null>(() => {
 const tabStop = (d: Day) => (d === stopDay.value ? 0 : -1)
 const freeText = (d: Day) => `${props.counts.get(d) ?? 0} of ${total.value} free${heat(d) === 'all' ? ', everyone free' : ''}`
 const isFresh = (d: Day) => (props.forecast?.[d]?.snowCm ?? 0) >= 5
-const dayState = (p: Person, d: Day) => `${formatLong(d)}, ${p.days.includes(d) ? 'free' : 'not marked'}, ${freeText(d)}`
+const dayState = (p: Person, d: Day) => `${formatLong(d)}, ${p.name}${props.editable.has(p.id) ? ' (you)' : ''}, ${p.days.includes(d) ? 'free' : 'not marked'}, ${freeText(d)}`
 const pickState = (d: Day) => {
   const r = lit.value
   const picked = r !== null && d >= r.start && d <= r.end

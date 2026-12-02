@@ -51,7 +51,7 @@ watch(
 
     <form v-if="profile" class="account-block" @submit.prevent="emit('profile', name, emoji, city || null)">
       <ProfileFields v-model:name="name" v-model:emoji="emoji" v-model:city="city" :taken="taken" />
-      <button type="submit" class="primary" :disabled="busy || !name.trim() || !emoji.trim()">Save profile</button>
+      <button type="submit" class="primary" :disabled="busy || !name.trim() || !emoji.trim()">Save</button>
     </form>
 
     <section class="account-block" aria-labelledby="account-sync">

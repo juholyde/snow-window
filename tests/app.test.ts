@@ -34,7 +34,7 @@ const tab = (name: RegExp) => [...document.querySelectorAll('[role=tab]')].find(
 it('marking days on my row moves the count and the overlap, and is saved', async () => {
   await openApp('ann')
   // First visit: start a crew through the welcome card.
-  await typeInto(document.querySelector('input[aria-label="Your name"]'), 'Ann')
+  await typeInto(document.querySelector('input.name-input'), 'Ann')
   await typeInto(document.querySelector('input[placeholder="Pyrenees gang"]'), 'Pyrenees gang')
   await click(buttonNamed('Create crew'))
   expect(text()).toContain('you · 0 days')
@@ -60,7 +60,7 @@ it('a second person joins by invite link and lands in the crew', async () => {
   await openApp('ben')
 
   expect(text()).toContain('Join Pyrenees gang')
-  await typeInto(document.querySelector('input[aria-label="Your name"]'), 'Ben')
+  await typeInto(document.querySelector('input.name-input'), 'Ben')
   await click(buttonNamed('Join the crew'))
 
   expect(text()).toContain("You're in Pyrenees gang")
@@ -81,6 +81,7 @@ it('answering Going updates the tally and clears the unanswered badge', async ()
 
   await click(tab(/Trips/))
   expect(text()).toContain('Your answer?')
+  expect(document.querySelector('.tab-count')?.getAttribute('aria-label')).toBe('1 trip waiting for your answer')
   const going = () => buttonNamed('Going')
   expect(going()?.getAttribute('aria-pressed')).toBe('false')
   expect(document.querySelector('.tally .g-yes')?.textContent).toContain('Going 1')
@@ -151,7 +152,7 @@ it('the last Going shows the Rufus banner once, and it does not come back after 
 
 it('days can be marked by keyboard: roving stop, Space toggles, Shift+Arrow paints a range', async () => {
   await openApp('ann')
-  await typeInto(document.querySelector('input[aria-label="Your name"]'), 'Ann')
+  await typeInto(document.querySelector('input.name-input'), 'Ann')
   await typeInto(document.querySelector('input[placeholder="Pyrenees gang"]'), 'Pyrenees gang')
   await click(buttonNamed('Create crew'))
 
@@ -164,7 +165,7 @@ it('days can be marked by keyboard: roving stop, Space toggles, Shift+Arrow pain
   }
 
   cell('2026-12-05').focus()
-  expect(cell('2026-12-05').getAttribute('aria-label')).toBe('Sat 5 Dec, not marked, 0 of 0 free')
+  expect(cell('2026-12-05').getAttribute('aria-label')).toBe('Sat 5 Dec, Ann (you), not marked, 0 of 0 free')
   await key(cell('2026-12-05'), ' ')
   expect(cell('2026-12-05').getAttribute('aria-label')).toContain('free,')
   expect((await storeFor('ann').profile())?.days).toEqual(['2026-12-05'])
@@ -182,7 +183,7 @@ it('my own row is listed first on the board, above longer-standing members', asy
   const { code } = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05'] }])
   location.hash = `#join=${code}`
   await openApp('ben')
-  await typeInto(document.querySelector('input[aria-label="Your name"]'), 'Ben')
+  await typeInto(document.querySelector('input.name-input'), 'Ben')
   await click(buttonNamed('Join the crew'))
 
   const rows = [...document.querySelectorAll('.person-name strong')].map((e) => e.textContent)
@@ -299,6 +300,8 @@ it('crew areas decide the resort chips: Spain by default, Alps added, Spain remo
   expect(chips()).not.toContain('Zermatt')
 
   await toggleArea('Alps')
+  const headings = [...document.querySelectorAll('.resort-chips .group-label')].map((h) => h.textContent)
+  expect(headings).toEqual(['Spain & Andorra', 'Alps'])
   expect(chips()).toContain('Zermatt')
   expect(chips()).toContain('Baqueira-Beret')
 
@@ -410,4 +413,17 @@ it('a second removal commits the first, and leaving the page commits a pending o
   await flushPromises()
   expect((await crew())?.cars).toHaveLength(0)
   expect((await crew())?.stays).toHaveLength(0)
+})
+
+it('the profile dialog labels the name field and saves with one wording; owners get a Remove text button for members', async () => {
+  await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }, { id: 'ben', name: 'Ben' }])
+  await openApp('ann')
+  await click(document.querySelector('button[aria-label="Your profile: Ann"].me-button'))
+  const dialog = document.querySelector('dialog.account') as HTMLElement
+  const input = dialog.querySelector('input.name-input') as HTMLInputElement
+  expect(document.querySelector(`label[for="${input.id}"]`)?.textContent).toBe('Your name')
+  expect(buttonNamed('Save')?.textContent?.trim()).toBe('Save')
+  expect(text()).not.toContain('Save profile')
+  const remove = document.querySelector('button[aria-label="Remove Ben from the crew"]')
+  expect(remove?.textContent?.trim()).toBe('Remove')
 })
