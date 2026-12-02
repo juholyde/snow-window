@@ -808,9 +808,63 @@
       "doneWhen": "Suggest chips and Resorts tab grouped by region; no text under 12px; How far marker back; remove-member reads as remove; one Save wording and a visible name label; car seats and you-vs-others not by colour or title alone; README resort count right; checks pass",
       "notes": "Source: .impeccable/critique/2026-11-30T10-32-05Z__src-app-vue.md, Priority 5 + Persona Red Flags + Minor Observations",
       "result": "Suggest chips and Resorts tab grouped by area; 12px minimum text; credits 65ch; How far chevron; crew sheet Remove button; one Save wording and a visible name label; board cells name whose day; Trips badge named. Car seats already had text. Commit 52c7e63."
+    },
+    {
+      "id": "t54",
+      "title": "Board forecast follows the next on trip; hide 0 cm countdown chips",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique: forecast row showed Cerler while the countdown said Baqueira, and 0 cm chips add little. Juho chose: follow the trip, hide chips when no snow.",
+      "doneWhen": "While a trip is on, the board forecast row shows its resort until Show on board picks another; countdown shows chips only when some trip day has snow, else one 'No snow forecast yet' line; tests cover both"
+    },
+    {
+      "id": "t55",
+      "title": "Shape a my-row marking mode for phones",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "meaningful"
+      ],
+      "why": "Critique question 1: on a phone, marking only your own days may beat the 7-day grid of everyone. Juho wants it explored.",
+      "doneWhen": "A shaped design (when it shows, how you enter and leave it, what the grid becomes) agreed with Juho and split into build tasks"
+    },
+    {
+      "id": "t56",
+      "title": "Shape a trip-companion view once a trip is on",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "fun"
+      ],
+      "why": "Critique question 2: once a trip is on, the app could centre on it (stay, cars, forecast, countdown) and the grid step back. Juho wants it explored.",
+      "doneWhen": "A shaped design agreed with Juho and split into build tasks"
+    },
+    {
+      "id": "t57",
+      "title": "Decide where the forecast shows: everywhere or only near trips",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique question 3: the forecast may belong only within ~16 days of a trip. Juho wants it explored.",
+      "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything"
     }
   ],
-  "next": "t35",
+  "next": "t54",
   "questions": [
     {
       "question": "Season range",
