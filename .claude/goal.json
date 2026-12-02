@@ -793,9 +793,23 @@
       "why": "Critique 2026-11-30 P2s: on-trip card has 6 footer buttons; cancel/remove act with no undo; overlapping trips allowed",
       "doneWhen": "On card has one primary action plus More; cancel trip, remove stay and remove car offer undo; the trip form warns about overlapping trips",
       "result": "Card footer is one primary + More menu; Undo toast for cancel trip (status restored) and remove place/car (deferred commit, so votes and seats survive); Suggest form warns on overlapping trips. 91 tests. Commit 320b6d7."
+    },
+    {
+      "id": "t53",
+      "title": "Polish the critique's leftover findings",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30: P2 #5 left 15 ungrouped resort chips in Suggest; minor findings (10px text, lost disclosure marker, remove-member x like close x, dialog labels, a11y gaps, README count) never filed",
+      "doneWhen": "Suggest chips and Resorts tab grouped by region; no text under 12px; How far marker back; remove-member reads as remove; one Save wording and a visible name label; car seats and you-vs-others not by colour or title alone; README resort count right; checks pass",
+      "notes": "Source: .impeccable/critique/2026-11-30T10-32-05Z__src-app-vue.md, Priority 5 + Persona Red Flags + Minor Observations"
     }
   ],
-  "next": "t35",
+  "next": "t53",
   "questions": [
     {
       "question": "Season range",
