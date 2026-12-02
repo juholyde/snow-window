@@ -798,7 +798,7 @@
       "id": "t53",
       "title": "Polish the critique's leftover findings",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "M",
       "flavour": [
@@ -806,10 +806,11 @@
       ],
       "why": "Critique 2026-11-30: P2 #5 left 15 ungrouped resort chips in Suggest; minor findings (10px text, lost disclosure marker, remove-member x like close x, dialog labels, a11y gaps, README count) never filed",
       "doneWhen": "Suggest chips and Resorts tab grouped by region; no text under 12px; How far marker back; remove-member reads as remove; one Save wording and a visible name label; car seats and you-vs-others not by colour or title alone; README resort count right; checks pass",
-      "notes": "Source: .impeccable/critique/2026-11-30T10-32-05Z__src-app-vue.md, Priority 5 + Persona Red Flags + Minor Observations"
+      "notes": "Source: .impeccable/critique/2026-11-30T10-32-05Z__src-app-vue.md, Priority 5 + Persona Red Flags + Minor Observations",
+      "result": "Suggest chips and Resorts tab grouped by area; 12px minimum text; credits 65ch; How far chevron; crew sheet Remove button; one Save wording and a visible name label; board cells name whose day; Trips badge named. Car seats already had text. Commit 52c7e63."
     }
   ],
-  "next": "t53",
+  "next": "t35",
   "questions": [
     {
       "question": "Season range",
