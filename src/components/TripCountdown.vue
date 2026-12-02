@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RESORTS } from '../config/resorts'
-import { countdownText, nextOnTrip, powderDays } from '../lib/countdown'
+import { anySnow, countdownText, nextOnTrip, powderDays } from '../lib/countdown'
 import { type Day, todayLocal } from '../lib/dates'
 import type { Trip } from '../lib/trips'
 import type { Forecasts } from '../lib/weather'
@@ -22,10 +22,11 @@ const days = computed(() => (trip.value ? powderDays(trip.value, props.forecasts
       <strong>{{ text }}</strong>
       <span>{{ resort?.name ?? 'Your trip' }}</span>
     </div>
-    <ul v-if="days.length" class="powder" aria-label="Forecast snowfall per trip day">
+    <ul v-if="anySnow(days)" class="powder" aria-label="Forecast snowfall per trip day">
       <li v-for="d in days" :key="d.day" :class="{ fresh: d.fresh }">
         <AppIcon name="snow" :size="12" /> {{ d.label }} <strong>{{ d.cm }} cm</strong>
       </li>
     </ul>
+    <p v-else-if="days.length" class="powder-none">No snow forecast yet</p>
   </div>
 </template>

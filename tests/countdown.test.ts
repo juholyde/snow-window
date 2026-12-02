@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countdownText, nextOnTrip, powderDays } from '../src/lib/countdown'
+import { anySnow, boardResort, countdownText, nextOnTrip, powderDays } from '../src/lib/countdown'
 import type { DayWeather } from '../src/lib/weather'
 
 const trip = (start: string, end: string, status: 'on' | 'open' = 'on') => ({ status, start, end })
@@ -43,4 +43,25 @@ describe('powderDays', () => {
     expect(powderDays({ start: '2027-01-10', end: '2027-01-12' }, forecast, '2026-12-01')).toEqual([])
     expect(powderDays({ start: '2026-12-10', end: '2026-12-12' }, null, '2026-12-01')).toEqual([])
   })
+})
+
+describe('boardResort', () => {
+  const next = { id: 't1', resortId: 'baqueira' }
+  const allowed = ['baqueira', 'cerler']
+  it('follows the next on trip until I pick another resort for it', () => {
+    expect(boardResort('cerler', next, null, allowed)).toBe('baqueira')
+    expect(boardResort('cerler', next, 't1', allowed)).toBe('cerler')
+    expect(boardResort('cerler', next, 'old-trip', allowed)).toBe('baqueira')
+  })
+  it('keeps my pick with no trip ahead or a trip outside the crew areas', () => {
+    expect(boardResort('cerler', null, null, allowed)).toBe('cerler')
+    expect(boardResort('cerler', { id: 't2', resortId: 'formigal' }, null, allowed)).toBe('cerler')
+  })
+})
+
+it('anySnow needs at least one trip day with snow', () => {
+  const d = (cm: number) => ({ day: '2026-12-10', label: '10 Dec', cm, fresh: cm >= 5 })
+  expect(anySnow([d(0), d(0)])).toBe(false)
+  expect(anySnow([d(0), d(1)])).toBe(true)
+  expect(anySnow([])).toBe(false)
 })

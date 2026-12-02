@@ -41,3 +41,20 @@ export function powderDays(
   }
   return out
 }
+
+/**
+ * The resort the board's forecast row shows: the next on trip's resort while one is ahead,
+ * unless I picked another resort since that trip became the next one (overrideFor holds its id).
+ */
+export function boardResort(
+  picked: string,
+  next: Pick<Trip, 'id' | 'resortId'> | null,
+  overrideFor: string | null,
+  allowed: readonly string[],
+): string {
+  if (!next || overrideFor === next.id || !allowed.includes(next.resortId)) return picked
+  return next.resortId
+}
+
+/** True when some forecast trip day has snow; 0 cm chips alone add nothing. */
+export const anySnow = (days: readonly PowderDay[]) => days.some((d) => d.cm > 0)

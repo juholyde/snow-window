@@ -11,6 +11,7 @@ import TripsTab, { type TripsView } from './components/TripsTab.vue'
 import WelcomeCard from './components/WelcomeCard.vue'
 import { HOLIDAYS, KEY_DATES, SEASON } from './config/calendar'
 import { type Area, RESORTS } from './config/resorts'
+import { boardResort, nextOnTrip } from './lib/countdown'
 import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib/dates'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
 import { type StepKind, nextStep } from './lib/nextStep'
@@ -89,6 +90,20 @@ watch(
   },
   { immediate: true },
 )
+/** The id of the next on trip I picked another board resort for; that trip no longer steers the board. */
+const resortFor = ref(localStorage.getItem('snow-window:resort-for'))
+const nextTrip = computed(() => nextOnTrip(trips.value, todayLocal()))
+const boardResortId = computed(() =>
+  boardResort(resortId.value, nextTrip.value, resortFor.value, allowed.value.map((r) => r.id)),
+)
+/** A resort I chose myself: it beats the next trip's resort until another trip becomes the next. */
+function chooseResort(id: string) {
+  pickResort(id)
+  const t = nextTrip.value?.id ?? null
+  resortFor.value = t
+  if (t) localStorage.setItem('snow-window:resort-for', t)
+  else localStorage.removeItem('snow-window:resort-for')
+}
 const homeCity = computed(() => profile.value?.homeCity ?? null)
 /** The welcome card shows with no crew, while an invite waits, or while starting another crew. */
 const welcome = computed(() => Boolean(session.value) && (!crew.value || Boolean(preview.value) || creating.value))
@@ -532,7 +547,7 @@ async function carAction(a: CarAction) {
 }
 
 function useResort(id: string) {
-  pickResort(id)
+  chooseResort(id)
   tab.value = 'board'
 }
 
@@ -715,10 +730,10 @@ onBeforeUnmount(() => {
             :counts="counts"
             :focused="focused"
             :highlight="highlight"
-            :resort-id="resortId"
+            :resort-id="boardResortId"
             :resorts="allowed"
-            :forecast="forecasts?.[resortId] ?? null"
-            @resort="pickResort"
+            :forecast="forecasts?.[boardResortId] ?? null"
+            @resort="chooseResort"
             @change="change"
             @focus="(d) => (focused = d)"
             @manage="accountOpen = true"
@@ -793,7 +808,7 @@ onBeforeUnmount(() => {
           :mine="mine"
           :counts="counts"
           :forecasts="forecasts"
-          :resort-id="resortId"
+          :resort-id="boardResortId"
           :resorts="allowed"
           :home-city="homeCity"
           :range="tripRange"
@@ -816,7 +831,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-if="tab === 'resorts'" id="panel-resorts" class="panel scroll-panel" role="tabpanel" aria-labelledby="tab-resorts">
-        <ResortsTab :forecasts="forecasts" :resort-id="resortId" :resorts="allowed" :home-city="homeCity" :error="forecastError" @use="useResort" @account="accountOpen = true" />
+        <ResortsTab :forecasts="forecasts" :resort-id="boardResortId" :resorts="allowed" :home-city="homeCity" :error="forecastError" @use="useResort" @account="accountOpen = true" />
         <p class="credits">
           Weather from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a>, 16 days ahead, refreshed every 30 minutes.
           Webcams open on each resort's own site.
