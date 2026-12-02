@@ -813,14 +813,15 @@
       "id": "t54",
       "title": "Board forecast follows the next on trip; hide 0 cm countdown chips",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "Critique: forecast row showed Cerler while the countdown said Baqueira, and 0 cm chips add little. Juho chose: follow the trip, hide chips when no snow.",
-      "doneWhen": "While a trip is on, the board forecast row shows its resort until Show on board picks another; countdown shows chips only when some trip day has snow, else one 'No snow forecast yet' line; tests cover both"
+      "doneWhen": "While a trip is on, the board forecast row shows its resort until Show on board picks another; countdown shows chips only when some trip day has snow, else one 'No snow forecast yet' line; tests cover both",
+      "result": "Board forecast row and Resorts tab follow the next on trip; a hand pick wins until another trip is next. Countdown hides 0 cm chips (\"No snow forecast yet\"). 96 tests; checked at 375px. Commit 15b59be."
     },
     {
       "id": "t55",
@@ -864,7 +865,7 @@
       "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything"
     }
   ],
-  "next": "t54",
+  "next": "t35",
   "questions": [
     {
       "question": "Season range",
