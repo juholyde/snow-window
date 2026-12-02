@@ -16,7 +16,7 @@
     {
       "id": "m2",
       "title": "Trip suggestions with accept / tentative / decline",
-      "done": false,
+      "done": true,
       "keywords": [
         "suggestion",
         "vote",
@@ -679,7 +679,7 @@
       "dependsOn": [
         "t13"
       ],
-      "notes": "Site list under 'Still to check' in docs/travel-sources-2026-11-27.md"
+      "notes": "Site list under 'Still to check' in docs/travel-sources-2026-11-27.md Rechecked 2026-12-02: no 2026-27 timetables published yet, nothing changed; see \"Recheck 2026-12-02\" in the doc. Try again in January."
     },
     {
       "id": "t45",

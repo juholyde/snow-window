@@ -47,3 +47,12 @@ These sites block automated fetches or only offer a search form. Open them in a 
 - conselharan.org: line VA.
 - mobilitat.ad: L5/L6 PDF.
 - Sagalés: SkiBus arrival time.
+
+## Recheck 2026-12-02
+
+No leg changed. No operator had published a 2026–27 timetable for the estimated legs yet:
+
+- Sagalés trip 141 (Wed/Fri SkiBus): 19 Dec 2026–4 Apr 2027, Nord 06:30, back 16:00 from La Molina. Still no arrival time. New pickups at Sabadell 07:00 and Terrassa 07:15.
+- Alsa: no Barcelona–Vielha, Benasque or Granada timetable outside the booking search. Aggregators (Omio, Busbud, Bookaway) disagree: 8–12 buses a day, 4h45 to 6h35.
+- Andbus and Avanza (Zaragoza–Formigal, Barbastro–Benasque): aggregator data only, dated summer 2026.
+- An Aragón public transport PDF (aragon.es `t01_dga_270426`) came up in search but returned 404.
