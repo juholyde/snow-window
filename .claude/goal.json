@@ -936,17 +936,31 @@
       "id": "t62",
       "title": "Revoke PUBLIC execute on internal snow-window functions",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 5,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "Found 2026-12-03 checking t61 grants: alter default privileges in schema cannot revoke PUBLIC's built-in execute, so drop_member (no auth check) and the require_* helpers are callable by any signed-in guest over the API; drop_member removes anyone from a crew and deletes their trips.",
-      "doneWhen": "A migration revokes execute from public on drop_member, require_member, require_owner, require_profile, require_stay_trip and require_car_trip (me() stays, RLS needs it); a migration test shows a member calling drop_member directly gets permission denied and fails on the old code; AGENTS.md says each migration revokes explicitly; dry run clean; Juho pushes; live acl checked"
+      "doneWhen": "A migration revokes execute from public on drop_member, require_member, require_owner, require_profile, require_stay_trip and require_car_trip (me() stays, RLS needs it); a migration test shows a member calling drop_member directly gets permission denied and fails on the old code; AGENTS.md says each migration revokes explicitly; dry run clean; Juho pushes; live acl checked",
+      "result": "Fixed 2026-12-03: migration 20261203210000 revokes PUBLIC execute on every app_snow_window function and grants me() to authenticated by name; pushed live by Juho. Live check: drop_member not executable by authenticated, no function open through PUBLIC, 32 app RPCs and me() keep their grants. Tests: a direct drop_member call is refused, and a sweep fails if any function stays open through PUBLIC (both failed before). AGENTS.md rule added."
+    },
+    {
+      "id": "t63",
+      "title": "Scout the next backlog round for snow-window",
+      "kind": "research",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "After t54-t62 the backlog holds only Juho's phone test (t35) and January's timetable recheck (t44); the goal needs fresh executable work.",
+      "doneWhen": "/goal research runs over the live app (companion, checklist, Mark days), the open critique notes and the crew's real use, and files 3-6 ranked tasks; Juho picks which to take"
     }
   ],
-  "next": "t62",
+  "next": "t63",
   "questions": [
     {
       "question": "Season range",
