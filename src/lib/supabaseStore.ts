@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Area } from '../config/resorts'
 import type { Day } from './dates'
 import type { Person } from './overlap'
-import { cleanDays, cleanEmoji, cleanName } from './rules'
+import { cleanChecklistItem, cleanDays, cleanEmoji, cleanName } from './rules'
 import { type Crew, type CrewBoard, type CrewPreview, type CrewStore, cleanCrewName, ERROR_COPY, type Session, storeError } from './store'
 import { type Answer, cleanBudget, cleanCar, cleanDraft, cleanStay, type StayDraft, type TripDraft, type TripStatus } from './trips'
 
@@ -152,4 +152,9 @@ export class SupabaseStore implements CrewStore {
   removeCar = (carId: string) => this.call<void>('remove_car', { p_car: carId })
   claimSeat = (carId: string) => this.call<void>('claim_seat', { p_car: carId })
   leaveSeat = (carId: string) => this.call<void>('leave_seat', { p_car: carId })
+
+  addChecklistItems = (tripId: string, items: string[]) =>
+    this.call<void>('add_checklist_items', { p_trip: tripId, p_items: items.map(cleanChecklistItem) })
+  removeChecklistItem = (itemId: string) => this.call<void>('remove_checklist_item', { p_item: itemId })
+  tickChecklistItem = (itemId: string, have: boolean) => this.call<void>('tick_checklist_item', { p_item: itemId, p_have: have })
 }

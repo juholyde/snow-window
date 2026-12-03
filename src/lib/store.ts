@@ -2,7 +2,7 @@ import { AREAS, type Area } from '../config/resorts'
 import { CITIES } from '../config/cities'
 import type { Day } from './dates'
 import type { Person } from './overlap'
-import { cleanDays, cleanEmoji, cleanName, MAX_CREW_NAME, MAX_PEOPLE } from './rules'
+import { cleanChecklistItem, cleanDays, cleanEmoji, cleanName, MAX_CHECKLIST_ITEMS, MAX_CREW_NAME, MAX_ITEM_TEXT, MAX_PEOPLE } from './rules'
 import {
   type Answer,
   type Car,
@@ -74,6 +74,11 @@ export interface CrewStore {
   removeCar(carId: string): Promise<void>
   claimSeat(carId: string): Promise<void>
   leaveSeat(carId: string): Promise<void>
+
+  /** The packing list opens once a trip is on, day trips too (any member). */
+  addChecklistItems(tripId: string, items: string[]): Promise<void>
+  removeChecklistItem(itemId: string): Promise<void>
+  tickChecklistItem(itemId: string, have: boolean): Promise<void>
 }
 
 /** The database's error codes (migration), in words people understand. */
@@ -102,6 +107,10 @@ export const ERROR_COPY: Record<string, string> = {
   car_full: 'That car just filled up.',
   own_car: "You're driving on this trip, so you can't take a seat.",
   not_your_car: 'Only the driver, or who suggested the trip, can remove a car.',
+  bad_item: `Name the item in up to ${MAX_ITEM_TEXT} characters.`,
+  checklist_full: `A packing list holds up to ${MAX_CHECKLIST_ITEMS} items. Remove one first.`,
+  item_exists: 'That item is already on the list.',
+  not_your_item: 'Only the person who added an item, or who suggested the trip, can remove it.',
   identity_already_exists:
     "That Google account already has a login here. Use Sign in with Google instead (this device's guest crews stay behind).",
   manual_linking_disabled: "Saving with Google isn't switched on yet. Save with your email for now.",
@@ -297,6 +306,7 @@ export class LocalStore implements CrewStore {
           bookedStay: t.bookedStay ?? null,
           stays: t.stays ?? [],
           cars: t.cars ?? [],
+          checklist: t.checklist ?? [],
         }))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     }
@@ -318,6 +328,7 @@ export class LocalStore implements CrewStore {
       stays: [],
       bookedStay: null,
       cars: [],
+      checklist: [],
       status: 'open',
       createdAt: new Date().toISOString(),
       responses: { [this.me()]: 'yes' },
@@ -439,6 +450,45 @@ export class LocalStore implements CrewStore {
     car.riders = car.riders.filter((r) => r !== this.me())
     this.write(d)
   }
+
+  private listTrip(d: LocalData, tripId: string): LocalTrip {
+    const trip = this.carTrip(d, tripId)
+    trip.checklist ??= []
+    return trip
+  }
+  private itemOf(d: LocalData, itemId: string) {
+    const trip = d.trips.find((t) => t.checklist?.some((i) => i.id === itemId)) ?? fail('not_member')
+    this.listTrip(d, trip.id)
+    return { trip, item: trip.checklist.find((i) => i.id === itemId) ?? fail('not_member') }
+  }
+  async addChecklistItems(tripId: string, items: string[]) {
+    const d = this.read()
+    const trip = this.listTrip(d, tripId)
+    if (!items.length) fail('bad_item')
+    const texts = items.map(cleanChecklistItem)
+    if (trip.checklist.length + texts.length > MAX_CHECKLIST_ITEMS) fail('checklist_full')
+    const seen = new Set(trip.checklist.map((i) => i.text.toLowerCase()))
+    for (const t of texts) {
+      if (seen.has(t.toLowerCase())) fail('item_exists')
+      seen.add(t.toLowerCase())
+    }
+    for (const text of texts) trip.checklist.push({ id: crypto.randomUUID(), addedBy: this.me(), text, have: [] })
+    this.write(d)
+  }
+  async removeChecklistItem(itemId: string) {
+    const d = this.read()
+    const { trip, item } = this.itemOf(d, itemId)
+    if (this.me() !== item.addedBy && this.me() !== trip.proposerId) fail('not_your_item')
+    trip.checklist = trip.checklist.filter((i) => i.id !== itemId)
+    this.write(d)
+  }
+  async tickChecklistItem(itemId: string, have: boolean) {
+    const d = this.read()
+    const { item } = this.itemOf(d, itemId)
+    item.have = item.have.filter((u) => u !== this.me())
+    if (have) item.have.push(this.me())
+    this.write(d)
+  }
 }
 
 /** Takes someone out of a crew with their trips and answers there; passes the crew on or deletes it (as drop_member). */
@@ -453,6 +503,7 @@ function drop(d: LocalData, crewId: string, userId: string): LocalData {
     for (const s of t.stays ?? []) s.votes = s.votes.filter((v) => v !== userId)
     t.cars = (t.cars ?? []).filter((c) => c.driverId !== userId)
     for (const c of t.cars) c.riders = c.riders.filter((r) => r !== userId)
+    for (const i of t.checklist ?? []) i.have = i.have.filter((u) => u !== userId)
   }
   if (!crew.members.length) d.crews = d.crews.filter((c) => c.id !== crewId)
   else if (crew.ownerId === userId) crew.ownerId = crew.members[0]?.userId ?? null

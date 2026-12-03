@@ -23,7 +23,7 @@ import { inviteMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
 import { type Crew, type CrewPreview, type CrewStore, inviteLink, parseInvite, type Session, storeError } from './lib/store'
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
-import { type Answer, awaitingAnswer, type CarAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
+import { type Answer, awaitingAnswer, type CarAction, type ChecklistAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
 import { type Forecasts, loadForecasts } from './lib/weather'
 
 const props = defineProps<{ store: CrewStore; authError?: string | null }>()
@@ -52,7 +52,7 @@ const busy = ref(false)
 const toast = ref<{ text: string; error?: boolean } | null>(null)
 /** Messages for the always-mounted live region; screen readers miss text that arrives with its own element. */
 const announced = ref<string[]>([])
-/** The one pending Undo (cancel, remove place, remove car) and the ids hidden while a removal waits on it. */
+/** The one pending Undo (cancel, remove place, remove car, remove item) and the ids hidden while a removal waits on it. */
 const undoable = shallowRef<Undoable | null>(null)
 const hiddenIds = shallowRef<ReadonlySet<string>>(new Set())
 const undoSlot = createUndoSlot((u) => (undoable.value = u))
@@ -579,6 +579,21 @@ async function carAction(a: CarAction) {
   if (res && a.kind === 'offer') await focusAt(`#cars-${a.tripId}`)
 }
 
+async function checklistAction(a: ChecklistAction) {
+  const s = props.store
+  switch (a.kind) {
+    case 'add': {
+      const res = await tripAction(() => s.addChecklistItems(a.tripId, a.items), a.items.length === 1 ? 'Item added.' : `${a.items.length} items added.`)
+      if (res) await focusAt(`#checklist-add-${a.tripId}`)
+      return
+    }
+    case 'remove':
+      return removeLater(a.itemId, tripOf((t) => t.checklist.some((x) => x.id === a.itemId)), 'Item removed.', () => s.removeChecklistItem(a.itemId))
+    case 'tick':
+      return tripAction(() => s.tickChecklistItem(a.itemId, a.have))
+  }
+}
+
 function useResort(id: string) {
   chooseResort(id)
   tab.value = 'board'
@@ -742,7 +757,9 @@ onBeforeUnmount(() => {
             :forecasts="forecasts"
             :people="people"
             :me="me"
+            :busy="busy"
             @open="openTrip"
+            @checklist="checklistAction"
           />
           <TripCountdown v-else :trips="trips" :forecasts="forecasts" />
           <div class="board-top">
@@ -869,6 +886,7 @@ onBeforeUnmount(() => {
           @announce="announce"
           @stay="stayAction"
           @car="carAction"
+          @checklist="checklistAction"
           @account="openAccount"
         />
       </section>

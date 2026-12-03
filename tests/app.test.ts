@@ -284,6 +284,41 @@ it('one person offers a car and another takes a seat, then a full car stays full
   expect((await storeFor('ben').loadCrew(seed.crewId)).trips[0]?.cars[0]?.riders).toEqual([])
 })
 
+it('the packing list: add the usual four and one more, tick one, and the count follows who is going', async () => {
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-05'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-05'] },
+  ])
+  const tripId = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-05', on: true })
+  await storeFor('ben').respond(tripId, 'yes')
+  const card = () => document.querySelector('[data-trip]') as HTMLElement
+  const row = (name: string) => [...card().querySelectorAll('[data-item]')].find((li) => li.textContent?.includes(name))
+  await openApp('ann')
+  await click(tab(/Trips/))
+  await click(buttonNamed('Add the usual four'))
+  for (const name of ['Ski pass', 'Boots', 'Helmet', 'Snow chains']) expect(row(name)).toBeTruthy()
+
+  const input = document.querySelector('#checklist-add-' + tripId)
+  await typeInto(input, 'Sunscreen')
+  await click(buttonNamed('Add'))
+  expect(row('Sunscreen')).toBeTruthy()
+  expect(document.activeElement).toBe(input)
+
+  const tick = (who: string) => card().querySelector(`button[aria-label="I have ${who}"]`)
+  await click(tick('Helmet'))
+  expect(tick('Helmet')?.getAttribute('aria-pressed')).toBe('true')
+  expect(row('Helmet')?.textContent).toContain('1 of 2 going')
+
+  closeApps()
+  await openApp('ben')
+  await click(tab(/Trips/))
+  expect(buttonNamedLabel('Remove Helmet')).toBeNull()
+  await click(tick('Helmet'))
+  expect(row('Helmet')?.textContent).toContain('2 of 2 going')
+  const helmet = (await storeFor('ben').loadCrew(seed.crewId)).trips[0]?.checklist.find((i) => i.text === 'Helmet')
+  expect(helmet?.have.sort()).toEqual(['ann', 'ben'])
+})
+
 const chips = () => [...document.querySelectorAll('.resort-chips .chip')].map((c) => c.textContent?.trim())
 const toggleArea = async (label: string) => {
   const box = [...document.querySelectorAll<HTMLInputElement>('.crew-regions input')].find((i) => i.parentElement?.textContent?.includes(label))

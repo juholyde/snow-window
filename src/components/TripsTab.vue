@@ -10,6 +10,7 @@ import {
   type Answer,
   MAX_TRIP_DAYS,
   type CarAction,
+  type ChecklistAction,
   type StayAction,
   sortTrips,
   type Trip,
@@ -54,6 +55,7 @@ const emit = defineEmits<{
   show: [range: Range]
   stay: [action: StayAction]
   car: [action: CarAction]
+  checklist: [action: ChecklistAction]
   announce: [text: string]
   account: []
 }>()
@@ -236,6 +238,7 @@ const waiting = computed(
         :crew-url="crewUrl"
         @stay="(a) => emit('stay', a)"
         @car="(a) => emit('car', a)"
+        @checklist="(a) => emit('checklist', a)"
         @announce="(m) => emit('announce', m)"
         @respond="(pid, a) => emit('respond', t.id, pid, a)"
         @status="(pid, s) => emit('status', t.id, pid, s)"

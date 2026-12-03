@@ -7,10 +7,11 @@ import type { Person } from '../lib/overlap'
 import { downloadIcs, tripIcs } from '../lib/ics'
 import { nudgeMessage, tripSummary } from '../lib/share'
 import { shareTripCard } from '../lib/shareCard'
-import { type Answer, allGoing, coverage, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally } from '../lib/trips'
+import { type Answer, allGoing, type ChecklistAction, coverage, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally } from '../lib/trips'
 import type { DayWeather } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import CarPanel from './CarPanel.vue'
+import ChecklistPanel from './ChecklistPanel.vue'
 import MoreMenu, { type MoreItem } from './MoreMenu.vue'
 import StayPanel from './StayPanel.vue'
 
@@ -32,6 +33,7 @@ const emit = defineEmits<{
   show: []
   stay: [action: StayAction]
   car: [action: CarAction]
+  checklist: [action: ChecklistAction]
   announce: [text: string]
 }>()
 
@@ -273,6 +275,7 @@ const GROUPS: { id: Answer | 'none'; label: string }[] = [
       <StayPanel v-if="trip.status === 'on' && n > 0" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('stay', a)" />
       <p v-else-if="trip.status === 'open' && n > 0" class="hint stay-later">Where to stay opens once {{ isMine ? 'you mark' : 'the proposer marks' }} it on.</p>
       <CarPanel v-if="trip.status === 'on'" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('car', a)" />
+      <ChecklistPanel v-if="trip.status === 'on'" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('checklist', a)" />
 
       <footer class="trip-actions">
         <button v-if="primary === 'on'" type="button" class="primary" @click="emit('status', trip.proposerId, 'on')">Mark it on</button>

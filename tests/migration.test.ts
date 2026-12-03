@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203120000_app_snow_window__checklist.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -243,6 +243,81 @@ describe('cars', () => {
     expect((await seated())?.map((c) => c.id)).toEqual([big])
     await as(owner, 'select app_snow_window.remove_car($1)', [big])
     expect(await seated()).toEqual([])
+  })
+})
+
+describe('checklist', () => {
+  it('open once the trip is on: add, tick, remove with limits, and a leaver keeps their items but loses their ticks', async () => {
+    const owner = await newUser('Owner')
+    const laura = await newUser('Laura')
+    const ben = await newUser('Ben')
+    const outsider = await newUser('Out')
+    const { crew } = await crewWith(owner, laura, ben)
+    const trip = await as<string>(owner, "select app_snow_window.create_trip($1, 'cerler', '2027-02-01', '2027-02-01', null, null)", [crew])
+    const add = (user: string, items: string[] | null) => as(user, 'select app_snow_window.add_checklist_items($1, $2)', [trip, items])
+    const list = async () =>
+      (await as<{ trips: { checklist: { id: string; addedBy: string; text: string; have: string[] }[] }[] }>(owner, 'select app_snow_window.get_crew($1)', [crew])).trips[0]?.checklist ?? []
+    const idOf = async (text: string) => (await list()).find((i) => i.text === text)?.id as string
+
+    await expect(add(laura, ['Boots'])).rejects.toThrow(/trip_not_on/)
+    await as(owner, "select app_snow_window.set_trip_status($1, 'on')", [trip])
+    await expect(add(outsider, ['Boots'])).rejects.toThrow(/not_member/)
+
+    await add(laura, ['  Ski   pass ', 'Boots'])
+    expect((await list()).map((i) => i.text)).toEqual(['Ski pass', 'Boots'])
+
+    await expect(add(laura, [''])).rejects.toThrow(/bad_item/)
+    await expect(add(laura, ['x'.repeat(41)])).rejects.toThrow(/bad_item/)
+    await expect(add(laura, [])).rejects.toThrow(/bad_item/)
+    await expect(add(laura, null)).rejects.toThrow(/bad_item/)
+    await expect(add(laura, ['boots'])).rejects.toThrow(/item_exists/)
+    await expect(add(laura, ['Gloves', 'gloves'])).rejects.toThrow(/item_exists/)
+
+    const pass = await idOf('Ski pass')
+    await as(owner, 'select app_snow_window.tick_checklist_item($1, true)', [pass])
+    await as(owner, 'select app_snow_window.tick_checklist_item($1, true)', [pass])
+    await as(laura, 'select app_snow_window.tick_checklist_item($1, true)', [pass])
+    await as(laura, 'select app_snow_window.tick_checklist_item($1, false)', [pass])
+    expect(await list()).toMatchObject([
+      { text: 'Ski pass', addedBy: laura, have: [owner] },
+      { text: 'Boots', have: [] },
+    ])
+
+    await expect(as(outsider, 'select app_snow_window.tick_checklist_item($1, true)', [pass])).rejects.toThrow(/not_member/)
+    await expect(as(outsider, 'select app_snow_window.remove_checklist_item($1)', [pass])).rejects.toThrow(/not_member/)
+    expect(await rows(outsider, 'select * from app_snow_window.checklist_items')).toEqual([])
+    expect(await rows(outsider, 'select * from app_snow_window.checklist_ticks')).toEqual([])
+
+    await expect(db.exec("set role authenticated; select set_config('request.jwt.claim.sub', '" + laura + "', false); insert into app_snow_window.checklist_ticks values ('" + pass + "', '" + laura + "')")).rejects.toThrow(/permission denied/)
+    await db.exec('reset role')
+    try {
+      await db.exec('set role anon')
+      await expect(db.query('select * from app_snow_window.checklist_items')).rejects.toThrow(/permission denied/)
+    } finally {
+      await db.exec('reset role')
+    }
+
+    await expect(as(ben, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Boots')])).rejects.toThrow(/not_your_item/)
+    await as(laura, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Boots')])
+    await add(laura, ['Helmet'])
+    await as(owner, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Helmet')])
+    expect((await list()).map((i) => i.text)).toEqual(['Ski pass'])
+
+    await add(ben, ['Goggles'])
+    await as(ben, 'select app_snow_window.tick_checklist_item($1, true)', [pass])
+    await as(owner, 'select app_snow_window.remove_member($1, $2)', [crew, ben])
+    expect(await list()).toMatchObject([
+      { text: 'Ski pass', have: [owner] },
+      { text: 'Goggles', addedBy: ben },
+    ])
+
+    await as(owner, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Goggles')])
+    await add(owner, Array.from({ length: 29 }, (_, i) => `Item ${i}`))
+    expect(await list()).toHaveLength(30)
+    await expect(add(owner, ['One more'])).rejects.toThrow(/checklist_full/)
+    await as(owner, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Item 0')])
+    await expect(add(owner, ['A', 'B'])).rejects.toThrow(/checklist_full/)
+    expect(await list()).toHaveLength(29)
   })
 })
 

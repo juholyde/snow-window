@@ -29,3 +29,12 @@ export function cleanDays(days: readonly string[]): Day[] {
   }
   return [...new Set(days)].sort()
 }
+
+export const MAX_CHECKLIST_ITEMS = 30
+export const MAX_ITEM_TEXT = 40
+
+export function cleanChecklistItem(text: string): string {
+  const clean = text.trim().replace(/\s+/g, ' ')
+  if (!clean || [...clean].length > MAX_ITEM_TEXT) throw new Error(`Name the item in up to ${MAX_ITEM_TEXT} characters`)
+  return clean
+}

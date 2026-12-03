@@ -4,12 +4,13 @@ import { RESORTS } from '../config/resorts'
 import { carSummary, countdownText, powderDays, snowSummary } from '../lib/countdown'
 import { addDays, type Day, formatWeekday } from '../lib/dates'
 import type { Person } from '../lib/overlap'
-import { type Trip, tally } from '../lib/trips'
+import { type ChecklistAction, type Trip, tally } from '../lib/trips'
 import type { DayWeather, Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
+import ChecklistPanel from './ChecklistPanel.vue'
 
-const props = defineProps<{ trip: Trip; today: Day; forecasts: Forecasts | null; people: readonly Person[]; me: string }>()
-const emit = defineEmits<{ open: [tripId: string] }>()
+const props = defineProps<{ trip: Trip; today: Day; forecasts: Forecasts | null; people: readonly Person[]; me: string; busy: boolean }>()
+const emit = defineEmits<{ open: [tripId: string]; checklist: [action: ChecklistAction] }>()
 
 const open = ref(false)
 const resort = computed(() => RESORTS.find((r) => r.id === props.trip.resortId))
@@ -75,6 +76,7 @@ const driver = (id: string) => props.people.find((p) => p.id === id)?.name ?? 'S
           </li>
         </ul>
       </div>
+      <ChecklistPanel compact :trip="trip" :people="people" :me="me" :busy="busy" @act="(a) => emit('checklist', a)" />
       <div class="companion-forecast">
         <h3 class="companion-label">Forecast</h3>
         <p v-if="!week.length" class="c-line">No forecast for the trip days yet</p>

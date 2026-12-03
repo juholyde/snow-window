@@ -30,10 +30,21 @@ export type Trip = {
   stays: Stay[]
   bookedStay: string | null
   cars: Car[]
+  checklist: ChecklistItem[]
 }
 
 /** A car offered once the trip is on: free passenger seats, and who took them. */
 export type Car = { id: string; driverId: string; seats: number; note: string | null; riders: string[] }
+
+/** A packing-list item on a trip that is on; `have` holds who ticked it. */
+export type ChecklistItem = { id: string; addedBy: string; text: string; have: string[] }
+
+export const STARTER_CHECKLIST = ['Ski pass', 'Boots', 'Helmet', 'Snow chains']
+
+export type ChecklistAction =
+  | { kind: 'add'; tripId: string; items: string[] }
+  | { kind: 'remove'; itemId: string }
+  | { kind: 'tick'; itemId: string; have: boolean }
 
 /** A place to stay, suggested once the trip is on (by hand or pasted from an AI answer). */
 export type Stay = {
@@ -150,6 +161,12 @@ export function tally(t: Trip, people: readonly Person[]): Tally {
   const out: Tally = { yes: [], maybe: [], no: [], none: [] }
   for (const p of people) out[t.responses[p.id] ?? 'none'].push(p)
   return out
+}
+
+/** How many of the people going have ticked an item. */
+export function checklistCount(trip: Trip, item: ChecklistItem, people: readonly Person[]): { have: number; going: number } {
+  const yes = tally(trip, people).yes
+  return { going: yes.length, have: yes.filter((p) => item.have.includes(p.id)).length }
 }
 
 /** Everyone in the crew (at least two) has said Going, and the trip is not cancelled. */

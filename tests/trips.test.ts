@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Person } from '../src/lib/overlap'
 import { LocalStore } from '../src/lib/store'
-import { allGoing, awaitingAnswer, cleanDraft, coverage, overlappingTrips, overlapWarning, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally } from '../src/lib/trips'
+import { allGoing, awaitingAnswer, checklistCount, cleanDraft, coverage, overlappingTrips, overlapWarning, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally } from '../src/lib/trips'
 
 const person = (id: string, days: string[]): Person => ({ id, name: id, emoji: '🏂', days, homeCity: null })
 const draft = (over: Partial<TripDraft> = {}): TripDraft => ({
@@ -23,7 +23,7 @@ const memory = () => {
 
 const trip = (over: Partial<Trip> = {}): Trip => ({
   id: 't', proposerId: 'a', resortId: 'cerler', start: '2027-01-02', end: '2027-01-02', title: null, note: null,
-  status: 'open', createdAt: '0', responses: {}, stayBudget: null, driving: null, stays: [], bookedStay: null, cars: [], ...over,
+  status: 'open', createdAt: '0', responses: {}, stayBudget: null, driving: null, stays: [], bookedStay: null, cars: [], checklist: [], ...over,
 })
 
 describe('stay prompt and paste', () => {
@@ -115,6 +115,64 @@ describe('LocalStore trips', () => {
     expect(left[0]?.responses).toEqual({ me: 'yes' })
     expect(left.some((t) => t.id === hers)).toBe(false)
   })
+
+  it('opens a packing list once the trip is on: add, tick, remove, limits, and a leaver keeps items but loses ticks', async () => {
+    const storage = memory()
+    const me = new LocalStore(storage, 'me')
+    const laura = new LocalStore(storage, 'laura')
+    const ben = new LocalStore(storage, 'ben')
+    const outsider = new LocalStore(storage, 'out')
+    for (const [s, n] of [[me, 'Juho'], [laura, 'Laura'], [ben, 'Ben'], [outsider, 'Out']] as const) await s.saveProfile(n, '🏂')
+    const crewId = await me.createCrew('Gang')
+    const code = (await me.crews())[0]?.inviteCode ?? ''
+    await laura.joinCrew(code)
+    await ben.joinCrew(code)
+    const tripId = await me.createTrip(crewId, draft())
+    const items = async () => (await me.loadCrew(crewId)).trips[0]?.checklist ?? []
+    const idOf = async (text: string) => (await items()).find((i) => i.text === text)?.id ?? ''
+
+    await expect(laura.addChecklistItems(tripId, ['Boots'])).rejects.toThrow(/marked on/)
+    await me.setTripStatus(tripId, 'on')
+    await expect(outsider.addChecklistItems(tripId, ['Boots'])).rejects.toThrow(/not in that crew/)
+    await laura.addChecklistItems(tripId, ['  Ski   pass ', 'Boots'])
+    expect((await items()).map((i) => i.text)).toEqual(['Ski pass', 'Boots'])
+
+    await expect(laura.addChecklistItems(tripId, [''])).rejects.toThrow(/up to 40/)
+    await expect(laura.addChecklistItems(tripId, ['x'.repeat(41)])).rejects.toThrow(/up to 40/)
+    await expect(laura.addChecklistItems(tripId, [])).rejects.toThrow(/up to 40/)
+    await expect(laura.addChecklistItems(tripId, ['boots'])).rejects.toThrow(/already on the list/)
+    await expect(laura.addChecklistItems(tripId, ['Gloves', 'gloves'])).rejects.toThrow(/already on the list/)
+
+    const pass = await idOf('Ski pass')
+    await me.tickChecklistItem(pass, true)
+    await me.tickChecklistItem(pass, true)
+    await laura.tickChecklistItem(pass, true)
+    await laura.tickChecklistItem(pass, false)
+    expect(await items()).toMatchObject([{ text: 'Ski pass', addedBy: 'laura', have: ['me'] }, { text: 'Boots', have: [] }])
+
+    await expect(ben.removeChecklistItem(await idOf('Boots'))).rejects.toThrow(/added an item/)
+    await laura.removeChecklistItem(await idOf('Boots'))
+    await laura.addChecklistItems(tripId, ['Helmet'])
+    await me.removeChecklistItem(await idOf('Helmet'))
+
+    await ben.addChecklistItems(tripId, ['Goggles'])
+    await ben.tickChecklistItem(pass, true)
+    await me.removeMember(crewId, 'ben')
+    expect(await items()).toMatchObject([{ text: 'Ski pass', have: ['me'] }, { text: 'Goggles', addedBy: 'ben' }])
+
+    await me.removeChecklistItem(await idOf('Goggles'))
+    await me.addChecklistItems(tripId, Array.from({ length: 29 }, (_, i) => `Item ${i}`))
+    await expect(me.addChecklistItems(tripId, ['One more'])).rejects.toThrow(/up to 30/)
+    await me.removeChecklistItem(await idOf('Item 0'))
+    await expect(me.addChecklistItems(tripId, ['A', 'B'])).rejects.toThrow(/up to 30/)
+    expect(await items()).toHaveLength(29)
+  })
+})
+
+it('checklistCount counts ticks from the people going only', () => {
+  const people = [person('a', []), person('b', []), person('c', [])]
+  const t = trip({ responses: { a: 'yes', b: 'yes', c: 'no' } })
+  expect(checklistCount(t, { id: 'i', addedBy: 'a', text: 'Boots', have: ['a', 'c'] }, people)).toEqual({ have: 1, going: 2 })
 })
 
 describe('awaitingAnswer', () => {

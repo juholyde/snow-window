@@ -759,6 +759,7 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 @media (max-width: 760px), (pointer: coarse) {
   .tab, .primary, .ghost, .seg > button, .seg > label, .drive-toggle button, .vote, .pick, .chip, .emoji-option, .small-btn { min-height: 40px; }
   .stepper button, .car-form input { min-height: 40px; }
+  .check-tick { width: 40px; height: 40px; }
   .stepper button { min-width: 40px; }
   .emoji-option { min-width: 40px; }
   .drive-toggle button, .vote { justify-content: center; }
@@ -797,6 +798,10 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .car-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .car-form input { flex: 1 1 200px; min-width: 0; font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--snow-3); background: var(--snow-1); color: var(--ink); }
 .car-form-buttons { display: flex; gap: 8px; }
+.check-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; flex: 1 1 220px; }
+.check-tick { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px dashed var(--ink-3); background: transparent; color: var(--ink); display: inline-grid; place-items: center; flex: none; cursor: pointer; }
+.check-tick[aria-pressed="true"] { border: 0; background: var(--glacier-wash); }
+.checklist-compact .check-list li { padding: 6px 10px; }
 .stepper { margin: 0; border: 0; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--snow-1); }
 .stepper button { padding: 4px 12px; border-radius: 999px; font-size: 16px; font-weight: 800; line-height: 1; }
 .stepper output { min-width: 6ch; text-align: center; font-size: 14px; font-weight: 700; }
