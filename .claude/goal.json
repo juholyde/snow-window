@@ -921,7 +921,7 @@
       "id": "t61",
       "title": "Add a shared packing checklist to on trips",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "L",
       "flavour": [
@@ -929,10 +929,24 @@
       ],
       "why": "t56 shaping: one list per trip anyone can add to, each person ticking their own items, shown in the trip card and the companion.",
       "doneWhen": "Migration adds checklist items per trip and per-person ticks with RLS (crew members only; anyone adds, only the adder or proposer removes, each ticks their own); LocalStore and SupabaseStore implement it; a starter list (pass, boots, helmet, chains) is offered once; the trip card and companion show items with your tick and a count of who has it; dry run passes and Juho pushes the migration live; tests cover RLS and the store",
-      "parent": "t56"
+      "parent": "t56",
+      "result": "Built 2026-12-03 (Fable spec, Sonnet build 9710007, review fixes): migration 20261203200000 (checklist_items, checklist_ticks, add/remove/tick RPCs, get_crew and drop_member updated), pushed live by Juho and verified; ChecklistPanel in the trip card and compact in the companion; starter four, 40 chars, 30 items, no duplicates; adder or proposer removes with Undo. 114 tests; checked at 375px. Renamed from 20261203120000, which personal-assistant had taken."
+    },
+    {
+      "id": "t62",
+      "title": "Revoke PUBLIC execute on internal snow-window functions",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Found 2026-12-03 checking t61 grants: alter default privileges in schema cannot revoke PUBLIC's built-in execute, so drop_member (no auth check) and the require_* helpers are callable by any signed-in guest over the API; drop_member removes anyone from a crew and deletes their trips.",
+      "doneWhen": "A migration revokes execute from public on drop_member, require_member, require_owner, require_profile, require_stay_trip and require_car_trip (me() stays, RLS needs it); a migration test shows a member calling drop_member directly gets permission denied and fails on the old code; AGENTS.md says each migration revokes explicitly; dry run clean; Juho pushes; live acl checked"
     }
   ],
-  "next": "t61",
+  "next": "t62",
   "questions": [
     {
       "question": "Season range",
