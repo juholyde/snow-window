@@ -850,7 +850,7 @@ small { font-size: 12px; }
 .mark-day.on { background: var(--glacier); color: var(--snow-1); }
 .mark-day.on .mark-count { color: var(--snow-1); }
 .mark-day:disabled { opacity: 0.4; cursor: not-allowed; }
-.mark-day:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--glacier-soft); }
+@media (hover: hover) { .mark-day:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--glacier-soft); } }
 @media (min-width: 761px) {
   .mark-sheet { width: min(460px, 92vw); height: min(760px, 90dvh); margin: auto; border-radius: var(--radius); box-shadow: 0 24px 60px -20px oklch(24% 0.05 255 / 0.55); }
 }
