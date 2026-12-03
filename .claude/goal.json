@@ -950,17 +950,201 @@
       "id": "t63",
       "title": "Scout the next backlog round for snow-window",
       "kind": "research",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
         "interesting"
       ],
       "why": "After t54-t62 the backlog holds only Juho's phone test (t35) and January's timetable recheck (t44); the goal needs fresh executable work.",
-      "doneWhen": "/goal research runs over the live app (companion, checklist, Mark days), the open critique notes and the crew's real use, and files 3-6 ranked tasks; Juho picks which to take"
+      "doneWhen": "/goal research runs over the live app (companion, checklist, Mark days), the open critique notes and the crew's real use, and files 3-6 ranked tasks; Juho picks which to take",
+      "result": "Researched 2026-12-03 with three Sonnet scouts (gaps, cracks, sparks): filed t64-t77. Dropped on sifting: a PR-cancellation theory for the deploy flake (all failures were pushes to main), a PUBLIC-revoke lint (t62's test covers it), a status-transition check (Undo-cancel relies on cancelled to on) and a snow banner (the companion shows the snow total)."
+    },
+    {
+      "id": "t64",
+      "title": "Launch the real crew and watch the first run",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Success needs a real group, and everything so far was checked on LocalStore or seeded crews (t24, t25); no task covers Juho starting the live crew and inviting friends.",
+      "doneWhen": "Juho starts a crew on the live site and invites at least 4 friends; after about 3 days the session notes how many joined, marked days and where anyone stalled; each stall becomes a task"
+    },
+    {
+      "id": "t65",
+      "title": "Keep the trip companion visible alongside the next-step strip",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "App.vue shows the next-step strip v-if and the companion v-else-if, so an on trip within 16 days disappears whenever another trip waits for an answer or I have no days marked (scout, App.vue:749-766).",
+      "doneWhen": "With an on trip inside 16 days plus a trip waiting for my answer, the board shows both the strip and the companion; an app flow test covers it; checked at 375px"
+    },
+    {
+      "id": "t66",
+      "title": "Make invite links preview well in WhatsApp",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Invites travel as pasted links (t19), but index.html has no Open Graph tags, manifest or apple-touch icon, so a friend sees a bare Pages URL.",
+      "doneWhen": "index.html has og:title, og:description, og:image (existing hero art, 1200x630) and Twitter tags, plus a web manifest and apple-touch icon; a WhatsApp preview shows title and image, checked on a phone"
+    },
+    {
+      "id": "t67",
+      "title": "Test the join link inside WhatsApp and Instagram browsers and iOS Safari",
+      "kind": "research",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "Friends open invites in in-app webviews, where storage may not persist and Google sign-in is blocked; t25 and t29 used Playwright only.",
+      "doneWhen": "On a real iPhone and Android phone, a join link opened from WhatsApp is checked for guest session survival after closing, the save-your-account path and fallback copy; a findings note lists each failure with a filed fix, or an Open in browser hint shows when a webview is detected"
+    },
+    {
+      "id": "t68",
+      "title": "Find and fix the flaky Pages deploy",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "deploy-pages failed with 'No artifacts named github-pages' on 4 of 11 pushes since 2026-12-02, each fixed by a manual dispatch; every failure was a push to main, so the PR-cancellation theory does not hold.",
+      "doneWhen": "The cause is shown from run logs (artifact upload vs deploy timing, action versions upload-pages-artifact@v3 with deploy-pages@v4, concurrency) and fixed or given a retry step; the next 5 pushes deploy green without a dispatch"
+    },
+    {
+      "id": "t69",
+      "title": "Clarify what booked covers for a crew",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "A trip stops at marking a stay booked (t17); deposits, who pays, a cost split and transport bookings are not tracked.",
+      "doneWhen": "Juho answers 3-4 questions (who books, deposit deadline, split money or not, transport); the answers become a shaped build task or a decision that Snow Window stops at on plus stays, cars and packing"
+    },
+    {
+      "id": "t70",
+      "title": "Add a trip log with a verdict and album link",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "why": "After a trip ends the app goes quiet; a shared 'how was it' with a snow rating and a link to the crew's photo album closes the loop and gives the next trip a memory.",
+      "doneWhen": "An ended on trip shows How was it? on its card; each member sets 1-5 snow stars and a line up to 80 characters; any member pastes one album URL; migration plus LocalStore, tested; Juho pushes the migration"
+    },
+    {
+      "id": "t71",
+      "title": "Reject null in set_days and guard stale overwrites",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "set_days (init migration) coalesces null to an empty array, so a null wipes a person's days, and two devices of one person overwrite each other between 30 s polls.",
+      "doneWhen": "set_days raises bad_days on null (migration test); a stale write from a second device is either merged or shown in a toast, with a test; Juho pushes the migration"
+    },
+    {
+      "id": "t72",
+      "title": "Audit RPC inputs for missing validation",
+      "kind": "research",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "The scout found add_stays takes jsonb with only a count check; other RPCs may trust inputs the same way.",
+      "doneWhen": "Every app_snow_window RPC's parameters are listed with what the function validates; each gap is filed as a task or noted as safe and why"
+    },
+    {
+      "id": "t73",
+      "title": "Roll the app's today over at midnight",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "AvailabilityTimeline and ResortsTab freeze today at mount while the countdown and companion recompute it, so a tab left open overnight disagrees with itself.",
+      "doneWhen": "One shared reactive today, refreshed on visibilitychange and at midnight; a fake-timer test crosses midnight and the timeline, week and countdown agree"
+    },
+    {
+      "id": "t74",
+      "title": "Build a season recap card",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A shareable end-of-season summary (trips, days on snow, best powder day, cars shared) reuses the share-card canvas and gets the crew talking in spring.",
+      "doneWhen": "A Recap button appears once a crew has an ended trip; it renders a PNG with at least 4 computed stats via the share-card code; stats unit-tested on a seeded crew"
+    },
+    {
+      "id": "t75",
+      "title": "Give unnamed trips a playful name and a weather vibe line",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A deterministic name (e.g. Powder Panic: Baqueira) and a one-line vibe from the forecast make trip cards feel owned by the crew, with no AI.",
+      "doneWhen": "Trips without a title get a stable name from a seeded word list keyed on resort and dates; the card shows one vibe line from the forecast; unit tests cover stability"
+    },
+    {
+      "id": "t76",
+      "title": "Show a small badge per member for trips taken",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 1,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A light reward for showing up (first trip, 3 trips, organiser) without a pressure score.",
+      "doneWhen": "Each member row shows at most one badge from 4 pure, tested rules based on ended on trips; badges can be hidden in the crew sheet"
+    },
+    {
+      "id": "t77",
+      "title": "Add a read-only usage status script",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "Nobody can tell when success happens: there is no count of crews, marked rows or accepted trips.",
+      "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
     }
   ],
-  "next": "t63",
+  "next": "t65",
   "questions": [
     {
       "question": "Season range",
