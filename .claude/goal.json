@@ -977,14 +977,15 @@
       "id": "t65",
       "title": "Keep the trip companion visible alongside the next-step strip",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "App.vue shows the next-step strip v-if and the companion v-else-if, so an on trip within 16 days disappears whenever another trip waits for an answer or I have no days marked (scout, App.vue:749-766).",
-      "doneWhen": "With an on trip inside 16 days plus a trip waiting for my answer, the board shows both the strip and the companion; an app flow test covers it; checked at 375px"
+      "doneWhen": "With an on trip inside 16 days plus a trip waiting for my answer, the board shows both the strip and the companion; an app flow test covers it; checked at 375px",
+      "result": "Done 2026-12-03 (d5a9243, deployed): the companion now renders on its own condition, so a waiting answer shows the strip above it instead of hiding it; the small countdown still shows only when neither does. App flow test: an on trip 16 days out plus a trip Ben hasn't answered shows both. Checked at 375px: strip, then companion, no horizontal overflow."
     },
     {
       "id": "t66",
@@ -1144,7 +1145,7 @@
       "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
     }
   ],
-  "next": "t65",
+  "next": "t66",
   "questions": [
     {
       "question": "Season range",
