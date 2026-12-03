@@ -269,9 +269,12 @@ describe('regions and home city', () => {
     await as(juho, "select app_snow_window.set_home_city('andorra-la-vella')")
     for (const bad of ['Barcelona', '', 'a b', 'x'.repeat(41)])
       await expect(as(juho, 'select app_snow_window.set_home_city($1)', [bad])).rejects.toThrow(/bad_city/)
-    expect(await as(laura, 'select app_snow_window.get_crew($1)', [crew])).toMatchObject({
-      people: [{ name: 'Juho', homeCity: 'andorra-la-vella' }, { name: 'Laura', homeCity: null }],
-    })
+    // Both join in the same instant, so joined_at ties and the order is not fixed.
+    const { people } = (await as(laura, 'select app_snow_window.get_crew($1)', [crew])) as { people: { name: string }[] }
+    expect([...people].sort((a, b) => a.name.localeCompare(b.name))).toMatchObject([
+      { name: 'Juho', homeCity: 'andorra-la-vella' },
+      { name: 'Laura', homeCity: null },
+    ])
     expect(await as(juho, 'select app_snow_window.get_profile()')).toMatchObject({ homeCity: 'andorra-la-vella' })
     await as(juho, 'select app_snow_window.set_home_city(null)')
     expect(await as(juho, 'select app_snow_window.get_profile()')).toMatchObject({ homeCity: null })
