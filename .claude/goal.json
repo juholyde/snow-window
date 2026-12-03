@@ -869,7 +869,7 @@
       "id": "t58",
       "title": "Build the Mark days month-calendar sheet",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -878,7 +878,8 @@
       ],
       "why": "t55 shaping: on a phone, marking a whole season 7 days at a time on the board grid is slow, and dragging there fights scrolling. A month calendar scrolls up and down and takes taps only.",
       "doneWhen": "A 'Mark days' button on your own board row (and the next-step strip when you have no days) opens a full-screen sheet on every screen size: Dec-Apr month grids stacked vertically, Monday first, tap toggles a day and saves at once like the board, past days disabled, a small count per day of how many others are free, Done closes; keyboard and screen-reader usable; tests for the calendar layout and toggling; checked at 375px",
-      "parent": "t55"
+      "parent": "t55",
+      "result": "Mark days sheet: Dec-Apr month grids, tap only, saves each tap, counts of others free, past days off; opened from a Mark days button in the board corner cell (the own-row name cell has no room at 375px) and the next-step strip. Full screen on phones, 460px dialog on desktop. 100 tests; checked at 375px with touch-free JS taps and keyboard (Enter, Escape, focus return). Commits 71550e2, 71f2238."
     },
     {
       "id": "t59",
@@ -898,7 +899,7 @@
       "parent": "t55"
     }
   ],
-  "next": "t58",
+  "next": "t59",
   "questions": [
     {
       "question": "Season range",
