@@ -842,7 +842,7 @@
       "id": "t56",
       "title": "Shape a trip-companion view once a trip is on",
       "kind": "clarify",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "M",
       "flavour": [
@@ -850,20 +850,22 @@
         "fun"
       ],
       "why": "Critique question 2: once a trip is on, the app could centre on it (stay, cars, forecast, countdown) and the grid step back. Juho wants it explored.",
-      "doneWhen": "A shaped design agreed with Juho and split into build tasks"
+      "doneWhen": "A shaped design agreed with Juho and split into build tasks",
+      "result": "Shaped 2026-12-03: within 16 days of an on trip (until it ends), the board's countdown strip grows into a companion panel, collapsed to a summary (countdown, snow total, your car) that expands to who's going, stay and cars, forecast and webcams, and a link to the trip card. A shared packing checklist (anyone adds, ticks per person) goes in the trip card and the companion. Build: t60 (panel), t61 (checklist, needs a live migration)."
     },
     {
       "id": "t57",
       "title": "Decide where the forecast shows: everywhere or only near trips",
       "kind": "clarify",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "Critique question 3: the forecast may belong only within ~16 days of a trip. Juho wants it explored.",
-      "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything"
+      "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything",
+      "result": "Decided 2026-12-03 inside the t56 shaping: the board's forecast row stays always (it follows the next trip's resort), the Resorts tab keeps its 7-day view, and the trip companion (t60) shows the trip days' forecast within 16 days. No other change."
     },
     {
       "id": "t58",
@@ -898,9 +900,38 @@
       ],
       "parent": "t55",
       "result": "Built 2026-12-03 (b85853d): All weekends, Holidays and Clear all chips under the sheet title, and an All chip on each month heading. Each mark-or-clear chip marks the group's open days unless all are marked, then clears them, with aria-pressed showing which; past days never change. Clear all shows the Undo toast, which now renders inside the sheet while it is open (AppToasts). A hidden status line tells screen readers what a shortcut changed. Checked at 375px and desktop. Also fixed a flaky migration test (members tie on joined_at)."
+    },
+    {
+      "id": "t60",
+      "title": "Build the trip companion panel above the board",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "fun",
+        "meaningful"
+      ],
+      "why": "t56 shaping: within 16 days of an on trip, the board's countdown strip grows into a trip panel so the trip takes centre stage while the board stays home.",
+      "doneWhen": "From 16 days before an on trip's start until it ends, the board's countdown strip becomes a panel: collapsed by default to a summary (countdown, forecast snow total, your car or 'no seat yet'), expanding to who's going (yes faces, undecided), the booked stay (name, link) and cars with open seats, snow and temperature per trip day, the resort's webcam links, and a link to the full trip card. Earlier, the small countdown strip shows as now. Only the next on trip. Checked at 375px and desktop; tests cover the 16-day rule and the summary text",
+      "parent": "t56"
+    },
+    {
+      "id": "t61",
+      "title": "Add a shared packing checklist to on trips",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "L",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "t56 shaping: one list per trip anyone can add to, each person ticking their own items, shown in the trip card and the companion.",
+      "doneWhen": "Migration adds checklist items per trip and per-person ticks with RLS (crew members only; anyone adds, only the adder or proposer removes, each ticks their own); LocalStore and SupabaseStore implement it; a starter list (pass, boots, helmet, chains) is offered once; the trip card and companion show items with your tick and a count of who has it; dry run passes and Juho pushes the migration live; tests cover RLS and the store",
+      "parent": "t56"
     }
   ],
-  "next": "t56",
+  "next": "t60",
   "questions": [
     {
       "question": "Season range",
@@ -995,6 +1026,48 @@
       "question": "When changes save",
       "answer": "Each tap, like the board; Done only closes",
       "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: where the trip takes centre stage once on",
+      "answer": "Board strip grows: the countdown strip above the board becomes a compact trip panel; the board stays home",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: when it appears",
+      "answer": "From 16 days before start (the forecast range) until the trip ends; earlier only the small countdown strip",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: what it shows",
+      "answer": "Who's going, stay and cars, forecast and webcams, packing checklist",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Settle the forecast rule (t57) in this shaping too",
+      "answer": "Yes, fold t57 in",
+      "topic": "t57",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Packing checklist: whose list",
+      "answer": "Shared per trip, anyone adds, ticks per person (needs a live migration)",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Board forecast row: keep, near trips only, or remove",
+      "answer": "Keep it always; it already follows the next trip's resort",
+      "topic": "t57",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Companion size on a phone",
+      "answer": "Summary of one or two lines, tap to expand; the board stays in view",
+      "topic": "t56",
       "at": "2026-12-03"
     }
   ],
