@@ -827,7 +827,7 @@
       "id": "t55",
       "title": "Shape a my-row marking mode for phones",
       "kind": "clarify",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "M",
       "flavour": [
@@ -835,7 +835,8 @@
         "meaningful"
       ],
       "why": "Critique question 1: on a phone, marking only your own days may beat the 7-day grid of everyone. Juho wants it explored.",
-      "doneWhen": "A shaped design (when it shows, how you enter and leave it, what the grid becomes) agreed with Juho and split into build tasks"
+      "doneWhen": "A shaped design (when it shows, how you enter and leave it, what the grid becomes) agreed with Juho and split into build tasks",
+      "result": "Shaped 2026-12-03: a month-calendar sheet (tap only, saves each tap, counts of others free per day, everywhere), opened from a Mark days button on your row; shortcuts for weekends, holidays, per month and clear all. Build split into t58 and t59."
     },
     {
       "id": "t56",
@@ -863,9 +864,41 @@
       ],
       "why": "Critique question 3: the forecast may belong only within ~16 days of a trip. Juho wants it explored.",
       "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything"
+    },
+    {
+      "id": "t58",
+      "title": "Build the Mark days month-calendar sheet",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "why": "t55 shaping: on a phone, marking a whole season 7 days at a time on the board grid is slow, and dragging there fights scrolling. A month calendar scrolls up and down and takes taps only.",
+      "doneWhen": "A 'Mark days' button on your own board row (and the next-step strip when you have no days) opens a full-screen sheet on every screen size: Dec-Apr month grids stacked vertically, Monday first, tap toggles a day and saves at once like the board, past days disabled, a small count per day of how many others are free, Done closes; keyboard and screen-reader usable; tests for the calendar layout and toggling; checked at 375px",
+      "parent": "t55"
+    },
+    {
+      "id": "t59",
+      "title": "Add shortcuts to the Mark days sheet",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "t55 shaping: runs of days come from shortcuts, since the sheet takes taps only.",
+      "doneWhen": "The sheet offers All weekends, Holidays (the board's national and Catalan ones), a per-month toggle on each month name, and Clear all with the t52 Undo toast; each mark-or-clear shortcut marks all when any are unmarked, else clears them; past days untouched; tests cover each",
+      "dependsOn": [
+        "t58"
+      ],
+      "parent": "t55"
     }
   ],
-  "next": "t35",
+  "next": "t58",
   "questions": [
     {
       "question": "Season range",
@@ -919,6 +952,48 @@
       "date": "2026-11-27",
       "q": "Regions, home location, distance and who picks regions",
       "a": "About 6 big resorts per region (Alps about 8, Finland 5, Sweden 5); home city picked from a fixed list; km plus a rough car or flight hint computed in the browser; regions are a crew setting any member edits, defaulting to Spain"
+    },
+    {
+      "question": "Layout of a mark-my-days mode on a phone",
+      "answer": "Month calendar: a full-screen sheet with Dec-Apr month grids stacked vertically",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "How you get into it",
+      "answer": "A Mark days button on your own row; the next-step strip points to it when you have no days. The board stays the home view",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "What it shows about the crew",
+      "answer": "A count per day of how many others are free",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Which shortcuts",
+      "answer": "All weekends, Holidays, Clear all (with Undo), a per-month toggle",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "How to paint a run of days without fighting scroll",
+      "answer": "Tap only; runs come from the shortcuts",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Phones only or everywhere",
+      "answer": "Everywhere: one component; desktop keeps board dragging too",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "When changes save",
+      "answer": "Each tap, like the board; Done only closes",
+      "topic": "t55",
+      "at": "2026-12-03"
     }
   ],
   "sideQuests": []
