@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -369,5 +369,26 @@ describe('regions and home city', () => {
     await expect(as(juho, 'select app_snow_window.set_crew_regions($1, null)', [crew])).rejects.toThrow(/bad_regions/)
     await expect(as(outsider, "select app_snow_window.set_crew_regions($1, '{alps}')", [crew])).rejects.toThrow(/not_member/)
     expect(await regions()).toEqual(['alps', 'sweden'])
+  })
+})
+
+describe('function grants', () => {
+  it('a member cannot call drop_member directly to remove someone', async () => {
+    const owner = await newUser('Juho')
+    const laura = await newUser('Laura')
+    const { crew } = await crewWith(owner, laura)
+    await expect(as(laura, 'select app_snow_window.drop_member($1, $2)', [crew, owner])).rejects.toThrow(/permission denied/)
+    expect((await as<{ people: unknown[] }>(owner, 'select app_snow_window.get_crew($1)', [crew])).people).toHaveLength(2)
+  })
+
+  it('signed-in users run only functions granted to them by name; internal helpers stay closed', async () => {
+    // A schema-level default cannot take away PUBLIC's execute, so each migration revokes it per function.
+    const open = await db.query<{ proname: string }>(`
+      select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'app_snow_window'
+         and has_function_privilege('authenticated', p.oid, 'execute')
+         and not coalesce(array_to_string(p.proacl::text[], ' '), '') like '%authenticated=X%'
+       order by 1`)
+    expect(open.rows.map((r) => r.proname)).toEqual([])
   })
 })
