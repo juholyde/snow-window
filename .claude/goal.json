@@ -885,7 +885,7 @@
       "id": "t59",
       "title": "Add shortcuts to the Mark days sheet",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -896,10 +896,11 @@
       "dependsOn": [
         "t58"
       ],
-      "parent": "t55"
+      "parent": "t55",
+      "result": "Built 2026-12-03 (b85853d): All weekends, Holidays and Clear all chips under the sheet title, and an All chip on each month heading. Each mark-or-clear chip marks the group's open days unless all are marked, then clears them, with aria-pressed showing which; past days never change. Clear all shows the Undo toast, which now renders inside the sheet while it is open (AppToasts). A hidden status line tells screen readers what a shortcut changed. Checked at 375px and desktop. Also fixed a flaky migration test (members tie on joined_at)."
     }
   ],
-  "next": "t59",
+  "next": "t56",
   "questions": [
     {
       "question": "Season range",
