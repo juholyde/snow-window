@@ -7,13 +7,14 @@ import BestWindows from './components/BestWindows.vue'
 import CrewSheet from './components/CrewSheet.vue'
 import AppToasts from './components/AppToasts.vue'
 import MarkDaysSheet from './components/MarkDaysSheet.vue'
+import TripCompanion from './components/TripCompanion.vue'
 import TripCountdown from './components/TripCountdown.vue'
 import ResortsTab from './components/ResortsTab.vue'
 import TripsTab, { type TripsView } from './components/TripsTab.vue'
 import WelcomeCard from './components/WelcomeCard.vue'
 import { HOLIDAYS, KEY_DATES, SEASON } from './config/calendar'
 import { type Area, RESORTS } from './config/resorts'
-import { boardResort, nextOnTrip } from './lib/countdown'
+import { boardResort, companionActive, nextOnTrip } from './lib/countdown'
 import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib/dates'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
 import { type StepKind, nextStep } from './lib/nextStep'
@@ -437,6 +438,16 @@ function answerTrips() {
   tab.value = 'trips'
 }
 
+/** The next on trip once it is within the companion's 16 days; the small countdown shows before that. */
+const companionTrip = computed(() => {
+  const next = nextTrip.value
+  return next && companionActive(next, todayLocal()) ? next : null
+})
+async function openTrip(id: string) {
+  answerTrips()
+  await focusAt(`${tripSel(id)} h3`)
+}
+
 const step = computed(() => {
   const state = {
     people: people.value.length,
@@ -724,6 +735,15 @@ onBeforeUnmount(() => {
             <span>{{ step.text }}</span>
             <button v-if="step.button" type="button" class="primary" @click="runStep(step.kind)">{{ step.button }}</button>
           </div>
+          <TripCompanion
+            v-else-if="companionTrip"
+            :trip="companionTrip"
+            :today="todayLocal()"
+            :forecasts="forecasts"
+            :people="people"
+            :me="me"
+            @open="openTrip"
+          />
           <TripCountdown v-else :trips="trips" :forecasts="forecasts" />
           <div class="board-top">
             <h2 class="board-title">Availability board</h2>

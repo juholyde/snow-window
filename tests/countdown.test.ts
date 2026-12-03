@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anySnow, boardResort, countdownText, nextOnTrip, powderDays } from '../src/lib/countdown'
+import { anySnow, boardResort, carSummary, companionActive, countdownText, nextOnTrip, powderDays, snowSummary } from '../src/lib/countdown'
 import type { DayWeather } from '../src/lib/weather'
 
 const trip = (start: string, end: string, status: 'on' | 'open' = 'on') => ({ status, start, end })
@@ -64,4 +64,38 @@ it('anySnow needs at least one trip day with snow', () => {
   expect(anySnow([d(0), d(0)])).toBe(false)
   expect(anySnow([d(0), d(1)])).toBe(true)
   expect(anySnow([])).toBe(false)
+})
+
+describe('companionActive', () => {
+  const t = { start: '2026-12-20', end: '2026-12-22' }
+  it('starts 16 days before the trip and lasts until it ends', () => {
+    expect(companionActive(t, '2026-12-03')).toBe(false) // 17 days out
+    expect(companionActive(t, '2026-12-04')).toBe(true) // 16 days out
+    expect(companionActive(t, '2026-12-21')).toBe(true)
+    expect(companionActive(t, '2026-12-22')).toBe(true)
+    expect(companionActive(t, '2026-12-23')).toBe(false)
+  })
+})
+
+describe('snowSummary', () => {
+  const t = { start: '2026-12-10', end: '2026-12-12' }
+  it('totals the covered days, says none yet, or stays quiet', () => {
+    const f = { '2026-12-10': wx('2026-12-10', 5), '2026-12-11': wx('2026-12-11', 7) }
+    expect(snowSummary(powderDays(t, f, '2026-12-01'))).toBe('12 cm forecast')
+    expect(snowSummary(powderDays(t, { '2026-12-10': wx('2026-12-10', 0) }, '2026-12-01'))).toBe('No snow forecast yet')
+    expect(snowSummary(powderDays(t, {}, '2026-12-01'))).toBeNull()
+  })
+})
+
+describe('carSummary', () => {
+  const people = [{ id: 'ann', name: 'Ann' }, { id: 'ben', name: 'Ben' }]
+  const car = (driverId: string, riders: string[], seats = 3) => ({ id: driverId, driverId, seats, note: null, riders })
+  it('words driving, riding and no seat, and omits it when irrelevant', () => {
+    expect(carSummary({ cars: [car('ann', ['x'])], responses: {} }, 'ann', people)).toBe('Driving, 2 seats free')
+    expect(carSummary({ cars: [car('ann', ['x', 'y'])], responses: {} }, 'ann', people)).toBe('Driving, 1 seat free')
+    expect(carSummary({ cars: [car('ben', ['ann'])], responses: {} }, 'ann', people)).toBe("In Ben's car")
+    expect(carSummary({ cars: [car('ben', [])], responses: {} }, 'ann', people)).toBe('No seat yet')
+    expect(carSummary({ cars: [], responses: { ann: 'yes' } }, 'ann', people)).toBe('No seat yet')
+    expect(carSummary({ cars: [], responses: {} }, 'ann', people)).toBeNull()
+  })
 })

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { RESORTS } from '../src/config/resorts'
 import { closeApps, openApp, resetBrowser, seedCrew, seedTrip, storeFor } from './helpers/app'
 
 beforeEach(resetBrowser)
@@ -492,5 +493,59 @@ it('Mark days shortcuts mark and clear weekends, holidays and a month, and Clear
   await click(document.querySelector('.mark-sheet .undo-toast button'))
   expect(await saved()).toEqual(['2026-12-01', '2027-01-01', '2027-01-06', '2027-03-26', '2027-03-29'])
   expect(buttonNamed('Clear all')?.hasAttribute('disabled')).toBe(false)
+  vi.useRealTimers()
+})
+
+const seedForecast = (days: Record<string, number>) => {
+  const day = (d: string, snowCm: number) => ({ day: d, kind: 'snow', tMax: 1, tMin: -4, snowCm })
+  const data = { baqueira: Object.fromEntries(Object.entries(days).map(([d, cm]) => [d, day(d, cm)])) }
+  localStorage.setItem('snow-window:forecast', JSON.stringify({ at: Date.now(), ids: RESORTS.map((r) => r.id).sort().join(','), data }))
+}
+
+it('the board shows the trip companion from 16 days out: summary first, details on tap, Open trip goes to the card', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  seedForecast({ '2026-12-19': 5, '2026-12-20': 7 })
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-19'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-19'] },
+  ])
+  const tripId = await seedTrip(seed, { start: '2026-12-19', end: '2026-12-20', on: true })
+  await storeFor('ann').respond(tripId, 'yes')
+  await storeFor('ann').offerCar(tripId, 3, '')
+  await openApp('ann')
+
+  // 16 days out: the companion, collapsed to a summary.
+  const head = document.querySelector<HTMLButtonElement>('.companion-head')
+  expect(head?.getAttribute('aria-expanded')).toBe('false')
+  expect(head?.textContent).toContain('In 16 days')
+  expect(head?.textContent).toContain('12 cm forecast')
+  expect(head?.textContent).toContain('Driving, 3 seats free')
+  expect(document.querySelector('.companion-body')).toBeNull()
+
+  await click(head)
+  expect(head?.getAttribute('aria-expanded')).toBe('true')
+  const body = document.querySelector('.companion-body')?.textContent ?? ''
+  expect(body).toContain('Ann')
+  expect(body).toContain('No place booked yet')
+  expect(body).toContain('Ann drives, 3 of 3 seats free')
+  await click(head)
+  expect(document.querySelector('.companion-body')).toBeNull()
+
+  await click(head)
+  await click(buttonNamed('Open trip'))
+  expect(document.getElementById('panel-trips')).not.toBeNull()
+  expect(document.activeElement?.closest(`[data-trip="${tripId}"]`)).not.toBeNull()
+  vi.useRealTimers()
+})
+
+it('17 days before the trip the board keeps the small countdown strip', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  await seedTrip(seed, { start: '2026-12-20', end: '2026-12-21', on: true })
+  await openApp('ann')
+  expect(document.querySelector('.companion')).toBeNull()
+  expect(document.querySelector('.countdown')?.textContent).toContain('In 17 days')
   vi.useRealTimers()
 })

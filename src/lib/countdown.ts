@@ -58,3 +58,28 @@ export function boardResort(
 
 /** True when some forecast trip day has snow; 0 cm chips alone add nothing. */
 export const anySnow = (days: readonly PowderDay[]) => days.some((d) => d.cm > 0)
+
+/** The board's countdown turns into the trip companion this many days before the trip starts. */
+export const COMPANION_DAYS = 16
+
+/** True from 16 days before the trip starts until it ends. */
+export const companionActive = (trip: Pick<Trip, 'start' | 'end'>, today: Day) =>
+  trip.end >= today && daysBetween(today, trip.start) <= COMPANION_DAYS
+
+/** "12 cm forecast" over the trip days the forecast covers, "No snow forecast yet" when none has snow, null when it covers none. */
+export function snowSummary(days: readonly PowderDay[]): string | null {
+  if (!days.length) return null
+  return anySnow(days) ? `${days.reduce((sum, d) => sum + d.cm, 0)} cm forecast` : 'No snow forecast yet'
+}
+
+/** My seat for the trip: driving, riding or none; null when there are no cars and I'm not going. */
+export function carSummary(trip: Pick<Trip, 'cars' | 'responses'>, me: string, people: readonly { id: string; name: string }[]): string | null {
+  const mine = trip.cars.find((c) => c.driverId === me)
+  if (mine) {
+    const free = mine.seats - mine.riders.length
+    return `Driving, ${free} ${free === 1 ? 'seat' : 'seats'} free`
+  }
+  const ride = trip.cars.find((c) => c.riders.includes(me))
+  if (ride) return `In ${people.find((p) => p.id === ride.driverId)?.name ?? 'a'}'s car`
+  return trip.cars.length || trip.responses[me] === 'yes' ? 'No seat yet' : null
+}
