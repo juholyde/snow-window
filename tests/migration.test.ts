@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203120000_app_snow_window__checklist.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
