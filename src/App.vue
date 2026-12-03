@@ -750,8 +750,9 @@ onBeforeUnmount(() => {
             <span>{{ step.text }}</span>
             <button v-if="step.button" type="button" class="primary" @click="runStep(step.kind)">{{ step.button }}</button>
           </div>
+          <!-- A near trip's companion stays up under the strip: a next step elsewhere must not hide it. -->
           <TripCompanion
-            v-else-if="companionTrip"
+            v-if="companionTrip"
             :trip="companionTrip"
             :today="todayLocal()"
             :forecasts="forecasts"
@@ -762,7 +763,7 @@ onBeforeUnmount(() => {
             @open="openTrip"
             @checklist="checklistAction"
           />
-          <TripCountdown v-else :trips="trips" :forecasts="forecasts" />
+          <TripCountdown v-if="!step && !companionTrip" :trips="trips" :forecasts="forecasts" />
           <div class="board-top">
             <h2 class="board-title">Availability board</h2>
             <button type="button" class="invite-button" :disabled="people.length >= MAX_PEOPLE" @click="copyInvite">

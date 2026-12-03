@@ -574,6 +574,23 @@ it('the board shows the trip companion from 16 days out: summary first, details 
   vi.useRealTimers()
 })
 
+it('a next step does not hide the trip companion: both show while a trip is near', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-19'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-19'] },
+  ])
+  await seedTrip(seed, { start: '2026-12-19', end: '2026-12-20', on: true })
+  // Ann suggests a second trip; Ben has not answered it, so his next-step strip asks him to.
+  await seedTrip(seed, { start: '2027-01-09', end: '2027-01-10' })
+  await openApp('ben')
+  expect(document.querySelector('.trip-nudge')).not.toBeNull()
+  expect(document.querySelector('.companion-head')?.textContent).toContain('In 16 days')
+  expect(document.querySelector('.countdown:not(.companion)')).toBeNull()
+  vi.useRealTimers()
+})
+
 it('17 days before the trip the board keeps the small countdown strip', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 3, 12))
