@@ -5,6 +5,7 @@ import AppIcon from './components/AppIcon.vue'
 import AvailabilityTimeline from './components/AvailabilityTimeline.vue'
 import BestWindows from './components/BestWindows.vue'
 import CrewSheet from './components/CrewSheet.vue'
+import MarkDaysSheet from './components/MarkDaysSheet.vue'
 import TripCountdown from './components/TripCountdown.vue'
 import ResortsTab from './components/ResortsTab.vue'
 import TripsTab, { type TripsView } from './components/TripsTab.vue'
@@ -39,6 +40,7 @@ const badInvite = ref(false)
 const creating = ref(false)
 const accountOpen = ref(false)
 const crewOpen = ref(false)
+const markOpen = ref(false)
 const startError = ref<string | null>(null)
 
 const people = shallowRef<Person[]>([])
@@ -283,6 +285,12 @@ async function change(id: string, next: Day[]) {
   }
 }
 
+/** A tap in the Mark days sheet: flips one day of mine and saves it like a board edit. */
+function toggleMine(day: Day) {
+  const have = mine.value[0]?.days ?? []
+  void change(me.value, have.includes(day) ? have.filter((d) => d !== day) : [...have, day].sort())
+}
+
 const crewUrl = computed(() => (crew.value ? inviteLink(location.origin + location.pathname, crew.value.inviteCode) : ''))
 
 async function copyInvite() {
@@ -435,6 +443,7 @@ watch(
 
 function runStep(kind: StepKind) {
   if (kind === 'answer') answerTrips()
+  else if (kind === 'mark') markOpen.value = true
   else if (kind === 'nudge') copyInvite()
   else if (kind === 'windows') tab.value = 'windows'
   else if (kind === 'suggest') {
@@ -737,6 +746,7 @@ onBeforeUnmount(() => {
             @change="change"
             @focus="(d) => (focused = d)"
             @manage="accountOpen = true"
+            @mark="markOpen = true"
           />
 
           <section v-if="focusInfo" class="day-strip" :aria-label="formatLong(focusInfo.day)">
@@ -840,6 +850,16 @@ onBeforeUnmount(() => {
       </section>
       </template>
     </main>
+
+    <MarkDaysSheet
+      v-if="session && profile"
+      :open="markOpen"
+      :days="days"
+      :mine="mine[0]?.days ?? []"
+      :counts="counts"
+      @close="markOpen = false"
+      @toggle="toggleMine"
+    />
 
     <CrewSheet
       v-if="session && crew"

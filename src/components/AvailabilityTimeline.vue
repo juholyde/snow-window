@@ -27,6 +27,7 @@ const emit = defineEmits<{
   change: [id: string, days: Day[]]
   focus: [day: Day]
   manage: [id: string]
+  mark: []
   resort: [id: string]
   pick: [range: Range]
 }>()
@@ -314,7 +315,9 @@ defineExpose({ scrollToDay })
       <!-- Days -->
       <div class="grow" role="row" aria-label="Days">
       <div class="name head corner corner-low" role="rowheader">
-        <span class="hint">{{ picking ? 'Pick days in the New trip row' : 'Tap a day for details' }}</span>
+        <span v-if="picking" class="hint">Pick days in the New trip row</span>
+        <button v-else-if="editable.size" type="button" class="mark-days" @click="emit('mark')"><AppIcon name="calendar" :size="16" /> Mark days</button>
+        <span v-else class="hint">Tap a day for details</span>
       </div>
       <div class="head-days" role="presentation">
         <button

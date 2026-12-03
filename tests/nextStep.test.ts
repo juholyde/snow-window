@@ -15,6 +15,7 @@ const kind = (over: Partial<CrewState>) => nextStep(state(over))?.kind ?? null
 describe('nextStep', () => {
   it('walks the journey in order', () => {
     expect(kind({ iMarked: false, marked: 0 })).toBe('mark')
+    expect(nextStep(state({ iMarked: false }))?.button).toBe('Mark days')
     expect(kind({ marked: 1 })).toBe('nudge')
     expect(kind({ hasWindow: false })).toBe('windows')
     expect(kind({})).toBe('suggest')

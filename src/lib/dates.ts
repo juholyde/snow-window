@@ -45,10 +45,13 @@ const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB
 const weekdayShort = fmt({ weekday: 'short' })
 const dayMonth = fmt({ day: 'numeric', month: 'short' })
 const monthYear = fmt({ month: 'long', year: 'numeric' })
+const weekdayLong = fmt({ weekday: 'long' })
+const dayMonthLong = fmt({ day: 'numeric', month: 'long' })
 
 export const formatWeekday = (day: Day) => weekdayShort.format(parseDay(day))
 export const formatDayMonth = (day: Day) => dayMonth.format(parseDay(day))
 export const formatMonth = (day: Day) => monthYear.format(parseDay(day))
+export const formatFull = (day: Day) => `${weekdayLong.format(parseDay(day))} ${dayMonthLong.format(parseDay(day))}`
 export const formatLong = (day: Day) => `${formatWeekday(day)} ${formatDayMonth(day)}`
 
 export function todayLocal(now = new Date()): Day {

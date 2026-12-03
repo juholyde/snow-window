@@ -427,3 +427,32 @@ it('the profile dialog labels the name field and saves with one wording; owners 
   const remove = document.querySelector('button[aria-label="Remove Ben from the crew"]')
   expect(remove?.textContent?.trim()).toBe('Remove')
 })
+
+it('the Mark days sheet toggles future days with a tap, saves them, and disables the past', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-05'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-05', '2026-12-06'] },
+  ])
+  await openApp('ann')
+  await click(buttonNamed('Mark days'))
+  const day = (d: string) => document.querySelector<HTMLButtonElement>(`.mark-day[data-day="${d}"]`) as HTMLButtonElement
+  expect(document.querySelector('.mark-sheet')?.hasAttribute('open')).toBe(true)
+
+  expect(day('2026-12-05').getAttribute('aria-label')).toBe('Saturday 5 December, free, 1 other free')
+  expect(day('2026-12-06').getAttribute('aria-label')).toBe('Sunday 6 December, Constitution Day (Spain), not marked, 1 other free')
+  expect(day('2026-12-02').disabled).toBe(true)
+
+  await click(day('2026-12-06'))
+  expect(day('2026-12-06').getAttribute('aria-pressed')).toBe('true')
+  expect((await storeFor('ann').profile())?.days).toEqual(['2026-12-05', '2026-12-06'])
+
+  await click(day('2026-12-06'))
+  expect(day('2026-12-06').getAttribute('aria-pressed')).toBe('false')
+  expect((await storeFor('ann').profile())?.days).toEqual(['2026-12-05'])
+
+  await click(buttonNamed('Done'))
+  expect(document.querySelector('.mark-sheet')?.hasAttribute('open')).toBe(false)
+  vi.useRealTimers()
+})
