@@ -5,6 +5,7 @@ import AppIcon from './components/AppIcon.vue'
 import AvailabilityTimeline from './components/AvailabilityTimeline.vue'
 import BestWindows from './components/BestWindows.vue'
 import CrewSheet from './components/CrewSheet.vue'
+import AppToasts from './components/AppToasts.vue'
 import MarkDaysSheet from './components/MarkDaysSheet.vue'
 import TripCountdown from './components/TripCountdown.vue'
 import ResortsTab from './components/ResortsTab.vue'
@@ -289,6 +290,18 @@ async function change(id: string, next: Day[]) {
 function toggleMine(day: Day) {
   const have = mine.value[0]?.days ?? []
   void change(me.value, have.includes(day) ? have.filter((d) => d !== day) : [...have, day].sort())
+}
+
+/** A Mark days shortcut. Clear all offers Undo, which puts back the days it cleared. */
+function setMine(next: Day[], undoText?: string) {
+  const have = mine.value[0]?.days ?? []
+  void change(me.value, next)
+  if (!undoText) return
+  const cleared = have.filter((d) => !next.includes(d))
+  undoSlot.show({
+    text: undoText,
+    undo: () => void change(me.value, [...new Set([...(mine.value[0]?.days ?? []), ...cleared])].sort()),
+  })
 }
 
 const crewUrl = computed(() => (crew.value ? inviteLink(location.origin + location.pathname, crew.value.inviteCode) : ''))
@@ -859,7 +872,10 @@ onBeforeUnmount(() => {
       :counts="counts"
       @close="markOpen = false"
       @toggle="toggleMine"
-    />
+      @set="setMine"
+    >
+      <AppToasts :undoable="undoable" :toast="toast" @undo="undoSlot.undo()" />
+    </MarkDaysSheet>
 
     <CrewSheet
       v-if="session && crew"
@@ -899,10 +915,6 @@ onBeforeUnmount(() => {
     />
 
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="false">{{ announced.join(' ') }}</div>
-    <div v-if="undoable" class="undo-toast">
-      <span>{{ undoable.text }}</span>
-      <button type="button" @click="undoSlot.undo()">Undo</button>
-    </div>
-    <div v-if="toast" class="toast" :class="{ error: toast.error }" aria-hidden="true">{{ toast.text }}</div>
+    <AppToasts v-if="!markOpen" :undoable="undoable" :toast="toast" @undo="undoSlot.undo()" />
   </div>
 </template>

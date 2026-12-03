@@ -456,3 +456,41 @@ it('the Mark days sheet toggles future days with a tap, saves them, and disables
   expect(document.querySelector('.mark-sheet')?.hasAttribute('open')).toBe(false)
   vi.useRealTimers()
 })
+
+it('Mark days shortcuts mark and clear weekends, holidays and a month, and Clear all offers Undo, leaving the past alone', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-01', '2026-12-05'] }])
+  await openApp('ann')
+  await click(buttonNamed('Mark days'))
+  const saved = async () => (await storeFor('ann').profile())?.days ?? []
+  const pressed = (b: Element | null | undefined) => b?.getAttribute('aria-pressed')
+
+  await click(buttonNamed('All weekends'))
+  const days = await saved()
+  expect(days).toContain('2027-04-25')
+  expect(days.filter((d) => d >= '2026-12-03' && d <= '2026-12-13')).toEqual(['2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13'])
+  expect(pressed(buttonNamed('All weekends'))).toBe('true')
+  // Every weekend marked: the same button clears them, and the past day stays.
+  await click(buttonNamed('All weekends'))
+  expect(await saved()).toEqual(['2026-12-01'])
+
+  await click(buttonNamed('Holidays'))
+  expect(await saved()).toEqual(['2026-12-01', '2026-12-06', '2026-12-08', '2026-12-25', '2026-12-26', '2027-01-01', '2027-01-06', '2027-03-26', '2027-03-29'])
+
+  const december = buttonNamedLabel('All of December 2026')
+  await click(december)
+  expect((await saved()).filter((d) => d.startsWith('2026-12'))).toHaveLength(30)
+  expect(pressed(december)).toBe('true')
+  await click(december)
+  expect((await saved()).filter((d) => d.startsWith('2026-12'))).toEqual(['2026-12-01'])
+
+  await click(buttonNamed('Clear all'))
+  expect(await saved()).toEqual(['2026-12-01'])
+  // The Undo toast shows inside the sheet, above the modal backdrop.
+  expect(document.querySelector('.mark-sheet .undo-toast')?.textContent).toContain('Cleared 4 days.')
+  await click(document.querySelector('.mark-sheet .undo-toast button'))
+  expect(await saved()).toEqual(['2026-12-01', '2027-01-01', '2027-01-06', '2027-03-26', '2027-03-29'])
+  expect(buttonNamed('Clear all')?.hasAttribute('disabled')).toBe(false)
+  vi.useRealTimers()
+})

@@ -841,7 +841,14 @@ small { font-size: 12px; }
 .mark-weekdays, .mark-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .mark-weekdays { padding: 0 16px 6px; border-bottom: 1px solid var(--snow-3); font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; }
 .mark-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px max(18px, env(safe-area-inset-bottom)); }
-.mark-month-title { margin: 16px 0 8px; font-family: var(--display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.mark-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+.mark-chip { min-height: 40px; padding: 6px 14px; border: 1px solid var(--snow-3); border-radius: 999px; background: var(--snow-1); color: var(--ink); font-size: 14px; font-weight: 700; }
+.mark-chip[aria-pressed=true] { border-color: var(--glacier); background: var(--glacier); color: var(--snow-1); }
+.mark-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.mark-clear { margin-left: auto; border-color: transparent; background: transparent; color: var(--ink-2); }
+.mark-month-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; }
+.mark-month-head .mark-chip { min-height: 36px; padding: 4px 14px; }
+.mark-month-title { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
 .mark-day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px 0; border: 0; border-radius: 10px; background: var(--snow-1); color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.1; }
 .mark-count { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .mark-day.weekend { background: var(--snow-2); }
@@ -850,7 +857,10 @@ small { font-size: 12px; }
 .mark-day.on { background: var(--glacier); color: var(--snow-1); }
 .mark-day.on .mark-count { color: var(--snow-1); }
 .mark-day:disabled { opacity: 0.4; cursor: not-allowed; }
-@media (hover: hover) { .mark-day:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--glacier-soft); } }
+@media (hover: hover) {
+  .mark-day:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--glacier-soft); }
+  .mark-chip:not(:disabled, [aria-pressed=true]):hover { border-color: var(--glacier-soft); }
+}
 @media (min-width: 761px) {
   .mark-sheet { width: min(460px, 92vw); height: min(760px, 90dvh); margin: auto; border-radius: var(--radius); box-shadow: 0 24px 60px -20px oklch(24% 0.05 255 / 0.55); }
 }
