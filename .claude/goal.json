@@ -905,7 +905,7 @@
       "id": "t60",
       "title": "Build the trip companion panel above the board",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -914,7 +914,8 @@
       ],
       "why": "t56 shaping: within 16 days of an on trip, the board's countdown strip grows into a trip panel so the trip takes centre stage while the board stays home.",
       "doneWhen": "From 16 days before an on trip's start until it ends, the board's countdown strip becomes a panel: collapsed by default to a summary (countdown, forecast snow total, your car or 'no seat yet'), expanding to who's going (yes faces, undecided), the booked stay (name, link) and cars with open seats, snow and temperature per trip day, the resort's webcam links, and a link to the full trip card. Earlier, the small countdown strip shows as now. Only the next on trip. Checked at 375px and desktop; tests cover the 16-day rule and the summary text",
-      "parent": "t56"
+      "parent": "t56",
+      "result": "Built 2026-12-03 (Sonnet child d1bb966, review fixes 63107ae): TripCompanion.vue replaces the board's countdown strip from 16 days before the next on trip until it ends (companionActive). Collapsed summary: countdown, snow total, my car; expands to who's going, booked stay, cars with free seats, forecast per trip day (hidden until it reaches one), webcams and Open trip (focuses the card). Three columns on wide screens. 110 tests; checked at 375px, 1280px and with the keyboard."
     },
     {
       "id": "t61",
@@ -931,7 +932,7 @@
       "parent": "t56"
     }
   ],
-  "next": "t60",
+  "next": "t61",
   "questions": [
     {
       "question": "Season range",
