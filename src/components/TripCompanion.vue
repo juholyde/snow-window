@@ -9,7 +9,16 @@ import type { DayWeather, Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import ChecklistPanel from './ChecklistPanel.vue'
 
-const props = defineProps<{ trip: Trip; today: Day; forecasts: Forecasts | null; people: readonly Person[]; me: string; busy: boolean }>()
+const props = defineProps<{
+  trip: Trip
+  today: Day
+  forecasts: Forecasts | null
+  people: readonly Person[]
+  me: string
+  busy: boolean
+  /** Car and item ids removed a moment ago and waiting on Undo. */
+  hidden?: ReadonlySet<string>
+}>()
 const emit = defineEmits<{ open: [tripId: string]; checklist: [action: ChecklistAction] }>()
 
 const open = ref(false)
@@ -27,7 +36,8 @@ const week = computed(() => {
   return out.some((x) => x.w) ? out : []
 })
 const snow = computed(() => snowSummary(powderDays(props.trip, forecast.value, props.today)))
-const car = computed(() => carSummary(props.trip, props.me, props.people))
+const cars = computed(() => props.trip.cars.filter((c) => !props.hidden?.has(c.id)))
+const car = computed(() => carSummary({ ...props.trip, cars: cars.value }, props.me, props.people))
 const going = computed(() => tally(props.trip, props.people))
 const undecided = computed(() => [...going.value.maybe, ...going.value.none])
 const stay = computed(() => props.trip.stays.find((s) => s.id === props.trip.bookedStay) ?? null)
@@ -68,15 +78,15 @@ const driver = (id: string) => props.people.find((p) => p.id === id)?.name ?? 'S
           <template v-else>No place booked yet</template>
         </p>
       </div>
-      <div v-if="trip.cars.length">
+      <div v-if="cars.length">
         <h3 class="companion-label">Cars</h3>
         <ul class="companion-cars">
-          <li v-for="c in trip.cars" :key="c.id">
+          <li v-for="c in cars" :key="c.id">
             {{ driver(c.driverId) }} drives, {{ c.seats - c.riders.length }} of {{ c.seats }} {{ c.seats === 1 ? 'seat' : 'seats' }} free
           </li>
         </ul>
       </div>
-      <ChecklistPanel compact :trip="trip" :people="people" :me="me" :busy="busy" @act="(a) => emit('checklist', a)" />
+      <ChecklistPanel compact :trip="trip" :people="people" :me="me" :busy="busy" :hidden="hidden" @act="(a) => emit('checklist', a)" />
       <div class="companion-forecast">
         <h3 class="companion-label">Forecast</h3>
         <p v-if="!week.length" class="c-line">No forecast for the trip days yet</p>

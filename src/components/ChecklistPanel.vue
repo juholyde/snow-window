@@ -52,8 +52,10 @@ const countText = (i: Trip['checklist'][number]) => {
           >
             <AppIcon v-if="i.have.includes(me)" name="check" :size="14" />
           </button>
-          <strong>{{ i.text }}</strong>
-          <span class="muted-note">{{ countText(i) }}</span>
+          <span class="check-text">
+            <strong>{{ i.text }}</strong>
+            <span class="muted-note">{{ countText(i) }}</span>
+          </span>
         </div>
         <button
           v-if="!compact && me && (me === i.addedBy || me === trip.proposerId)"

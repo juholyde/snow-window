@@ -758,6 +758,7 @@ onBeforeUnmount(() => {
             :people="people"
             :me="me"
             :busy="busy"
+            :hidden="hiddenIds"
             @open="openTrip"
             @checklist="checklistAction"
           />
