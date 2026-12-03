@@ -80,6 +80,9 @@ export function carSummary(trip: Pick<Trip, 'cars' | 'responses'>, me: string, p
     return `Driving, ${free} ${free === 1 ? 'seat' : 'seats'} free`
   }
   const ride = trip.cars.find((c) => c.riders.includes(me))
-  if (ride) return `In ${people.find((p) => p.id === ride.driverId)?.name ?? 'a'}'s car`
+  if (ride) {
+    const driver = people.find((p) => p.id === ride.driverId)?.name
+    return driver ? `In ${driver}'s car` : 'In a car'
+  }
   return trip.cars.length || trip.responses[me] === 'yes' ? 'No seat yet' : null
 }

@@ -873,11 +873,18 @@ small { font-size: 12px; }
 .companion-head[aria-expanded=true] .companion-caret { transform: rotate(-135deg); margin-top: -2px; }
 @media (prefers-reduced-motion: reduce) { .companion-caret { transition: none; } }
 .companion-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 14px; }
-.companion-body h4 { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.companion-label { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
 .companion-body .c-line { margin: 0; font-size: 14px; }
+.companion-link { display: inline-flex; align-items: center; gap: 4px; }
 .companion-cars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .companion-people, .companion-undecided { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .companion-undecided { margin-top: 4px; color: var(--ink-2); }
 .companion-week { background: var(--snow-1); border-radius: 10px; }
+@media (min-width: 761px) {
+  /* Wide screens: the facts side by side, the forecast at most a week wide. */
+  .companion-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
+  .companion-forecast, .companion-actions, .companion-body > .primary { grid-column: 1 / -1; }
+  .companion-week { max-width: calc(7 * 80px); }
+}
 .companion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.companion-body .primary { align-self: flex-start; }
+.companion-body .primary { align-self: flex-start; justify-self: start; }

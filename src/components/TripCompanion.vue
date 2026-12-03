@@ -22,7 +22,8 @@ const week = computed(() => {
   for (; d <= props.trip.end; d = addDays(d, 1)) {
     out.push({ day: d, w: forecast.value?.[d] ?? null })
   }
-  return out
+  // Days past the forecast's reach would only show dashes.
+  return out.some((x) => x.w) ? out : []
 })
 const snow = computed(() => snowSummary(powderDays(props.trip, forecast.value, props.today)))
 const car = computed(() => carSummary(props.trip, props.me, props.people))
@@ -47,7 +48,7 @@ const driver = (id: string) => props.people.find((p) => p.id === id)?.name ?? 'S
     </button>
     <div v-if="open" id="companion-body" class="companion-body">
       <div>
-        <h4>Who's going</h4>
+        <h3 class="companion-label">Who's going</h3>
         <p class="c-line companion-people">
           <span v-for="p in going.yes" :key="p.id">{{ p.emoji }} {{ p.name }}</span>
           <span v-if="!going.yes.length">Nobody yet</span>
@@ -57,26 +58,27 @@ const driver = (id: string) => props.people.find((p) => p.id === id)?.name ?? 'S
         </p>
       </div>
       <div>
-        <h4>Stay</h4>
+        <h3 class="companion-label">Stay</h3>
         <p class="c-line">
           <template v-if="stay">
-            <a v-if="stay.url" :href="stay.url" target="_blank" rel="noopener">{{ stay.name }} <AppIcon name="external" :size="14" /></a>
+            <a v-if="stay.url" :href="stay.url" target="_blank" rel="noopener" class="companion-link">{{ stay.name }} <AppIcon name="external" :size="14" /></a>
             <template v-else>{{ stay.name }}</template>
           </template>
           <template v-else>No place booked yet</template>
         </p>
       </div>
       <div v-if="trip.cars.length">
-        <h4>Cars</h4>
+        <h3 class="companion-label">Cars</h3>
         <ul class="companion-cars">
           <li v-for="c in trip.cars" :key="c.id">
             {{ driver(c.driverId) }} drives, {{ c.seats - c.riders.length }} of {{ c.seats }} {{ c.seats === 1 ? 'seat' : 'seats' }} free
           </li>
         </ul>
       </div>
-      <div>
-        <h4>Forecast</h4>
-        <ol class="week companion-week" :style="{ gridTemplateColumns: `repeat(${Math.min(week.length, 7)}, 1fr)` }">
+      <div class="companion-forecast">
+        <h3 class="companion-label">Forecast</h3>
+        <p v-if="!week.length" class="c-line">No forecast for the trip days yet</p>
+        <ol v-else class="week companion-week" :style="{ gridTemplateColumns: `repeat(${Math.min(week.length, 7)}, 1fr)` }">
           <li v-for="x in week" :key="x.day" :class="{ fresh: (x.w?.snowCm ?? 0) >= 5 }">
             <span class="wd">{{ formatWeekday(x.day).slice(0, 2) }}</span>
             <template v-if="x.w">
