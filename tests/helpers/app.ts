@@ -35,13 +35,13 @@ export async function seedCrew(crewName: string, people: { id: string; name: str
   if (!owner) throw new Error('seedCrew needs an owner')
   const ownerStore = storeFor(owner.id)
   await ownerStore.saveProfile(owner.name, '🏂')
-  await ownerStore.setDays(owner.days ?? [])
+  await ownerStore.changeDays(owner.days ?? [], [])
   const crewId = await ownerStore.createCrew(crewName)
   const code = (await ownerStore.crews())[0]?.inviteCode ?? ''
   for (const p of rest) {
     const s = storeFor(p.id)
     await s.saveProfile(p.name, '🎿')
-    await s.setDays(p.days ?? [])
+    await s.changeDays(p.days ?? [], [])
     await s.joinCrew(code)
   }
   return { crewId, code, ownerStore }

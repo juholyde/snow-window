@@ -55,6 +55,21 @@ it('marking days on my row moves the count and the overlap, and is saved', async
   expect(text()).toContain('you · 1 days')
 })
 
+it('a second device of mine merges with this one instead of overwriting it', async () => {
+  await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05', '2026-12-06'] }])
+  await openApp('ann')
+  // Ann's phone, before this board's next poll: adds one day and clears another.
+  await storeFor('ann').changeDays(['2026-12-12'], ['2026-12-06'])
+
+  // This board still shows the old list; a tap here saves only that tap.
+  await tapDay('2026-12-13')
+  expect((await storeFor('ann').profile())?.days).toEqual(['2026-12-05', '2026-12-12', '2026-12-13'])
+  // The answer brings the phone's edits onto this board without a reload.
+  expect(text()).toContain('you · 3 days')
+  const mine = (day: string) => document.querySelector(`.row.editable [data-day="${day}"]`)?.getAttribute('aria-selected')
+  expect(['2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13'].map(mine)).toEqual(['true', 'false', 'true', 'true'])
+})
+
 it('a second person joins by invite link and lands in the crew', async () => {
   const { code, ownerStore } = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05'] }])
   location.hash = `#join=${code}`

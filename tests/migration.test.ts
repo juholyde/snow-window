@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -115,6 +115,28 @@ describe('crews', () => {
     await as(juho, "select app_snow_window.set_days('{2027-01-02,2027-01-02,2026-12-31}')")
     expect(await as(juho, 'select app_snow_window.get_profile()')).toMatchObject({ days: ['2026-12-31', '2027-01-02'] })
     await expect(as(juho, "select app_snow_window.set_days('{2027-06-01}')")).rejects.toThrow(/day_outside_season/)
+  })
+
+  it('refuses null instead of wiping the days', async () => {
+    const juho = await newUser('Juho')
+    await as(juho, "select app_snow_window.set_days('{2027-01-02}')")
+    for (const sql of [
+      'select app_snow_window.set_days(null)',
+      "select app_snow_window.set_days('{2027-01-03,NULL}')",
+      "select app_snow_window.change_days(null, '{}')",
+      "select app_snow_window.change_days('{}', '{NULL}')",
+    ])
+      await expect(as(juho, sql)).rejects.toThrow(/bad_days/)
+    expect(await as(juho, 'select app_snow_window.get_profile()')).toMatchObject({ days: ['2027-01-02'] })
+  })
+
+  it('merges edits from two devices: each change touches only its own days', async () => {
+    const juho = await newUser('Juho')
+    await as(juho, "select app_snow_window.set_days('{2027-01-02,2027-01-03}')")
+    // The phone adds a day; the laptop, still showing the old list, clears another.
+    expect(await as(juho, "select app_snow_window.change_days('{2027-01-10}', '{}')")).toEqual(['2027-01-02', '2027-01-03', '2027-01-10'])
+    expect(await as(juho, "select app_snow_window.change_days('{}', '{2027-01-02}')")).toEqual(['2027-01-03', '2027-01-10'])
+    await expect(as(juho, "select app_snow_window.change_days('{2027-06-01}', '{}')")).rejects.toThrow(/day_outside_season/)
   })
 })
 

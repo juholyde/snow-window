@@ -104,7 +104,7 @@ export class SupabaseStore implements CrewStore {
   profile = () => this.call<Person | null>('get_profile')
   saveProfile = (name: string, emoji: string) =>
     this.call<void>('save_profile', { p_name: cleanName(name), p_emoji: cleanEmoji(emoji) })
-  setDays = (days: Day[]) => this.call<void>('set_days', { p_days: cleanDays(days) })
+  changeDays = (add: Day[], remove: Day[]) => this.call<Day[]>('change_days', { p_add: cleanDays(add), p_remove: [...new Set(remove)] })
 
   setHomeCity = (city: string | null) => this.call<void>('set_home_city', { p_city: city })
 

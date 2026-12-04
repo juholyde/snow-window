@@ -42,7 +42,8 @@ export interface CrewStore {
 
   profile(): Promise<Person | null>
   saveProfile(name: string, emoji: string): Promise<void>
-  setDays(days: Day[]): Promise<void>
+  /** Adds and removes my free days on top of what is stored now, so two devices merge; returns my days after. */
+  changeDays(add: Day[], remove: Day[]): Promise<Day[]>
   /** A city id from CITIES; null clears it. */
   setHomeCity(city: string | null): Promise<void>
 
@@ -95,6 +96,7 @@ export const ERROR_COPY: Record<string, string> = {
   crew_full: `That crew is full (${MAX_PEOPLE} people).`,
   too_many_crews: "You're in as many crews as you can be.",
   day_outside_season: 'Pick days inside the season (1 Dec – 30 Apr).',
+  bad_days: "Those days couldn't be saved. Reload and try again.",
   trips_full: 'This crew already has 40 suggestions.',
   trip_closed: 'That trip was cancelled.',
   not_your_trip: 'Only the person who suggested a trip can change it.',
@@ -201,11 +203,13 @@ export class LocalStore implements CrewStore {
     d.profiles[this.me()] = { id: this.me(), name: cleanName(name), emoji: cleanEmoji(emoji), days: prev?.days ?? [], homeCity: prev?.homeCity ?? null }
     this.write(d)
   }
-  async setDays(days: Day[]) {
+  async changeDays(add: Day[], remove: Day[]) {
     const d = this.read()
     const p = d.profiles[this.me()] ?? fail('no_profile')
-    p.days = cleanDays(days)
+    const gone = new Set(remove)
+    p.days = cleanDays([...p.days, ...cleanDays(add)]).filter((x) => !gone.has(x))
     this.write(d)
+    return p.days
   }
   async setHomeCity(city: string | null) {
     if (city !== null && !CITIES.some((c) => c.id === city)) fail('bad_city')

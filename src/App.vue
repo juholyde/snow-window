@@ -275,12 +275,25 @@ function cancelWelcome() {
   badInvite.value = false
 }
 
+/** Counts my day saves, so only the latest one's answer replaces the board. */
+let daySave = 0
+/**
+ * Saves my new days as a change (what I added, what I cleared), never the whole list:
+ * a second device of mine, or a board older than the last poll, then merges instead of
+ * overwriting. The answer is my days as stored, so the other device's edits show at once.
+ */
 async function change(id: string, next: Day[]) {
   if (id !== me.value) return
   const before = people.value
+  const had = before.find((p) => p.id === id)?.days ?? []
+  const add = next.filter((d) => !had.includes(d))
+  const remove = had.filter((d) => !next.includes(d))
+  if (!add.length && !remove.length) return
+  const mySave = ++daySave
   people.value = before.map((p) => (p.id === id ? { ...p, days: next } : p))
   try {
-    await props.store.setDays(next)
+    const days = await props.store.changeDays(add, remove)
+    if (mySave === daySave) people.value = people.value.map((p) => (p.id === id ? { ...p, days } : p))
   } catch (e) {
     people.value = before
     say(`Not saved: ${(e as Error).message}`, true)

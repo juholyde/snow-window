@@ -72,7 +72,7 @@ describe('LocalStore crews', () => {
     const laura = new LocalStore(storage, 'laura')
     await laura.saveProfile('Laura', '🏂')
     await laura.joinCrew(crew?.inviteCode ?? '')
-    await laura.setDays(['2027-01-03', '2027-01-02'])
+    await laura.changeDays(['2027-01-03', '2027-01-02'], [])
     expect((await owner.loadCrew(crewId)).people.map((p) => [p.name, p.days])).toEqual([
       ['Juho', []],
       ['Laura', ['2027-01-02', '2027-01-03']],
