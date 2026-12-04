@@ -1147,6 +1147,26 @@
       ],
       "why": "Nobody can tell when success happens: there is no count of crews, marked rows or accepted trips.",
       "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
+    },
+    {
+      "id": "t78",
+      "title": "Make the repo ready for long orchestrated runs",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "why": "Legacy `.claude/goal.json` makes Claude ask before every edit; lint prints 96 warnings; there is no single check command. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
+      "doneWhen": "goal.json is at the repo root with the symlink left behind; `bun run check` exits 0 from a fresh worktree and AGENTS.md names it; lint warnings are fixed or their rules turned off with a reason."
+    },
+    {
+      "id": "t79",
+      "title": "Clear the dependency advisories",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "why": "`bun audit` lists 3 moderate advisories. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
+      "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
     }
   ],
   "next": "t70",
