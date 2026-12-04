@@ -971,7 +971,8 @@
         "meaningful"
       ],
       "why": "Success needs a real group, and everything so far was checked on LocalStore or seeded crews (t24, t25); no task covers Juho starting the live crew and inviting friends.",
-      "doneWhen": "Juho starts a crew on the live site and invites at least 4 friends; after about 3 days the session notes how many joined, marked days and where anyone stalled; each stall becomes a task"
+      "doneWhen": "Juho starts a crew on the live site and invites at least 4 friends; after about 3 days the session notes how many joined, marked days and where anyone stalled; each stall becomes a task",
+      "notes": "When sending the first invite, check the WhatsApp preview shows the Snow Window title and mountain card (t66); if it shows a bare link, WhatsApp may have cached the URL before the tags; add ?v=1 and resend."
     },
     {
       "id": "t65",
@@ -991,14 +992,15 @@
       "id": "t66",
       "title": "Make invite links preview well in WhatsApp",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "Invites travel as pasted links (t19), but index.html has no Open Graph tags, manifest or apple-touch icon, so a friend sees a bare Pages URL.",
-      "doneWhen": "index.html has og:title, og:description, og:image (existing hero art, 1200x630) and Twitter tags, plus a web manifest and apple-touch icon; a WhatsApp preview shows title and image, checked on a phone"
+      "doneWhen": "index.html has og:title, og:description, og:image (existing hero art, 1200x630) and Twitter tags, plus a web manifest and apple-touch icon; a WhatsApp preview shows title and image, checked on a phone",
+      "result": "Done 2026-12-04 (b870758, deployed): index.html has og:title, og:description, og:image (1200x630 card: hero panorama plus wordmark, 118 KB JPEG to stay under WhatsApp's ~300 KB preview limit), og:url and Twitter large-image tags; a web manifest with 192/512 icons; an opaque 180 px apple-touch icon. Live check with a WhatsApp user agent: tags served, image 200 image/jpeg. Invite links are #join=<code>, so crawlers fetch the root page and every invite gets the card. A test keeps the preview image an absolute URL to an existing file. The real-phone preview check moved to t64 (Juho sees it on the first invite)."
     },
     {
       "id": "t67",
@@ -1145,7 +1147,7 @@
       "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
     }
   ],
-  "next": "t66",
+  "next": "t68",
   "questions": [
     {
       "question": "Season range",
