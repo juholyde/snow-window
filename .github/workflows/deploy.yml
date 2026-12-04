@@ -25,13 +25,15 @@ jobs:
       - run: bun run lint
       - run: bun run test
 
-  deploy:
+  # Build and deploy run as separate jobs, as in GitHub's Pages template. deploy-pages lists
+  # the run's artifacts once, with no retry, and in one job it ran 0.4 s after the upload
+  # finalized: 8 of 36 pushes since 2026-11-25 found 0 artifacts. Re-running that job uploaded a
+  # second github-pages artifact ("Multiple artifacts named github-pages"); with the upload in
+  # its own job, "Re-run failed jobs" re-runs only the deploy.
+  build:
     needs: test
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -45,5 +47,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - id: deployment
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.retry.outputs.page_url || steps.first.outputs.page_url }}
+    steps:
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # The artifact list can still lag the upload; one late second try covers it.
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: retry
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4
