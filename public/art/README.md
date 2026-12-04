@@ -16,6 +16,12 @@ Rufus’s snug teal beanie covers both ears. His approved crouched character pro
 | logo@512.png | 512 × 512 | 32,299 | Transparent | logo |
 | logo-wordmark.png | 2048 × 640 | 105,246 | Transparent | lettering + logo |
 | logo-wordmark@512.png | 512 × 160 | 16,502 | Transparent | lettering + logo |
+| share-card.jpg | 1200 × 630 | 117,830 | Opaque | derived: link preview |
+| apple-touch-icon.png | 180 × 180 | 22,625 | Opaque | derived: home-screen icon |
+| icon-192.png | 192 × 192 | 24,935 | Opaque | derived: manifest icon |
+| icon-512.png | 512 × 512 | 104,365 | Opaque | derived: manifest icon |
+
+The derived files were made with Pillow from the art above, not generated. share-card.jpg scales the panorama to 630 px high, crops the middle 1200 px and lays the wordmark 860 px wide, 40 px from the top; it is a JPEG at quality 84 so link previews stay under WhatsApp's roughly 300 KB limit. The icons put logo.png at 84% on the theme colour #24243d, since iOS fills a transparent home-screen icon with black.
 
 ## Generation prompts
 
