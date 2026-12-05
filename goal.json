@@ -1090,7 +1090,7 @@
       "id": "t73",
       "title": "Roll the app's today over at midnight",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 2,
       "size": "S",
       "flavour": [
@@ -1166,7 +1166,7 @@
       "id": "t79",
       "title": "Clear the dependency advisories",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 2,
       "size": "S",
       "why": "`bun audit` lists 3 moderate advisories. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
