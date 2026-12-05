@@ -1104,7 +1104,7 @@
       "id": "t74",
       "title": "Build a season recap card",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 2,
       "size": "M",
       "flavour": [
@@ -1117,14 +1117,15 @@
       "id": "t75",
       "title": "Give unnamed trips a playful name and a weather vibe line",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "fun"
       ],
       "why": "A deterministic name (e.g. Powder Panic: Baqueira) and a one-line vibe from the forecast make trip cards feel owned by the crew, with no AI.",
-      "doneWhen": "Trips without a title get a stable name from a seeded word list keyed on resort and dates; the card shows one vibe line from the forecast; unit tests cover stability"
+      "doneWhen": "Trips without a title get a stable name from a seeded word list keyed on resort and dates; the card shows one vibe line from the forecast; unit tests cover stability",
+      "result": "tripName/tripLabel: stable FNV-hashed name from 12 leads keyed on resort and dates, used on the card, share text and card, ics and overlap warning; vibeLine from the forecast under the dates, hidden without a forecast (a0275fe)."
     },
     {
       "id": "t76",
@@ -1201,9 +1202,22 @@
       "dependsOn": [
         "t79"
       ]
+    },
+    {
+      "id": "t82",
+      "title": "Add wind to the forecast and a windy vibe line",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 1,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "t75's vibe line has no windy case because the forecast fetch has no wind; wind closes lifts in the Pyrenees.",
+      "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests"
     }
   ],
-  "next": "t77",
+  "next": "t74",
   "questions": [
     {
       "question": "Season range",
