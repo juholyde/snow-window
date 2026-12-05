@@ -1019,7 +1019,7 @@
       "id": "t68",
       "title": "Find and fix the flaky Pages deploy",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1027,7 +1027,8 @@
       ],
       "why": "deploy-pages failed with 'No artifacts named github-pages' on 4 of 11 pushes since 2026-12-02, each fixed by a manual dispatch; every failure was a push to main, so the PR-cancellation theory does not hold.",
       "doneWhen": "The cause is shown from run logs (artifact upload vs deploy timing, action versions upload-pages-artifact@v3 with deploy-pages@v4, concurrency) and fixed or given a retry step; the next 5 pushes deploy green without a dispatch",
-      "notes": "Cause, from run logs: deploy-pages (v4, and still v5.0.1) lists the run's artifacts once with no retry; in the single deploy job it ran 0.4 s after upload-pages-artifact finalized and found 0 on 8 of 36 pushes since 2026-11-25. Both 'Multiple artifacts' failures were run_attempt 2: re-running the job uploaded a second github-pages artifact, so only a dispatch fixed it. Fix c47038b: build+upload and deploy are separate jobs (GitHub's template shape), and deploy retries once after 20 s if the first try fails. Pushes green without dispatch: 4/5 (c47038b, 4a57366, e521340, 14df444; retry not needed). Count each later push; mark done at 5, or look at the retry step if one fails."
+      "notes": "Cause, from run logs: deploy-pages (v4, and still v5.0.1) lists the run's artifacts once with no retry; in the single deploy job it ran 0.4 s after upload-pages-artifact finalized and found 0 on 8 of 36 pushes since 2026-11-25. Both 'Multiple artifacts' failures were run_attempt 2: re-running the job uploaded a second github-pages artifact, so only a dispatch fixed it. Fix c47038b: build+upload and deploy are separate jobs (GitHub's template shape), and deploy retries once after 20 s if the first try fails. Pushes green without dispatch: 4/5 (c47038b, 4a57366, e521340, 14df444; retry not needed). Count each later push; mark done at 5, or look at the retry step if one fails.",
+      "result": "Done 2026-12-05: 5 pushes in a row deployed green with no dispatch and no retry (c47038b, 4a57366, e521340, 14df444, 69bb2f8). Cause, from run logs: deploy-pages (v4, still v5.0.1) lists the run's artifacts once with no retry; in the single deploy job it ran 0.4 s after upload-pages-artifact finalized and found 0 on 8 of 36 pushes since 2026-11-25. The two 'Multiple artifacts' failures were run_attempt 2: re-running uploaded a second github-pages artifact, so only a dispatch fixed it. Fix c47038b: build+upload and deploy are separate jobs (GitHub's template shape), and deploy retries once after 20 s. Lesson: never re-run a failed one-job Pages deploy."
     },
     {
       "id": "t69",
@@ -1046,7 +1047,7 @@
       "id": "t70",
       "title": "Add a trip log with a verdict and album link",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -1054,7 +1055,8 @@
         "fun"
       ],
       "why": "After a trip ends the app goes quiet; a shared 'how was it' with a snow rating and a link to the crew's photo album closes the loop and gives the next trip a memory.",
-      "doneWhen": "An ended on trip shows How was it? on its card; each member sets 1-5 snow stars and a line up to 80 characters; any member pastes one album URL; migration plus LocalStore, tested; Juho pushes the migration"
+      "doneWhen": "An ended on trip shows How was it? on its card; each member sets 1-5 snow stars and a line up to 80 characters; any member pastes one album URL; migration plus LocalStore, tested; Juho pushes the migration",
+      "result": "Done 2026-12-05 (69bb2f8, deployed; migration 20261205120000 pushed live by Juho): once an on trip has ended its card shows How was it?, above the other panels. Each member taps 1-5 snow stars (saved at the tap) and saves a line of up to 80 characters; saving again replaces it. The header shows the crew average (\"3.7 from 3 verdicts\"). Any member pastes one https album link, changes or removes it. New trip_logs table, trips.album_url, rate_trip and set_trip_album behind require_ended_trip (server allows from the last day, the app asks from the day after); get_crew returns log and albumUrl; a leaver takes their verdict. LocalStore mirrors it. Tests: migration (not over, never on, cancelled, replace, limits, bad links, outsiders, direct writes, leaver, grants) and app flow (only the ended trip asks; star tap, line, average, album). Checked at 375px with seeded data. Live: migration applied, grants and RLS right, live bundle calls rate_trip. Not exercised live signed in. Ended trips still show Where to stay, Cars and Packing under it."
     },
     {
       "id": "t71",
@@ -1169,7 +1171,7 @@
       "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
     }
   ],
-  "next": "t70",
+  "next": "t78",
   "questions": [
     {
       "question": "Season range",
