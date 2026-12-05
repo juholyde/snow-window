@@ -38,3 +38,25 @@ export function cleanChecklistItem(text: string): string {
   if (!clean || [...clean].length > MAX_ITEM_TEXT) throw new Error(`Name the item in up to ${MAX_ITEM_TEXT} characters`)
   return clean
 }
+
+export const MAX_VERDICT_LINE = 80
+export const MAX_ALBUM_URL = 500
+
+export function cleanStars(stars: number): number {
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error('Give the snow 1 to 5 stars')
+  return stars
+}
+
+/** Trimmed, whitespace collapsed; empty means no line. */
+export function cleanVerdictLine(line: string): string | null {
+  const clean = line.trim().replace(/\s+/g, ' ')
+  if ([...clean].length > MAX_VERDICT_LINE) throw new Error(`Keep it to ${MAX_VERDICT_LINE} characters`)
+  return clean || null
+}
+
+/** An https link to the crew's photos; empty clears it. */
+export function cleanAlbumUrl(url: string | null): string | null {
+  const clean = url?.trim() || null
+  if (clean && (!/^https:\/\/\S+$/.test(clean) || clean.length > MAX_ALBUM_URL)) throw new Error('The album link must start with https://')
+  return clean
+}

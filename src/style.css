@@ -803,6 +803,23 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .check-tick { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px dashed var(--ink-3); background: transparent; color: var(--ink); display: inline-grid; place-items: center; flex: none; cursor: pointer; }
 .check-tick[aria-pressed="true"] { border: 0; background: var(--glacier); color: var(--snow-1); }
 .checklist-compact .check-list li { padding: 6px 10px; }
+/* Trip log (a trip that's over) */
+.log-panel { background: var(--orange-wash); }
+.log-avg { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--orange-deep); }
+.icon.lit { fill: currentColor; color: var(--orange-deep); }
+.log-mine { display: flex; flex-direction: column; gap: 8px; }
+.log-you { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.log-stars { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; gap: 2px; }
+.log-star { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); display: inline-grid; place-items: center; cursor: pointer; }
+.log-star:active { transform: scale(0.92); }
+.car-list li.log-row { justify-content: flex-start; }
+.log-who { font-weight: 700; }
+.log-given { display: inline-flex; gap: 1px; color: var(--ink-3); }
+.log-line { flex: 1 1 100%; overflow-wrap: anywhere; color: var(--ink-2); }
+.log-album { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.log-album-form { flex: 1 1 100%; }
+.album-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); }
+.album-host { font-weight: 400; color: var(--ink-3); }
 .stepper { margin: 0; border: 0; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--snow-1); }
 .stepper button { padding: 4px 12px; border-radius: 999px; font-size: 16px; font-weight: 800; line-height: 1; }
 .stepper output { min-width: 6ch; text-align: center; font-size: 14px; font-weight: 700; }

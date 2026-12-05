@@ -23,7 +23,7 @@ import { inviteMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
 import { type Crew, type CrewPreview, type CrewStore, inviteLink, parseInvite, type Session, storeError } from './lib/store'
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
-import { type Answer, awaitingAnswer, type CarAction, type ChecklistAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
+import { type Answer, awaitingAnswer, type CarAction, type ChecklistAction, type LogAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
 import { type Forecasts, loadForecasts } from './lib/weather'
 
 const props = defineProps<{ store: CrewStore; authError?: string | null }>()
@@ -607,6 +607,12 @@ async function checklistAction(a: ChecklistAction) {
   }
 }
 
+function logAction(a: LogAction) {
+  const s = props.store
+  if (a.kind === 'rate') return tripAction(() => s.rateTrip(a.tripId, a.stars, a.line), a.line.trim() ? 'Verdict saved.' : undefined)
+  return tripAction(() => s.setTripAlbum(a.tripId, a.url), a.url ? 'Album link saved.' : 'Album link removed.')
+}
+
 function useResort(id: string) {
   chooseResort(id)
   tab.value = 'board'
@@ -902,6 +908,7 @@ onBeforeUnmount(() => {
           @stay="stayAction"
           @car="carAction"
           @checklist="checklistAction"
+          @log="logAction"
           @account="openAccount"
         />
       </section>

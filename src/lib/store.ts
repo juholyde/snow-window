@@ -1,8 +1,8 @@
 import { AREAS, type Area } from '../config/resorts'
 import { CITIES } from '../config/cities'
-import type { Day } from './dates'
 import type { Person } from './overlap'
-import { cleanChecklistItem, cleanDays, cleanEmoji, cleanName, MAX_CHECKLIST_ITEMS, MAX_CREW_NAME, MAX_ITEM_TEXT, MAX_PEOPLE } from './rules'
+import { type Day, todayLocal } from './dates'
+import { cleanAlbumUrl, cleanChecklistItem, cleanDays, cleanEmoji, cleanName, cleanStars, cleanVerdictLine, MAX_CHECKLIST_ITEMS, MAX_CREW_NAME, MAX_ITEM_TEXT, MAX_PEOPLE, MAX_VERDICT_LINE } from './rules'
 import {
   type Answer,
   type Car,
@@ -80,6 +80,11 @@ export interface CrewStore {
   addChecklistItems(tripId: string, items: string[]): Promise<void>
   removeChecklistItem(itemId: string): Promise<void>
   tickChecklistItem(itemId: string, have: boolean): Promise<void>
+
+  /** The trip log opens once a trip that was on has ended (any member). */
+  rateTrip(tripId: string, stars: number, line: string): Promise<void>
+  /** null or blank clears the link. */
+  setTripAlbum(tripId: string, url: string | null): Promise<void>
 }
 
 /** The database's error codes (migration), in words people understand. */
@@ -113,6 +118,10 @@ export const ERROR_COPY: Record<string, string> = {
   checklist_full: `A packing list holds up to ${MAX_CHECKLIST_ITEMS} items. Remove one first.`,
   item_exists: 'That item is already on the list.',
   not_your_item: 'Only the person who added an item, or who suggested the trip, can remove it.',
+  trip_not_over: 'You can say how it was once the trip is over.',
+  bad_stars: 'Give the snow 1 to 5 stars.',
+  bad_line: `Keep it to ${MAX_VERDICT_LINE} characters.`,
+  bad_album: 'The album link must start with https://',
   identity_already_exists:
     "That Google account already has a login here. Use Sign in with Google instead (this device's guest crews stay behind).",
   manual_linking_disabled: "Saving with Google isn't switched on yet. Save with your email for now.",
@@ -311,6 +320,8 @@ export class LocalStore implements CrewStore {
           stays: t.stays ?? [],
           cars: t.cars ?? [],
           checklist: t.checklist ?? [],
+          albumUrl: t.albumUrl ?? null,
+          log: t.log ?? [],
         }))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     }
@@ -333,6 +344,8 @@ export class LocalStore implements CrewStore {
       bookedStay: null,
       cars: [],
       checklist: [],
+      albumUrl: null,
+      log: [],
       status: 'open',
       createdAt: new Date().toISOString(),
       responses: { [this.me()]: 'yes' },
@@ -493,6 +506,29 @@ export class LocalStore implements CrewStore {
     if (have) item.have.push(this.me())
     this.write(d)
   }
+
+  /** The trip a log change applies to, with the database's rules (require_ended_trip). */
+  private endedTrip(d: LocalData, tripId: string): LocalTrip {
+    const trip = d.trips.find((t) => t.id === tripId) ?? fail('not_member')
+    this.member(d, trip.crewId)
+    if (trip.status !== 'on' || trip.end > todayLocal()) fail('trip_not_over')
+    trip.log ??= []
+    return trip
+  }
+  async rateTrip(tripId: string, stars: number, line: string) {
+    const d = this.read()
+    const trip = this.endedTrip(d, tripId)
+    const verdict = { userId: this.me(), stars: cleanStars(stars), line: cleanVerdictLine(line) }
+    // Saving again replaces mine and moves it last, as updated_at orders the database's list.
+    trip.log = [...trip.log.filter((v) => v.userId !== verdict.userId), verdict]
+    this.write(d)
+  }
+  async setTripAlbum(tripId: string, url: string | null) {
+    const d = this.read()
+    const trip = this.endedTrip(d, tripId)
+    trip.albumUrl = cleanAlbumUrl(url)
+    this.write(d)
+  }
 }
 
 /** Takes someone out of a crew with their trips and answers there; passes the crew on or deletes it (as drop_member). */
@@ -508,6 +544,7 @@ function drop(d: LocalData, crewId: string, userId: string): LocalData {
     t.cars = (t.cars ?? []).filter((c) => c.driverId !== userId)
     for (const c of t.cars) c.riders = c.riders.filter((r) => r !== userId)
     for (const i of t.checklist ?? []) i.have = i.have.filter((u) => u !== userId)
+    t.log = (t.log ?? []).filter((v) => v.userId !== userId)
   }
   if (!crew.members.length) d.crews = d.crews.filter((c) => c.id !== crewId)
   else if (crew.ownerId === userId) crew.ownerId = crew.members[0]?.userId ?? null

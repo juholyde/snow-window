@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Area } from '../config/resorts'
 import type { Day } from './dates'
 import type { Person } from './overlap'
-import { cleanChecklistItem, cleanDays, cleanEmoji, cleanName } from './rules'
+import { cleanAlbumUrl, cleanChecklistItem, cleanDays, cleanEmoji, cleanName, cleanStars, cleanVerdictLine } from './rules'
 import { type Crew, type CrewBoard, type CrewPreview, type CrewStore, cleanCrewName, ERROR_COPY, type Session, storeError } from './store'
 import { type Answer, cleanBudget, cleanCar, cleanDraft, cleanStay, type StayDraft, type TripDraft, type TripStatus } from './trips'
 
@@ -157,4 +157,7 @@ export class SupabaseStore implements CrewStore {
     this.call<void>('add_checklist_items', { p_trip: tripId, p_items: items.map(cleanChecklistItem) })
   removeChecklistItem = (itemId: string) => this.call<void>('remove_checklist_item', { p_item: itemId })
   tickChecklistItem = (itemId: string, have: boolean) => this.call<void>('tick_checklist_item', { p_item: itemId, p_have: have })
+  rateTrip = (tripId: string, stars: number, line: string) =>
+    this.call<void>('rate_trip', { p_trip: tripId, p_stars: cleanStars(stars), p_line: cleanVerdictLine(line) })
+  setTripAlbum = (tripId: string, url: string | null) => this.call<void>('set_trip_album', { p_trip: tripId, p_url: cleanAlbumUrl(url) })
 }

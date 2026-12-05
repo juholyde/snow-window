@@ -31,6 +31,9 @@ export type Trip = {
   bookedStay: string | null
   cars: Car[]
   checklist: ChecklistItem[]
+  /** Once an on trip has ended: the crew's photo album, and each member's verdict. */
+  albumUrl: string | null
+  log: Verdict[]
 }
 
 /** A car offered once the trip is on: free passenger seats, and who took them. */
@@ -38,6 +41,22 @@ export type Car = { id: string; driverId: string; seats: number; note: string | 
 
 /** A packing-list item on a trip that is on; `have` holds who ticked it. */
 export type ChecklistItem = { id: string; addedBy: string; text: string; have: string[] }
+
+/** One member's verdict on a trip that is over: snow stars 1-5 and a short line. */
+export type Verdict = { userId: string; stars: number; line: string | null }
+
+export type LogAction =
+  | { kind: 'rate'; tripId: string; stars: number; line: string }
+  | { kind: 'album'; tripId: string; url: string | null }
+
+/** A trip that was on and has ended asks How was it? (the database allows it from the last day). */
+export const isOver = (t: Pick<Trip, 'status' | 'end'>, today: Day) => t.status === 'on' && t.end < today
+
+/** The crew's average stars, one decimal, or null before anyone rated. */
+export function averageStars(log: readonly Verdict[]): number | null {
+  if (!log.length) return null
+  return Math.round((log.reduce((sum, v) => sum + v.stars, 0) / log.length) * 10) / 10
+}
 
 export const STARTER_CHECKLIST = ['Ski pass', 'Boots', 'Helmet', 'Snow chains']
 

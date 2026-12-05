@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql', '20261205120000_app_snow_window__trip_log.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -340,6 +340,73 @@ describe('checklist', () => {
     await as(owner, 'select app_snow_window.remove_checklist_item($1)', [await idOf('Item 0')])
     await expect(add(owner, ['A', 'B'])).rejects.toThrow(/checklist_full/)
     expect(await list()).toHaveLength(29)
+  })
+})
+
+describe('trip log', () => {
+  it('opens once an on trip is over: one verdict per member, one album link, and a leaver takes their verdict', async () => {
+    const owner = await newUser('Owner')
+    const laura = await newUser('Laura')
+    const outsider = await newUser('Out')
+    const { crew } = await crewWith(owner, laura)
+    const trip = await as<string>(owner, "select app_snow_window.create_trip($1, 'cerler', '2027-04-29', '2027-04-30', null, null)", [crew])
+    const rate = (user: string, stars: number | null, line: string | null) =>
+      as(user, 'select app_snow_window.rate_trip($1, $2, $3)', [trip, stars, line])
+    const album = (user: string, url: string | null) => as(user, 'select app_snow_window.set_trip_album($1, $2)', [trip, url])
+    type Log = { albumUrl: string | null; log: { userId: string; stars: number; line: string | null }[] }
+    const board = async (user = owner) => (await as<{ trips: Log[] }>(user, 'select app_snow_window.get_crew($1)', [crew])).trips[0] as Log
+    // Trips can only be created ahead; move this one into the past as the database owner.
+    const endIt = () => db.query("update app_snow_window.trips set start_date = '2026-12-01', end_date = '2026-12-02' where id = $1", [trip])
+
+    await expect(rate(laura, 4, null)).rejects.toThrow(/trip_not_over/)
+    await endIt()
+    await expect(rate(laura, 4, null)).rejects.toThrow(/trip_not_over/) // never marked on
+    await as(owner, "select app_snow_window.set_trip_status($1, 'on')", [trip])
+    await db.query("update app_snow_window.trips set start_date = '2027-04-29', end_date = '2027-04-30' where id = $1", [trip])
+    await expect(rate(laura, 4, null)).rejects.toThrow(/trip_not_over/) // on, but still ahead
+    await endIt()
+
+    await rate(owner, 4, '  Powder   till noon ')
+    await rate(laura, 2, '')
+    expect((await board()).log).toEqual(expect.arrayContaining([
+      { userId: owner, stars: 4, line: 'Powder till noon' },
+      { userId: laura, stars: 2, line: null },
+    ]))
+    await rate(laura, 3, 'Slush by two')
+    expect((await board(laura)).log.find((v) => v.userId === laura)).toEqual({ userId: laura, stars: 3, line: 'Slush by two' })
+    expect((await board()).log).toHaveLength(2)
+
+    for (const bad of [0, 6, null]) await expect(rate(laura, bad, null)).rejects.toThrow(/bad_stars/)
+    await expect(rate(laura, 3, 'x'.repeat(81))).rejects.toThrow(/bad_line/)
+    await rate(laura, 3, 'x'.repeat(80))
+
+    await album(laura, ' https://photos.app.goo.gl/abc ')
+    expect((await board()).albumUrl).toBe('https://photos.app.goo.gl/abc')
+    for (const bad of ['http://x.com', 'https://a b', `https://${'x'.repeat(500)}`]) await expect(album(owner, bad)).rejects.toThrow(/bad_album/)
+    await album(owner, '  ')
+    expect((await board()).albumUrl).toBeNull()
+
+    await expect(rate(outsider, 5, null)).rejects.toThrow(/not_member/)
+    await expect(album(outsider, 'https://x.com')).rejects.toThrow(/not_member/)
+    expect(await rows(outsider, 'select * from app_snow_window.trip_logs')).toEqual([])
+    await expect(rows(laura, `insert into app_snow_window.trip_logs (trip_id, user_id, stars) values ('${trip}', '${laura}', 5)`)).rejects.toThrow(/permission denied/)
+    await expect(rows(laura, `update app_snow_window.trips set album_url = 'https://x.com' where id = '${trip}'`)).rejects.toThrow(/permission denied/)
+
+    await as(laura, 'select app_snow_window.leave_crew($1)', [crew])
+    expect((await board()).log.map((v) => v.userId)).toEqual([owner])
+
+    await as(owner, "select app_snow_window.set_trip_status($1, 'cancelled')", [trip])
+    await expect(rate(owner, 5, null)).rejects.toThrow(/trip_not_over/)
+  })
+
+  it('keeps the new functions closed to anonymous callers', async () => {
+    for (const fn of ['rate_trip(uuid, int, text)', 'set_trip_album(uuid, text)', 'require_ended_trip(uuid)']) {
+      const r = await db.query<{ anon: boolean; auth: boolean }>(
+        `select has_function_privilege('anon', 'app_snow_window.${fn}', 'execute') as anon,
+                has_function_privilege('authenticated', 'app_snow_window.${fn}', 'execute') as auth`,
+      )
+      expect(r.rows[0]).toEqual({ anon: false, auth: fn !== 'require_ended_trip(uuid)' })
+    }
   })
 })
 

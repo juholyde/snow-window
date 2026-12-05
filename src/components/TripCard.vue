@@ -2,18 +2,19 @@
 import { computed, ref, watch } from 'vue'
 import { RESORTS } from '../config/resorts'
 import { homeHint, formatHint } from '../lib/distance'
-import { addDays, type Day, formatLong } from '../lib/dates'
+import { addDays, type Day, formatLong, todayLocal } from '../lib/dates'
 import type { Person } from '../lib/overlap'
 import { downloadIcs, tripIcs } from '../lib/ics'
 import { nudgeMessage, tripSummary } from '../lib/share'
 import { shareTripCard } from '../lib/shareCard'
-import { type Answer, allGoing, type ChecklistAction, coverage, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally } from '../lib/trips'
+import { type Answer, allGoing, type ChecklistAction, coverage, isOver, type LogAction, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally } from '../lib/trips'
 import type { DayWeather } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import CarPanel from './CarPanel.vue'
 import ChecklistPanel from './ChecklistPanel.vue'
 import MoreMenu, { type MoreItem } from './MoreMenu.vue'
 import StayPanel from './StayPanel.vue'
+import TripLogPanel from './TripLogPanel.vue'
 
 const props = defineProps<{
   trip: Trip
@@ -34,6 +35,7 @@ const emit = defineEmits<{
   stay: [action: StayAction]
   car: [action: CarAction]
   checklist: [action: ChecklistAction]
+  log: [action: LogAction]
   announce: [text: string]
 }>()
 
@@ -78,6 +80,7 @@ const CELEBRATE_TEXT = "Everyone's in! The whole crew said Going."
 const FLAKES = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37) % 100, delay: (i % 5) * 0.25, size: 4 + (i % 3) * 2 }))
 const isMine = computed(() => props.mine.some((p) => p.id === props.trip.proposerId))
 const closed = computed(() => props.trip.status === 'cancelled')
+const over = computed(() => isOver(props.trip, todayLocal()))
 const dates = computed(() =>
   n.value === 0 ? formatLong(props.trip.start) : `${formatLong(props.trip.start)} – ${formatLong(props.trip.end)}`,
 )
@@ -272,6 +275,7 @@ const GROUPS: { id: Answer | 'none'; label: string }[] = [
       </details>
       <p v-if="trip.note" class="trip-note">{{ trip.note }}</p>
 
+      <TripLogPanel v-if="over" :trip="trip" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('log', a)" />
       <StayPanel v-if="trip.status === 'on' && n > 0" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('stay', a)" />
       <p v-else-if="trip.status === 'open' && n > 0" class="hint stay-later">Where to stay opens once {{ isMine ? 'you mark' : 'the proposer marks' }} it on.</p>
       <CarPanel v-if="trip.status === 'on'" :trip="trip" :hidden="hidden" :people="people" :me="mine[0]?.id ?? null" :busy="busy" @act="(a) => emit('car', a)" />

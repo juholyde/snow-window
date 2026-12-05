@@ -334,6 +334,44 @@ it('the packing list: add the usual four and one more, tick one, and the count f
   expect(helmet?.have.sort()).toEqual(['ann', 'ben'])
 })
 
+it('an on trip that is over asks How was it?: stars save at a tap, a line and an album link save, and others show', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 10, 12))
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann' },
+    { id: 'ben', name: 'Ben' },
+  ])
+  const past = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-06', on: true })
+  const ahead = await seedTrip(seed, { start: '2026-12-19', end: '2026-12-20', on: true })
+  await storeFor('ben').rateTrip(past, 5, 'Bluebird all day')
+  await openApp('ann')
+  await click(tab(/Trips/))
+  const card = (id: string) => document.querySelector(`[data-trip="${id}"]`) as HTMLElement
+  expect(card(ahead).textContent).not.toContain('How was it?')
+  expect(card(past).textContent).toContain('How was it?')
+  expect(card(past).textContent).toContain('Bluebird all day')
+  const verdicts = async () => (await storeFor('ann').loadCrew(seed.crewId)).trips.find((t) => t.id === past)
+
+  const star = (n: number) => card(past).querySelector(`button[aria-label="${n} of 5 stars"]`)
+  await click(star(4))
+  expect(star(4)?.getAttribute('aria-pressed')).toBe('true')
+  expect((await verdicts())?.log.find((v) => v.userId === 'ann')).toEqual({ userId: 'ann', stars: 4, line: null })
+
+  await typeInto(card(past).querySelector(`#log-line-${past}`), '  Icy   morning ')
+  await click([...card(past).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save'))
+  expect((await verdicts())?.log.find((v) => v.userId === 'ann')?.line).toBe('Icy morning')
+  expect(card(past).textContent).toContain('4.5')
+  expect(card(past).textContent).toContain('from 2 verdicts')
+
+  await typeInto(card(past).querySelector(`#log-album-${past}`), 'https://photos.app.goo.gl/abc')
+  await click([...card(past).querySelectorAll('.log-album button')].find((b) => b.textContent?.trim() === 'Save'))
+  expect((await verdicts())?.albumUrl).toBe('https://photos.app.goo.gl/abc')
+  const link = card(past).querySelector<HTMLAnchorElement>('a.album-link')
+  expect(link?.href).toBe('https://photos.app.goo.gl/abc')
+  expect(link?.textContent).toContain('photos.app.goo.gl')
+  vi.useRealTimers()
+})
+
 const chips = () => [...document.querySelectorAll('.resort-chips .chip')].map((c) => c.textContent?.trim())
 const toggleArea = async (label: string) => {
   const box = [...document.querySelectorAll<HTMLInputElement>('.crew-regions input')].find((i) => i.parentElement?.textContent?.includes(label))
