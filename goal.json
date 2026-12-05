@@ -1143,14 +1143,15 @@
       "id": "t77",
       "title": "Add a read-only usage status script",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "interesting"
       ],
       "why": "Nobody can tell when success happens: there is no count of crews, marked rows or accepted trips.",
-      "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
+      "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter",
+      "result": "bun run usage prints aggregate counts read-only (637a160). 2026-12-06: 2 crews, 2 members with days, 1 trip, 0 on. Sandbox data persists through winter (paid org, never paused)."
     },
     {
       "id": "t78",
