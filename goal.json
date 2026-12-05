@@ -1176,17 +1176,18 @@
       "id": "t80",
       "title": "Refuse invisible and control characters in names and short text",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "t72 audit: btrim and \\s miss zero-width spaces, bidi overrides and control characters, so a profile name can be blank-looking or display reversed and pass for another member; crew names, trip titles, stay names, car notes, packing items and verdict lines take them too (docs/audits/rpc-inputs-2026-12-05.md).",
-      "doneWhen": "The functions that store short text raise a stable code on control characters (Cc), zero-width characters and bidi controls, or strip them; rules.ts mirrors it with the same copy; migration and rules tests cover a zero-width-only name and an RTL-override name; Juho pushes the migration"
+      "doneWhen": "The functions that store short text raise a stable code on control characters (Cc), zero-width characters and bidi controls, or strip them; rules.ts mirrors it with the same copy; migration and rules tests cover a zero-width-only name and an RTL-override name; Juho pushes the migration",
+      "notes": "Done 2026-12-06 (fd6eefd): bad_text_* table checks on every short-text column (Juho pushed 20261205180000); the app strips the same set first via plainText in rules.ts. Joiners and variation selectors allowed inside text for emoji, refused alone."
     }
   ],
-  "next": "t80",
+  "next": "t73",
   "questions": [
     {
       "question": "Season range",
