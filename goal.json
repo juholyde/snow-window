@@ -1076,14 +1076,15 @@
       "id": "t72",
       "title": "Audit RPC inputs for missing validation",
       "kind": "research",
-      "status": "todo",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "meaningful"
       ],
       "why": "The scout found add_stays takes jsonb with only a count check; other RPCs may trust inputs the same way.",
-      "doneWhen": "Every app_snow_window RPC's parameters are listed with what the function validates; each gap is filed as a task or noted as safe and why"
+      "doneWhen": "Every app_snow_window RPC's parameters are listed with what the function validates; each gap is filed as a task or noted as safe and why",
+      "result": "Done 2026-12-05: every app_snow_window function listed with its parameters and what refuses a bad value, in docs/audits/rpc-inputs-2026-12-05.md (final definitions read from pg_proc after all migrations, each suspected gap tried on PGlite). All tables grant authenticated SELECT only, so writes go through the functions; what a function does not check, a table CHECK or NOT NULL refuses, and ids the caller must not choose come from me(). One gap: zero-width, bidi-override and control characters pass in names and short text (a blank-looking or reversed name) - filed as t80. Noted safe with reasons: add_stays jsonb (every field meets a table constraint; only raw messages and a null no-op), emoji as any text up to 16 characters, trips starting in the past, unbounded text[] inputs, https-only links."
     },
     {
       "id": "t73",
@@ -1170,9 +1171,22 @@
       "size": "S",
       "why": "`bun audit` lists 3 moderate advisories. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
       "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
+    },
+    {
+      "id": "t80",
+      "title": "Refuse invisible and control characters in names and short text",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "t72 audit: btrim and \\s miss zero-width spaces, bidi overrides and control characters, so a profile name can be blank-looking or display reversed and pass for another member; crew names, trip titles, stay names, car notes, packing items and verdict lines take them too (docs/audits/rpc-inputs-2026-12-05.md).",
+      "doneWhen": "The functions that store short text raise a stable code on control characters (Cc), zero-width characters and bidi controls, or strip them; rules.ts mirrors it with the same copy; migration and rules tests cover a zero-width-only name and an RTL-override name; Juho pushes the migration"
     }
   ],
-  "next": "t72",
+  "next": "t80",
   "questions": [
     {
       "question": "Season range",
