@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadForecasts, parseForecast, weatherKind } from '../src/lib/weather'
+import { forecastUrl, loadForecasts, parseForecast, weatherKind } from '../src/lib/weather'
 
 const resort = (id: string) => ({ id, name: id, lat: 42, lon: 1, elevation: 2000 })
 const place = (snow: number) => ({
@@ -20,6 +20,23 @@ it('maps WMO codes to the kinds the board draws', () => {
   expect([0, 2, 3, 48, 61, 75, 86, 95].map(weatherKind)).toEqual([
     'sun', 'partly', 'cloud', 'fog', 'rain', 'snow', 'snow', 'storm',
   ])
+})
+
+describe('wind', () => {
+  it('requests daily max wind and gusts', () => {
+    const daily = new URL(forecastUrl([resort('a')])).searchParams.get('daily')?.split(',')
+    expect(daily).toContain('wind_speed_10m_max')
+    expect(daily).toContain('wind_gusts_10m_max')
+  })
+
+  it('parses wind when present and leaves it unknown, not zero, when absent', () => {
+    const withWind = { daily: { ...place(0).daily, wind_speed_10m_max: [41.6, null], wind_gusts_10m_max: [63.2, null] } }
+    const day = parseForecast(withWind, [resort('a')]).a?.['2026-12-01']
+    expect(day).toMatchObject({ windKmh: 42, gustKmh: 63 })
+    const bare = parseForecast(place(0), [resort('a')]).a?.['2026-12-01']
+    expect(bare?.windKmh).toBeUndefined()
+    expect(bare?.gustKmh).toBeUndefined()
+  })
 })
 
 describe('parseForecast', () => {

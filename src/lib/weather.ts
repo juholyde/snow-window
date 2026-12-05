@@ -11,7 +11,16 @@ import type { Day } from './dates'
 export const FORECAST_DAYS = 16
 const CACHE_MS = 30 * 60_000
 
-export type DayWeather = { day: Day; kind: WeatherKind; tMax: number; tMin: number; snowCm: number }
+/** Wind in km/h; absent (unknown, not zero) in forecasts cached before wind was fetched. */
+export type DayWeather = {
+  day: Day
+  kind: WeatherKind
+  tMax: number
+  tMin: number
+  snowCm: number
+  windKmh?: number
+  gustKmh?: number
+}
 export type Forecasts = Record<string, Record<Day, DayWeather>>
 export type WeatherKind = 'sun' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'
 
@@ -31,7 +40,7 @@ export function forecastUrl(resorts: readonly Resort[]): string {
     latitude: resorts.map((r) => r.lat).join(','),
     longitude: resorts.map((r) => r.lon).join(','),
     elevation: resorts.map((r) => r.elevation).join(','),
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max',
     forecast_days: String(FORECAST_DAYS),
     timezone: 'Europe/Madrid',
   })
@@ -44,6 +53,8 @@ type Daily = {
   temperature_2m_max: (number | null)[]
   temperature_2m_min: (number | null)[]
   snowfall_sum: (number | null)[]
+  wind_speed_10m_max?: (number | null)[]
+  wind_gusts_10m_max?: (number | null)[]
 }
 
 /** One location answers with an object, several with an array, in request order. */
@@ -65,6 +76,10 @@ export function parseForecast(json: unknown, resorts: readonly Resort[]): Foreca
         tMin: Math.round(daily.temperature_2m_min[j] ?? 0),
         snowCm: Math.round(daily.snowfall_sum[j] ?? 0),
       }
+      const wind = daily.wind_speed_10m_max?.[j]
+      const gust = daily.wind_gusts_10m_max?.[j]
+      if (wind != null) days[day].windKmh = Math.round(wind)
+      if (gust != null) days[day].gustKmh = Math.round(gust)
     })
     out[r.id] = days
   })
@@ -98,9 +113,15 @@ export async function loadForecasts(
   }
 }
 
+/** Lifts typically close on gusts of 60 km/h or sustained 40 km/h. */
+export const WINDY_GUST_KMH = 60
+export const WINDY_SUSTAINED_KMH = 40
+
+const isWindy = (d: DayWeather) => (d.gustKmh ?? 0) >= WINDY_GUST_KMH || (d.windKmh ?? 0) >= WINDY_SUSTAINED_KMH
+
 /**
  * One short vibe line for a trip, from the forecast days that fall inside it.
- * Null when no forecast covers the dates: never invent weather. Wind is not in the forecast we fetch, so there is no windy line.
+ * Null when no forecast covers the dates: never invent weather. Unknown wind never counts as windy.
  */
 export function vibeLine(days: readonly DayWeather[]): string | null {
   if (!days.length) return null
@@ -108,6 +129,7 @@ export function vibeLine(days: readonly DayWeather[]): string | null {
   const has = (k: WeatherKind) => days.some((d) => d.kind === k)
   const share = (k: WeatherKind) => days.filter((d) => d.kind === k).length / days.length
   if (has('storm')) return 'Storm risk: keep an eye on the lifts.'
+  if (days.some(isWindy)) return 'Windy up top: lifts may close.'
   if (snowCm >= 10) return 'Fresh snow on the way: powder hopes are high.'
   if (snowCm >= 3) return 'A dusting of fresh snow is forecast.'
   if (days.every((d) => d.tMax >= 8)) return 'Warm and slushy: spring skiing, go early.'

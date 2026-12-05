@@ -32,4 +32,12 @@ describe('vibeLine', () => {
     expect(vibeLine([day('sun')])).toMatch(/Bluebird/)
     expect(vibeLine([day('cloud')])).toMatch(/Grey/)
   })
+  it('says windy on gusts of 60 or sustained 40 km/h, below storm and above snow', () => {
+    expect(vibeLine([day('sun', { gustKmh: 60 })])).toMatch(/Windy/)
+    expect(vibeLine([day('sun', { windKmh: 40 })])).toMatch(/Windy/)
+    expect(vibeLine([day('sun', { gustKmh: 59, windKmh: 39 })])).toMatch(/Bluebird/)
+    expect(vibeLine([day('sun')])).toMatch(/Bluebird/)
+    expect(vibeLine([day('snow', { snowCm: 12, gustKmh: 80 })])).toMatch(/Windy/)
+    expect(vibeLine([day('storm', { gustKmh: 80 })])).toMatch(/Storm/)
+  })
 })
