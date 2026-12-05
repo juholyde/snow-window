@@ -1104,14 +1104,15 @@
       "id": "t74",
       "title": "Build a season recap card",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "M",
       "flavour": [
         "fun"
       ],
       "why": "A shareable end-of-season summary (trips, days on snow, best powder day, cars shared) reuses the share-card canvas and gets the crew talking in spring.",
-      "doneWhen": "A Recap button appears once a crew has an ended trip; it renders a PNG with at least 4 computed stats via the share-card code; stats unit-tested on a seeded crew"
+      "doneWhen": "A Recap button appears once a crew has an ended trip; it renders a PNG with at least 4 computed stats via the share-card code; stats unit-tested on a seeded crew",
+      "result": "Recap button in the Trips bar once an ended on trip exists; seasonRecap stats (trips, days on snow, skiers, seats shared, favourite resort when it leads with 2+, best-rated trip) drawn as a 2-column PNG through the share-card pipeline (ddc1392)."
     },
     {
       "id": "t75",
@@ -1131,7 +1132,7 @@
       "id": "t76",
       "title": "Show a small badge per member for trips taken",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 1,
       "size": "S",
       "flavour": [
@@ -1217,7 +1218,7 @@
       "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests"
     }
   ],
-  "next": "t74",
+  "next": "t76",
   "questions": [
     {
       "question": "Season range",
