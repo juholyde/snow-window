@@ -695,6 +695,7 @@ it('the Recap button shows once the crew has an ended on trip, not before', asyn
   expect(buttonNamed('Recap')).toBeUndefined()
   await seedTrip(seed, { start: '2026-12-01', end: '2026-12-02', on: true })
   closeApps()
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline')))) // closeApps lifts the offline stub
   await openApp('ann')
   await click(tab(/Trips/))
   expect(buttonNamed('Recap')).toBeDefined()
