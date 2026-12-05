@@ -29,7 +29,7 @@ import { type Forecasts, loadForecasts } from './lib/weather'
 const props = defineProps<{ store: CrewStore; authError?: string | null }>()
 
 const CREW_KEY = 'snow-window:crew'
-const art = import.meta.env.BASE_URL + 'art/'
+const art = `${import.meta.env.BASE_URL}art/`
 const days = eachDay(SEASON.start, SEASON.end)
 
 const session = ref<Session | null>(null)
@@ -693,12 +693,12 @@ onBeforeUnmount(() => {
     <header class="topbar">
       <div class="masthead">
         <picture class="mountain-print">
-          <source media="(max-width: 512px)" :srcset="art + 'spanish-mountains@512.png'" />
-          <img :src="art + 'spanish-mountains.png'" alt="" />
+          <source media="(max-width: 512px)" :srcset="`${art}spanish-mountains@512.png`" />
+          <img :src="`${art}spanish-mountains.png`" alt="" />
         </picture>
-        <img class="masthead-sun" :src="art + 'sun@512.png'" alt="" width="512" height="512" />
+        <img class="masthead-sun" :src="`${art}sun@512.png`" alt="" width="512" height="512" />
         <div class="brand">
-          <h1><img :src="art + 'logo-wordmark@512.png'" :srcset="art + 'logo-wordmark@512.png 512w, ' + art + 'logo-wordmark.png 2048w'" sizes="(max-width: 760px) 230px, 350px" alt="Snow Window" /></h1>
+          <h1><img :src="`${art}logo-wordmark@512.png`" :srcset="`${art}logo-wordmark@512.png 512w, ${art}logo-wordmark.png 2048w`" sizes="(max-width: 760px) 230px, 350px" alt="Snow Window" /></h1>
           <p class="tagline">December 2026 – April 2027</p>
         </div>
         <div v-if="session && profile" class="account-bar">
@@ -844,7 +844,7 @@ onBeforeUnmount(() => {
             <p v-else class="muted-note">No forecast yet: forecasts reach 16 days ahead.</p>
           </section>
           <section v-else-if="people.length < 2" class="solo-band">
-            <img :src="art + 'rufus-snowboard@512.png'" alt="" width="96" height="96" />
+            <img :src="`${art}rufus-snowboard@512.png`" alt="" width="96" height="96" />
             <div>
               <h3>Bring the crew</h3>
               <p>Copy the invite link and send it to the people you ski with. Mark your own free days meanwhile: tap a day in your row, or drag across a stretch.</p>

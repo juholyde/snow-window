@@ -4,7 +4,6 @@ import type { Person } from '../lib/overlap'
 import { AREAS, type Area } from '../config/resorts'
 import { MAX_CREW_NAME, MAX_PEOPLE } from '../lib/rules'
 import type { Crew } from '../lib/store'
-import AppIcon from './AppIcon.vue'
 
 /** The current crew in the crew sheet: who's in, the invite link, and the owner's controls. */
 const props = defineProps<{ crew: Crew; people: Person[]; me: string; busy: boolean }>()

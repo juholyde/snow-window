@@ -21,9 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
-      - run: bun run test
+      - run: bun run check
 
   # Build and deploy run as separate jobs, as in GitHub's Pages template. deploy-pages lists
   # the run's artifacts once, with no retry, and in one job it ran 0.4 s after the upload

@@ -313,7 +313,7 @@ it('the packing list: add the usual four and one more, tick one, and the count f
   await click(buttonNamed('Add the usual four'))
   for (const name of ['Ski pass', 'Boots', 'Helmet', 'Snow chains']) expect(row(name)).toBeTruthy()
 
-  const input = document.querySelector('#checklist-add-' + tripId)
+  const input = document.querySelector(`#checklist-add-${tripId}`)
   await typeInto(input, 'Sunscreen')
   await click(buttonNamed('Add'))
   expect(row('Sunscreen')).toBeTruthy()

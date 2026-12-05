@@ -216,7 +216,7 @@ const waiting = computed(
     <section v-else class="answer-view" aria-label="Suggested trips">
       <h2 class="visually-hidden">Suggested trips</h2>
       <div v-if="!visible.length" class="empty empty-trips">
-        <img :src="art + 'tycoon-skier@512.png'" alt="" width="150" height="150" />
+        <img :src="`${art}tycoon-skier@512.png`" alt="" width="150" height="150" />
         <div>
           <h3>No trips yet</h3>
           <p>

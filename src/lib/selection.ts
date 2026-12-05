@@ -24,6 +24,7 @@ export type Range = { start: Day; end: Day }
 export function span(a: Day, b: Day, maxDays: number): Range {
   const [start, end] = a <= b ? [a, b] : [b, a]
   const last = addDays(start, maxDays - 1)
+  // biome-ignore lint/complexity/useMathMinMax: Day is an ISO date string; Math.min would return NaN.
   return { start, end: end > last ? last : end }
 }
 

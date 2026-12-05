@@ -23,9 +23,10 @@ One screen, four tabs: **Board** (timeline + details), **Snow windows** (best st
 ```bash
 bun install
 bun run dev        # http://localhost:5191, demo mode: crews saved in this browser
+bun run check      # everything below plus a build; what CI runs
 bun run test       # logic + migration (PGlite, no Docker needed)
 bun run typecheck
-bun run lint
+bun run lint       # Biome, warnings fail
 ```
 
 Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app runs on `LocalStore` (localStorage). With them it uses `SupabaseStore`.

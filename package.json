@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "vue-tsc -b",
-    "lint": "biome lint"
+    "lint": "biome lint --error-on-warnings",
+    "check": "bun run typecheck && bun run lint && bun run test && vite build"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders-display": "^5.3.0",

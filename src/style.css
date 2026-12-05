@@ -695,7 +695,8 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .crew-picker-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .crew-picker small { color: var(--ink-3); font-size: 12px; }
 .crew-picker .icon { color: var(--glacier); }
-.crew-picker-new { color: var(--glacier); font-weight: 700; border-style: dashed !important; }
+/* Beats .crew-picker button's solid border by specificity, not !important. */
+.crew-picker .crew-picker-new { color: var(--glacier); font-weight: 700; border-style: dashed; }
 
 @media (max-width: 760px) {
   .account-bar { top: 8px; right: 8px; gap: 6px; }

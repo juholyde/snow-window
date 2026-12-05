@@ -310,7 +310,7 @@ describe('checklist', () => {
     expect(await rows(outsider, 'select * from app_snow_window.checklist_items')).toEqual([])
     expect(await rows(outsider, 'select * from app_snow_window.checklist_ticks')).toEqual([])
 
-    await expect(db.exec("set role authenticated; select set_config('request.jwt.claim.sub', '" + laura + "', false); insert into app_snow_window.checklist_ticks values ('" + pass + "', '" + laura + "')")).rejects.toThrow(/permission denied/)
+    await expect(db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${laura}', false); insert into app_snow_window.checklist_ticks values ('${pass}', '${laura}')`)).rejects.toThrow(/permission denied/)
     await db.exec('reset role')
     try {
       await db.exec('set role anon')

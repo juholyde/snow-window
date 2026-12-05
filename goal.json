@@ -1,0 +1,1315 @@
+{
+  "goal": "Get a group of friends from 'we should go skiing' to a booked trip: everyone marks when they're free, the board shows the overlap, and someone turns it into a trip the group agrees on.",
+  "success": "A real group plans at least one 2026-27 ski trip through it: rows filled, a suggestion made from a snow window, and accepted by the group.",
+  "milestones": [
+    {
+      "id": "m1",
+      "title": "Availability board live",
+      "done": true,
+      "keywords": [
+        "timeline",
+        "availability",
+        "rows",
+        "deploy"
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Trip suggestions with accept / tentative / decline",
+      "done": true,
+      "keywords": [
+        "suggestion",
+        "vote",
+        "accommodation",
+        "day trip"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Build the availability timeline with rows, emoji, holidays and snow windows",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "M",
+      "milestone": "m1",
+      "why": "The core of the idea.",
+      "doneWhen": "Board works in demo mode; migration tested on PGlite (2026-11-25).",
+      "dependsOn": []
+    },
+    {
+      "id": "t2",
+      "title": "Register snow_window in the Supabase sandbox (APP.md: anonymous sign-in allowed, join_mode open) and push the migration",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Spec: docs/spec/auth-and-crews.md. Live 2026-11-25: migration 20261125160000 applied (5 tables with RLS, 22 functions, app open + anonymous), schema app_snow_window exposed, redirect URLs added. The config push also reset six shared auth/storage settings to local-dev values; Juho restored them the same day (verified by config diff). Left: merge supabase-sandbox branch app/snow-window (APP.md + sandbox t12) into main and push.",
+      "doneWhen": "supabase-sandbox main has apps/snow_window/APP.md.",
+      "dependsOn": [
+        "t1"
+      ]
+    },
+    {
+      "id": "t3",
+      "title": "Create the GitHub repo, set Pages + secrets, deploy",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Public URL to share with the group.",
+      "doneWhen": "https://juholyde.github.io/snow-window/ loads the shared board.",
+      "dependsOn": [
+        "t2"
+      ]
+    },
+    {
+      "id": "t4",
+      "title": "Clarify trip suggestions: fields, day trip vs multi-day, accommodation, who decides",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "milestone": "m2",
+      "why": "Section 2 of the idea; Juho wanted to look at it after the board.",
+      "doneWhen": "Answered 2026-11-25: stay = link + price per night + note; dates = any stretch, showing who is free; outcome = tally, proposer marks it On; responders = anyone with a row, as that row. Built as t10.",
+      "dependsOn": [
+        "t1"
+      ]
+    },
+    {
+      "id": "t5",
+      "title": "Decide: what stops a stranger from vandalising rows (only 20 places, no sign-in)",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Anyone with the link can fill all 20 places; tokens protect existing rows but not the slots.",
+      "doneWhen": "Answered 2026-11-25 by sign-in plus crews: every visitor is an (anonymous) account, a crew is only reachable by its invite link, the owner can remove members and reset the link.",
+      "dependsOn": []
+    },
+    {
+      "id": "t6",
+      "title": "Snow palette with orange accent, display face, flat layered hero",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m1",
+      "why": "Juho asked for a UI that looks really cool: snow palette, orange as the contrasting highlight, no gradient slop.",
+      "doneWhen": "OKLCH tokens in style.css, Big Shoulders Display, SVG icon set, impeccable detector clean (2026-11-25).",
+      "dependsOn": [
+        "t1"
+      ]
+    },
+    {
+      "id": "t7",
+      "title": "Resort weather row: Open-Meteo forecast for days within 16 days",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m1",
+      "why": "Juho: poll weather for days that can be reached.",
+      "doneWhen": "Forecast row with resort picker, fresh snow >= 5 cm in orange, all resorts in the day card, 30-min cache and poll (2026-11-25).",
+      "dependsOn": [
+        "t1"
+      ]
+    },
+    {
+      "id": "t8",
+      "title": "Place the remaining Codex art (sun, tycoon skier) in the app",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Codex's set is in public/art (85c628b). Panorama, wordmark, favicon in use; Rufus is back in the crew-of-one invite band (3114690). Sun and tycoon skier not placed yet. Raw drafts stay untracked in generated_images/.",
+      "doneWhen": "All Codex art placed (2026-11-25): panorama, wordmark, favicon, Rufus in the crew-of-one invite band, the sun in the masthead sky (hidden on phones), the tycoon skier in the empty Answer view. Raw drafts stay untracked in generated_images/.",
+      "dependsOn": [
+        "t6"
+      ]
+    },
+    {
+      "id": "t9",
+      "title": "One-screen app with tabs (Board, Snow windows, Resorts) and resort webcams",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m1",
+      "why": "Juho: keep everything on one page without scrolling; add a tab for the resorts with webcams.",
+      "doneWhen": "100dvh shell, sticky timeline header/crew/forecast rows, side panel; Resorts tab with 7-day forecast and official webcam links checked 2026-11-25.",
+      "dependsOn": [
+        "t7"
+      ]
+    },
+    {
+      "id": "t10",
+      "title": "Trips tab: suggest a day trip or stay, group answers Going/Maybe/Can't, proposer marks it on",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "L",
+      "milestone": "m2",
+      "why": "Section 2 of the idea: turn snow windows into concrete trip suggestions.",
+      "doneWhen": "Migration with suggestions + responses and RPCs (max 40 trips, 14 days, https stay links), composer with date picks and coverage, trip cards with stay cost and tally, verified desktop + mobile (2026-11-25).",
+      "dependsOn": [
+        "t4"
+      ]
+    },
+    {
+      "id": "t11",
+      "title": "Trips split into Suggest (pick dates on the timeline) and Answer (cards with big answer buttons)",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m2",
+      "why": "Juho: separate suggesting from accepting; a timeline for suggesting; the first Trips UI was hard to use.",
+      "doneWhen": "Timeline pick mode (tap first and last day, mouse drag), TripForm beside it, Answer view with resort photos; verified desktop + mobile (2026-11-25).",
+      "dependsOn": [
+        "t10"
+      ]
+    },
+    {
+      "id": "t12",
+      "title": "Resort photos (Wikimedia Commons, credited) and travel from Barcelona by car, bus, train",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Juho: show the resorts, and how far and how to get there.",
+      "doneWhen": "7 photos in public/resorts with author + licence; travel times in resorts.ts, approximate (Rome2rio, 2026-11-25).",
+      "dependsOn": [
+        "t9"
+      ]
+    },
+    {
+      "id": "t13",
+      "title": "Check Barcelona travel times against official winter 2026-27 timetables (Alsa, Avanza, Sagalés, Rodalies R3)",
+      "kind": "research",
+      "status": "done",
+      "importance": 2,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Current figures come from Rome2rio; alsa.com and baqueira.es refuse automated fetches, so a person checks them in a browser.",
+      "doneWhen": "Each bus/train leg in resorts.ts matches a published 2026-27 timetable, or is marked seasonal.",
+      "dependsOn": [
+        "t12"
+      ],
+      "notes": "2026-11-27: Baqueira bus 280 and train 237 confirmed on baqueira.es (were 345/350). Sierra Nevada train 450 -> 585 (450 counted only the AVE). La Molina R3 200, change (works: bus Fabra i Puig–La Garriga; Rodalies publishes no through timetable). The Sagalés SkiBus is marked seasonal (19 Dec–4 Apr, Wed/Fri/Sat/Sun). The other legs are marked checked: 'estimate' and show ≈. Sources in docs/travel-sources-2026-11-27.md. Leftover: t44."
+    },
+    {
+      "id": "t14",
+      "title": "Crews and guest-first sign-in: create a crew, invite link, many crews per person, one calendar per person",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "M",
+      "milestone": "m1",
+      "why": "Juho asked 2026-11-25 for an auth path and named crews collecting people, joined by invite link.",
+      "doneWhen": "Migration + 6 PGlite tests, CrewStore (Local + Supabase), welcome/join card, crew panel, crew switcher, account dialog; verified in the browser on LocalStore; commit 85c628b (2026-11-25).",
+      "dependsOn": [
+        "t11"
+      ]
+    },
+    {
+      "id": "t15",
+      "title": "Save and sign in with Google (Juho chose yes 2026-11-25; needs enable_manual_linking in the sandbox)",
+      "kind": "labour",
+      "status": "done",
+      "importance": 2,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Email-only save works today; Google linking is a project-wide Supabase auth setting that affects every sandbox app.",
+      "doneWhen": "A guest on the live site saves with Google and keeps their crews; sandbox config has enable_manual_linking = true.",
+      "dependsOn": [
+        "t2"
+      ],
+      "note": "2026-11-26: live (b317a5f), sandbox manual linking pushed + merged (c77a22e). Juho's Save with Google returned identity_already_exists (his Google is already a sandbox user), which proves linking is on. Not yet seen: a Google account new to the sandbox linking to a guest and keeping crews; check the first time a friend saves."
+    },
+    {
+      "id": "t16",
+      "title": "Full-width timeline: crew sheet from the header, day strip under the board, trip form under the Suggest timeline",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "milestone": "m1",
+      "why": "Juho 2026-11-25: the timeline needs the full width.",
+      "doneWhen": "Commit 3114690; checked desktop and phone.",
+      "dependsOn": [
+        "t14"
+      ]
+    },
+    {
+      "id": "t17",
+      "title": "Stays after agreement + calmer controls (Juho 2026-11-26): stay options with an AI prompt and paste-back once a trip is on; no native selects or date pickers",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m1",
+      "why": "The suggest form asked for a place before anyone agreed on dates; native dropdowns and date pickers clashed with the app.",
+      "doneWhen": "Migration 20261126120000 live in the sandbox, app pushed, a stay pasted on the live site.",
+      "dependsOn": [],
+      "note": "2026-11-26: migration 20261126120000 live (tables, gates, 6 functions checked; API sees them), app a40c90f deployed. Left: one real trip marked on with a pasted stay on the live site. 2026-11-27: full flow checked in demo mode with mock places (suggest, mark on, budget/driving, copy prompt, bad paste error, paste 3 STAY lines, vote, book, reopen keeps data, mobile 375px). Found and fixed: numbered '3. STAY' lines were dropped and trailing '**' kept. Left: Juho's own live try. 2026-11-28: live run by Claude on the real site (crew 't17 test crew (delete me)'): mark days, suggest, mark on, paste 3 STAY lines, remove, vote, book, reload keeps the booking. Found: Copy prompt failed silently when the clipboard was denied; now falls back to window.prompt like the other copy buttons. Not fixed: pasting the same STAY lines twice adds duplicates (× removes them)."
+    },
+    {
+      "id": "t18",
+      "title": "Nudge people about trips waiting on their answer",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "Nothing tells a friend a trip was suggested; TripCard only flags unanswered inside the Trips tab and the 30s poll is silent.",
+      "doneWhen": "Trips tab badge counts trips where my row is unanswered, a Board banner links to them, both clear once I answer; unit test on the count.",
+      "result": "Trips tab badge now counts open/on trips I have not answered (awaitingAnswer in trips.ts, tested); Board banner with Answer button opens Trips > Answer; both clear on answering."
+    },
+    {
+      "id": "t19",
+      "title": "Copy a WhatsApp-ready trip summary and invite message",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "The crew lives in WhatsApp; an on trip has no copyable text and the invite is a bare link.",
+      "doneWhen": "Copy summary on an on trip gives dates, resort, who is going, the booked stay and the crew link; Copy invite link adds a short message with the crew name; pure formatter with unit tests.",
+      "result": "src/lib/share.ts tripSummary + inviteMessage (tests/share.test.ts); Copy summary button on on-trip cards, Copy invite link now copies message + link."
+    },
+    {
+      "id": "t20",
+      "title": "Add a next-step strip that guides the crew through the journey",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "After joining, people land on a bare board with no hint to mark days, then suggest a trip from the overlap.",
+      "doneWhen": "One strip derives the step from crew state (few marked, no window, no trip, awaiting answers) with one button to the right tab, hidden once a trip is on; unit test on the step logic.",
+      "result": "nextStep() in lib/nextStep.ts (tested) drives one Board strip (replaces the t18 banner): answer, mark days, nudge to invite, suggest a trip, see windows; hidden once a trip is on."
+    },
+    {
+      "id": "t21",
+      "title": "Show clear errors for expired sessions and the anonymous sign-in limit",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "call() throws raw Supabase messages, and the sandbox allows 30 anonymous sign-ins per hour per IP, so a group on one wifi can hit it with no explanation.",
+      "doneWhen": "Not-signed-in and rate-limit errors show a plain sign-in-again / try-later message; store test with a mocked client covers both.",
+      "result": "explain() in supabaseStore maps 429/over_request_rate_limit to guest_limit and 401/PGRST301/bad_jwt/session_not_found to not_signed_in; the 30s poll toasts a repeated error once; tests/supabaseStore.test.ts."
+    },
+    {
+      "id": "t22",
+      "title": "Add to calendar (.ics) for trips that are on",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "A decided trip should land in everyone's phone calendar; needs no server.",
+      "doneWhen": "An on trip offers a download of a valid all-day .ics with resort, plan and stay link; unit test covers the exclusive end date; opens in Apple Calendar.",
+      "result": "src/lib/ics.ts tripIcs + 'Add to calendar' on on-trips; event spans start..end inclusive, DTEND = end+1; structure tested, not opened in Apple Calendar."
+    },
+    {
+      "id": "t23",
+      "title": "Show a countdown and powder watch for the next on trip",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "fun"
+      ],
+      "milestone": "m2",
+      "why": "Open-Meteo already feeds the board; days-to-go plus forecast snow on the trip days gives people a reason to open the app between plans.",
+      "doneWhen": "Board and Trips show days to go for the nearest on trip and, within the 16-day forecast, snowfall per trip day with 5 cm+ days highlighted; hidden with no forecast days.",
+      "result": "src/lib/countdown.ts + TripCountdown.vue: days-to-go and per-day snow chips on Board (when no next-step strip) and Trips; unit tested; checked in demo."
+    },
+    {
+      "id": "t24",
+      "title": "Test the app flows as components against LocalStore",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Only logic and migration tests exist; App.vue holds the poll, invite and act() flows untested.",
+      "doneWhen": "Vitest with happy-dom covers mark days, join by invite, answer a trip and book a stay against LocalStore; full suite passes.",
+      "result": "tests/app.test.ts mounts App on LocalStore under happy-dom: mark days, join by #join link, answer Going, paste STAY + vote + Booked it; each fails if its App.vue handler is stubbed."
+    },
+    {
+      "id": "t25",
+      "title": "Walk the invite-to-answer journey on a phone with a full 20-person crew",
+      "kind": "expedition",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Success needs a real group on phones; drag-to-mark, range picks and 20 rows of 24-character names were never tried together at 390px.",
+      "doneWhen": "Playwright on a local seeded demo at 390px: a fresh guest joins by link, marks days, suggests and answers; a 20-member long-name crew renders without overflow; screenshots kept and friction filed as tasks.",
+      "result": "Walked join, tap and drag marking, suggest and answer at 390px with a 20-person long-name crew: no horizontal overflow; fixed clipped answer cards; 10 screenshots and 11 friction points in docs/walkthrough/2026-11-27."
+    },
+    {
+      "id": "t26",
+      "title": "Celebrate when everyone says Going",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "milestone": "m2",
+      "why": "The moment a trip locks in is the high point, and Rufus's art is unused there.",
+      "doneWhen": "When the tally turns all Going the card shows a one-time Rufus banner with snowfall, respecting prefers-reduced-motion; test covers the trigger.",
+      "result": "Rufus banner with CSS snowfall (reduced-motion: banner only) on first all-Going sight per trip per device; allGoing() + tests."
+    },
+    {
+      "id": "t27",
+      "title": "Share a trip card image to the group chat",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "fun"
+      ],
+      "milestone": "m2",
+      "why": "A branded card with resort photo, dates and who is going spreads the app and rewards the planner.",
+      "doneWhen": "Share renders a 1080x1350 PNG client-side and uses the Web Share API with a download fallback.",
+      "result": "Share card button renders a 1080x1350 PNG (Canvas 2D, photo credit kept), Web Share with download fallback; layout in cardLayout() with tests; sample in docs/share-card-sample.png."
+    },
+    {
+      "id": "t28",
+      "title": "Decide how people hear about changes",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "Updates are poll-only and last-write-wins; options are email via Supabase, web push, Realtime, or a copy-a-nudge to non-responders.",
+      "doneWhen": "Juho picks an option and a follow-up labour task is filed.",
+      "result": "Copy-a-nudge: list non-responders on the trip card with a Copy nudge button (no email, push or Realtime). Filed as t42."
+    },
+    {
+      "id": "t29",
+      "title": "Audit keyboard and screen-reader use of the timeline and trip flow",
+      "kind": "research",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Timeline day cells are click handlers with few aria attributes; nothing was tried by keyboard or VoiceOver.",
+      "doneWhen": "Keyboard-only and VoiceOver passes over mark, overlap, answer and stay vote; each failure filed as a task.",
+      "result": "Audit in docs/a11y-audit-2026-11-27.md: own days cannot be marked by keyboard (blocker), 453 tab stops, focus lost after trip actions; real VoiceOver not run. Fixed sticky-column focus hiding."
+    },
+    {
+      "id": "t30",
+      "title": "Decide on car-share and packing lists",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "Barcelona crews drive up; seats and who-brings-what need new tables, so confirm it is wanted first.",
+      "doneWhen": "Juho chooses car seats, packing list, both or neither; a follow-up task with a migration outline is filed if any.",
+      "result": "Car seats only: drivers offer seats, others claim them; no packing list. Filed as t43."
+    },
+    {
+      "id": "t31",
+      "title": "Show more of each name on the Board",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "t25 walkthrough: at 390px 19 of 20 names cut to about 8 characters, and two Ingebor… rows look identical (docs/walkthrough/2026-11-27).",
+      "doneWhen": "At 390px the name column shows 12+ characters or tapping a name shows it in full; screenshot with the 20-member seed.",
+      "parent": "t25",
+      "result": "Board names wrap to two lines at 13px in a 138px name column on phones (about 12 characters per line, full name in the tooltip); checked at 390px with the 20-member seed."
+    },
+    {
+      "id": "t32",
+      "title": "Bring a new guest's own row into view on join",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "t25 walkthrough: only about 6 of 20 rows fit on a phone and the joiner's row is last.",
+      "doneWhen": "A guest joining a 20-member crew at 390px lands with their own row visible (scrolled to or pinned), checked in Playwright.",
+      "parent": "t25",
+      "result": "Your own row is now listed first on the Board, so a guest joining a 20-member crew lands with it right under the forecast; checked at 390px in Playwright, plus a test."
+    },
+    {
+      "id": "t33",
+      "title": "Raise primary tap targets to 40px",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "t25 walkthrough measured Suggest/Answer 34px, Going/Maybe/Can't 38, tabs 38, Driving 26, Copy prompt 30.",
+      "doneWhen": "Every primary control measures at least 40px tall at 390px; listed in the walkthrough README.",
+      "parent": "t25",
+      "result": "min-height 40px on primary controls at max-width 760px or coarse pointer (desktop unchanged); all measured 40px at 390px."
+    },
+    {
+      "id": "t34",
+      "title": "Show the new trip right after Suggest",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "t25 walkthrough: Suggest lands on Answer with the new trip out of view.",
+      "doneWhen": "After suggesting, the new trip card scrolls into view and is briefly highlighted; app test covers it.",
+      "parent": "t25",
+      "result": "After Suggest the new trip card heading takes focus, scrolls into view (smooth unless reduced motion) and the card is highlighted for 2.5s; app test covers it."
+    },
+    {
+      "id": "t35",
+      "title": "Check own-row drag against vertical scroll on a real phone",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "The own row uses touch-action none, which may stop a vertical scroll that starts on it; Playwright used mouse events only.",
+      "doneWhen": "Juho tries the live board on his phone; scroll from the own row works or a fix is filed.",
+      "parent": "t25"
+    },
+    {
+      "id": "t36",
+      "title": "Hint the name length and steer away from duplicate emoji",
+      "kind": "labour",
+      "status": "done",
+      "result": "Name field shows a count from 18 of 24 characters; emoji already used in the crew get a dot, dimming and \"(taken by Ana)\" text, still pickable.",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "milestone": "m1",
+      "why": "The name field stops silently at 24 characters, and 20 members repeat emoji.",
+      "doneWhen": "The name field shows a counter near the limit and the emoji picker marks emoji already used in the crew.",
+      "parent": "t25"
+    },
+    {
+      "id": "t37",
+      "title": "Make the timeline keyboard-usable",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "t29 audit: own-row day cells are plain divs with only pointerdown, so days cannot be marked or read by keyboard (blocker); the board has 453 tab stops, ISO-date labels, and in pick mode custom trip dates are unreachable.",
+      "doneWhen": "Roving-tabindex grid with one tab stop per row; Space/Enter toggles a day, Shift+Arrow marks a range; each cell names its date and state; trip date picking works by keyboard; an App test drives marking by keys.",
+      "parent": "t29",
+      "result": "Roving-tabindex ARIA grid: one tab stop per row, Space/Enter toggles own day, Shift+Arrow paints a range, Arrows/Home/End/PageUp/PageDown/Up/Down move, pick mode Enter/Space taps; App keyboard test added."
+    },
+    {
+      "id": "t38",
+      "title": "Keep focus after actions and announce changes",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "t29 audit: focus drops to body after Suggest, Mark it on, Add places and Booked it; toasts and banners are v-if regions inserted with their text, which screen readers may not announce.",
+      "doneWhen": "Focus lands on a sensible target after each of those actions, and one always-mounted polite status region carries toast and banner messages; App test checks focus after Suggest.",
+      "parent": "t29",
+      "result": "Focus moves to the new card heading (Suggest, Mark it on/Reopen), the Where-to-stay heading (Add places) and the Not booked button (Booked it); one always-mounted polite status region carries toasts, nudge and celebrate text."
+    },
+    {
+      "id": "t39",
+      "title": "Name the trip-flow controls and add arrow keys",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "t29 audit: the vote button is named \"1 ⛷️\", Booked it repeats with no stay name, Suggest/Answer tabs ignore arrows, best-stretch picks lack aria-pressed, and 30 avatar radios without a name are 28 tab stops.",
+      "doneWhen": "Each of those controls has a distinct accessible name and state, the avatar picker is one radio group with arrow keys, and the Suggest/Answer tabs take arrow keys.",
+      "parent": "t29",
+      "result": "Vote and Booked it carry stay names, best-stretch picks have aria-pressed, avatar radios share one name per instance, Suggest/Answer tabs take arrows (roving tabindex)."
+    },
+    {
+      "id": "t40",
+      "title": "Finish the small a11y polish from the audit",
+      "kind": "labour",
+      "status": "done",
+      "result": "axe 4.10.3: no violations on Board, Windows, Trips (both views), Resorts. Day titles in the day button name, tally avatars named, hidden h2s fix heading order, profile button and dialog both say \"Your profile\", ISO labels now long dates, day strip and countdown plain text (strip summary via the status region).",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "t29 audit: day titles are hover-only, tally avatars are named only by title, a heading-order warning on Trips, and Options for Ana opens a dialog titled You.",
+      "doneWhen": "axe-core shows no warnings on all four tabs, and each listed item is named in visible or accessible text.",
+      "parent": "t29",
+      "notes": "Also from t37: overlap and forecast cells still use ISO-date aria-labels (an app test selects them by that text); switch to the long date format and update the test. From t38: the day strip is still a v-if aria-live region, and TripCountdown carries role=status (two extra live regions besides App status region); make them plain text."
+    },
+    {
+      "id": "t41",
+      "title": "Tell lookalike names apart and fit the own-row label on phones",
+      "kind": "labour",
+      "status": "done",
+      "result": "At 390px 9 person rows fit with the 20-member seed (was 6); tapping a name shows it in full; own row reads \"you\" with the days count hidden on phones; row 40px, compact nudge and board header, hint hidden. Screenshot docs/walkthrough/2026-11-27/t41-after.png.",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "After t31 two Ingebor… rows still look the same at 390px (tooltips need hover), the own row clips to \"you · 0 da…\", and only about 7 rows fit under the banner and header.",
+      "doneWhen": "On a 390px phone, tapping a name shows it in full, the own-row label is not clipped, and at least 9 person rows fit on first load with the 20-member seed; screenshot kept.",
+      "parent": "t31"
+    },
+    {
+      "id": "t42",
+      "title": "Copy a nudge to people who have not answered a trip",
+      "kind": "labour",
+      "status": "done",
+      "result": "Open/on trip cards list who has not answered and offer Copy nudge (nudgeMessage in share.ts, tests); hidden when everyone answered or cancelled.",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m2",
+      "why": "Juho chose copy-a-nudge for t28 (2026-11-27): updates stay poll-only, and the crew talks in WhatsApp.",
+      "doneWhen": "An open or on trip card lists who has not answered and offers Copy nudge, which copies a short message naming them with the trip and crew link; pure formatter with tests; hidden when everyone answered.",
+      "parent": "t28"
+    },
+    {
+      "id": "t43",
+      "title": "Add car seats to trips that are on",
+      "kind": "labour",
+      "status": "done",
+      "result": "Cars section on on-trips (offer with seats, take/leave a seat, remove). Migration 20261127120000 live 2026-11-27 (Juho pushed; tables with RLS + app_gate, 4 RPCs answer not_member for fake ids); app 885eee8 deployed.",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "milestone": "m2",
+      "why": "Juho chose car seats only for t30 (2026-11-27): Barcelona crews drive up and who drives is the real coordination problem.",
+      "doneWhen": "On an on trip, a member offers a car with N seats and others claim or leave a seat; migration with a cars table (trip, driver, seats, note) and seat claims, RPCs offer_car / remove_car / claim_seat / leave_seat checked like require_stay_trip, PGlite migration test; LocalStore mirrors it; app test covers claiming. Live db push is Juho's.",
+      "parent": "t30"
+    },
+    {
+      "id": "t44",
+      "title": "Recheck the ≈ travel legs in a browser once 2026-27 timetables are out",
+      "kind": "research",
+      "status": "todo",
+      "importance": 1,
+      "size": "S",
+      "milestone": "m1",
+      "why": "t13 confirmed only Baqueira officially; 10 legs rest on Rome2rio or partial operator data because alsa.com, avanzabus.com, renfe.com and Rodalies serve search forms or nothing",
+      "doneWhen": "Each leg marked checked: 'estimate' in resorts.ts is either confirmed against an operator timetable (and flipped to 'official') or stays an estimate with the reason noted in docs/travel-sources-2026-11-27.md",
+      "dependsOn": [
+        "t13"
+      ],
+      "notes": "Site list under 'Still to check' in docs/travel-sources-2026-11-27.md Rechecked 2026-12-02: no 2026-27 timetables published yet, nothing changed; see \"Recheck 2026-12-02\" in the doc. Try again in January."
+    },
+    {
+      "id": "t45",
+      "title": "Add regions and new resorts: Alps, Finland, Sweden",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "L",
+      "flavour": [
+        "fun",
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Juho 2026-11-27: crews suggest from Spain, the Alps, Finland and Sweden, not only Spain",
+      "doneWhen": "Each resort in resorts.ts has a region (spain = Spain + Andorra, alps, finland, sweden). About 8 big Alps resorts across FR/CH/AT/IT, 5 in Finland (Levi, Ylläs, Ruka, Pyhä, Saariselkä) and 5 in Sweden (Åre, Sälen, Vemdalen, Riksgränsen, Idre) are added with coordinates, elevation, a Wikimedia Commons photo with credit, and webcam links checked. Forecasts load for all of them; tests pass",
+      "result": "75391c7, merged: 25 resorts (18 new: chamonix, val-thorens, tignes, zermatt, verbier, st-anton, kitzbuehel, cervinia, levi, yllas, ruka, pyha, saariselka, are, salen, vemdalen, riksgransen, idre-fjall), area field + AREAS, Barcelona travel optional, forecast cache keyed by resort ids. Commons credits spot-checked. Levi has only the archive webcam; Riksgränsen's webcam is third-party"
+    },
+    {
+      "id": "t46",
+      "title": "Compute per-person distance and travel hints from a home city",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Each person's distance to a resort follows from where they live; chosen: computed in the browser, no routing service",
+      "doneWhen": "src/lib/distance.ts gives straight-line km, a road estimate and a drive time, or a 'fly' hint past a set distance, from a city to a resort. A fixed list of about 40 home cities (Barcelona, Madrid, Helsinki, Stockholm, Munich, Geneva, London…) lives in config. Tested; Barcelona's checked bus and train times still show for Barcelona-based people",
+      "result": "c8f4f20 + review fix: 43 cities; road km = straight line × 1.35, drive minutes = 40 + 0.72 × road km (within -25%..+20% on Barcelona's 7); fly when over 950 km or across the Baltic, but drive round the Bothnian Bay north of 64°N"
+    },
+    {
+      "id": "t47",
+      "title": "Migration: home city on profiles, regions on crews",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "milestone": "m1",
+      "why": "The home city and the crew's regions must be shared across devices and crew members; chosen: any member edits regions, default Spain",
+      "doneWhen": "Migration adds profiles.home_city (a city id, length-checked) and crews.regions (text[], a non-empty subset of spain/alps/finland/sweden, default {spain}). RPCs set_home_city and set_crew_regions (any member) exist, and get_crew returns both. PGlite migration tests cover the checks and member-only edits; the dry run lists exactly this migration for Juho's live push",
+      "result": "71e0ba2: migration 20261128120000 (resort check widened to 25 ids, profiles.home_city, crews.regions default {spain}, set_home_city, set_crew_regions; get_profile/get_crew/my_crews return them) + store methods; 80 tests. Dry run lists exactly this migration; live push is Juho's"
+    },
+    {
+      "id": "t48",
+      "title": "UI: home city picker, crew regions, per-person distance",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "milestone": "m1",
+      "why": "Brings t45–t47 to the crew: pick where you live, pick where the crew skis, and see how far each place is for each person",
+      "doneWhen": "The profile has a home city picker and the crew sheet has region toggles. Resort chips, forecasts and the Resorts tab show only the crew's regions. The trip form's resort block and resort cards show my distance, and a trip card lists each member's km and drive or fly hint. LocalStore mirrors the rules; App tests cover region filtering; checked at 390px and on desktop",
+      "dependsOn": [
+        "t45",
+        "t46",
+        "t47"
+      ],
+      "result": "81eb6d6: home city picker in the profile, area toggles in the crew sheet (any member, at least one), resort chips, forecast menu and Resorts tab filtered by crew areas, 'From <city>: km · drive/fly' line, and a collapsed 'How far for each of you' list on trip cards. 82 tests; checked at 390px (child) and on desktop (lead). App push waits for Juho's live push of 20261128120000"
+    },
+    {
+      "id": "t49",
+      "title": "Phone first-run: mark-days hint and scroll to the action",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30 P1: phones hide every hint and nextStep goes silent once a trip is on, so new joiners never learn to mark days",
+      "doneWhen": "On a 390px phone a person with 0 days sees a short mark-days hint even when a trip is on, and the board opens scrolled to the first trip or overlap",
+      "result": "3203af3: one short mark-days hint stays on phones; the mark step wins over a trip being on; board opens on the next trip, else the first shared stretch, else today. Checked at 375px"
+    },
+    {
+      "id": "t50",
+      "title": "One meaning for orange across Board and Suggest",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30 P1: orange means everyone free, fresh snow and your pick depending on the view",
+      "doneWhen": "Everyone-free uses one encoding in both views, fresh snow has its own non-orange glyph, and the key shows You vs others",
+      "result": "9893360: orange fill = everyone free in Board and Suggest (with a check glyph); your pick is an ink band; fresh snow is frost + snowflake; key shows You / Others. Checked desktop and 375px"
+    },
+    {
+      "id": "t51",
+      "title": "Day strip shows only the crew's regions; drop Scopely break",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "why": "Critique 2026-11-30 P2: App.vue weather uses RESORTS not allowed (t48 regression); a private key date shows to everyone",
+      "doneWhen": "Day details list only resorts in the crew's areas, and KEY_DATES no longer holds the Scopely winter break",
+      "result": "8d3fd01: day strip lists only the crew's regions (15 for Spain + Alps, checked in browser); KEY_DATES empty, Scopely break gone"
+    },
+    {
+      "id": "t52",
+      "title": "Trip card distill, undo toasts, overlap warning",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "why": "Critique 2026-11-30 P2s: on-trip card has 6 footer buttons; cancel/remove act with no undo; overlapping trips allowed",
+      "doneWhen": "On card has one primary action plus More; cancel trip, remove stay and remove car offer undo; the trip form warns about overlapping trips",
+      "result": "Card footer is one primary + More menu; Undo toast for cancel trip (status restored) and remove place/car (deferred commit, so votes and seats survive); Suggest form warns on overlapping trips. 91 tests. Commit 320b6d7."
+    },
+    {
+      "id": "t53",
+      "title": "Polish the critique's leftover findings",
+      "kind": "labour",
+      "status": "done",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique 2026-11-30: P2 #5 left 15 ungrouped resort chips in Suggest; minor findings (10px text, lost disclosure marker, remove-member x like close x, dialog labels, a11y gaps, README count) never filed",
+      "doneWhen": "Suggest chips and Resorts tab grouped by region; no text under 12px; How far marker back; remove-member reads as remove; one Save wording and a visible name label; car seats and you-vs-others not by colour or title alone; README resort count right; checks pass",
+      "notes": "Source: .impeccable/critique/2026-11-30T10-32-05Z__src-app-vue.md, Priority 5 + Persona Red Flags + Minor Observations",
+      "result": "Suggest chips and Resorts tab grouped by area; 12px minimum text; credits 65ch; How far chevron; crew sheet Remove button; one Save wording and a visible name label; board cells name whose day; Trips badge named. Car seats already had text. Commit 52c7e63."
+    },
+    {
+      "id": "t54",
+      "title": "Board forecast follows the next on trip; hide 0 cm countdown chips",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique: forecast row showed Cerler while the countdown said Baqueira, and 0 cm chips add little. Juho chose: follow the trip, hide chips when no snow.",
+      "doneWhen": "While a trip is on, the board forecast row shows its resort until Show on board picks another; countdown shows chips only when some trip day has snow, else one 'No snow forecast yet' line; tests cover both",
+      "result": "Board forecast row and Resorts tab follow the next on trip; a hand pick wins until another trip is next. Countdown hides 0 cm chips (\"No snow forecast yet\"). 96 tests; checked at 375px. Commit 15b59be."
+    },
+    {
+      "id": "t55",
+      "title": "Shape a my-row marking mode for phones",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "meaningful"
+      ],
+      "why": "Critique question 1: on a phone, marking only your own days may beat the 7-day grid of everyone. Juho wants it explored.",
+      "doneWhen": "A shaped design (when it shows, how you enter and leave it, what the grid becomes) agreed with Juho and split into build tasks",
+      "result": "Shaped 2026-12-03: a month-calendar sheet (tap only, saves each tap, counts of others free per day, everywhere), opened from a Mark days button on your row; shortcuts for weekends, holidays, per month and clear all. Build split into t58 and t59."
+    },
+    {
+      "id": "t56",
+      "title": "Shape a trip-companion view once a trip is on",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "fun"
+      ],
+      "why": "Critique question 2: once a trip is on, the app could centre on it (stay, cars, forecast, countdown) and the grid step back. Juho wants it explored.",
+      "doneWhen": "A shaped design agreed with Juho and split into build tasks",
+      "result": "Shaped 2026-12-03: within 16 days of an on trip (until it ends), the board's countdown strip grows into a companion panel, collapsed to a summary (countdown, snow total, your car) that expands to who's going, stay and cars, forecast and webcams, and a link to the trip card. A shared packing checklist (anyone adds, ticks per person) goes in the trip card and the companion. Build: t60 (panel), t61 (checklist, needs a live migration)."
+    },
+    {
+      "id": "t57",
+      "title": "Decide where the forecast shows: everywhere or only near trips",
+      "kind": "clarify",
+      "status": "done",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Critique question 3: the forecast may belong only within ~16 days of a trip. Juho wants it explored.",
+      "doneWhen": "Juho picks a rule from 2-3 sketched options; a build task filed if it changes anything",
+      "result": "Decided 2026-12-03 inside the t56 shaping: the board's forecast row stays always (it follows the next trip's resort), the Resorts tab keeps its 7-day view, and the trip companion (t60) shows the trip days' forecast within 16 days. No other change."
+    },
+    {
+      "id": "t58",
+      "title": "Build the Mark days month-calendar sheet",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "why": "t55 shaping: on a phone, marking a whole season 7 days at a time on the board grid is slow, and dragging there fights scrolling. A month calendar scrolls up and down and takes taps only.",
+      "doneWhen": "A 'Mark days' button on your own board row (and the next-step strip when you have no days) opens a full-screen sheet on every screen size: Dec-Apr month grids stacked vertically, Monday first, tap toggles a day and saves at once like the board, past days disabled, a small count per day of how many others are free, Done closes; keyboard and screen-reader usable; tests for the calendar layout and toggling; checked at 375px",
+      "parent": "t55",
+      "result": "Mark days sheet: Dec-Apr month grids, tap only, saves each tap, counts of others free, past days off; opened from a Mark days button in the board corner cell (the own-row name cell has no room at 375px) and the next-step strip. Full screen on phones, 460px dialog on desktop. 100 tests; checked at 375px with touch-free JS taps and keyboard (Enter, Escape, focus return). Commits 71550e2, 71f2238."
+    },
+    {
+      "id": "t59",
+      "title": "Add shortcuts to the Mark days sheet",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "t55 shaping: runs of days come from shortcuts, since the sheet takes taps only.",
+      "doneWhen": "The sheet offers All weekends, Holidays (the board's national and Catalan ones), a per-month toggle on each month name, and Clear all with the t52 Undo toast; each mark-or-clear shortcut marks all when any are unmarked, else clears them; past days untouched; tests cover each",
+      "dependsOn": [
+        "t58"
+      ],
+      "parent": "t55",
+      "result": "Built 2026-12-03 (b85853d): All weekends, Holidays and Clear all chips under the sheet title, and an All chip on each month heading. Each mark-or-clear chip marks the group's open days unless all are marked, then clears them, with aria-pressed showing which; past days never change. Clear all shows the Undo toast, which now renders inside the sheet while it is open (AppToasts). A hidden status line tells screen readers what a shortcut changed. Checked at 375px and desktop. Also fixed a flaky migration test (members tie on joined_at)."
+    },
+    {
+      "id": "t60",
+      "title": "Build the trip companion panel above the board",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "fun",
+        "meaningful"
+      ],
+      "why": "t56 shaping: within 16 days of an on trip, the board's countdown strip grows into a trip panel so the trip takes centre stage while the board stays home.",
+      "doneWhen": "From 16 days before an on trip's start until it ends, the board's countdown strip becomes a panel: collapsed by default to a summary (countdown, forecast snow total, your car or 'no seat yet'), expanding to who's going (yes faces, undecided), the booked stay (name, link) and cars with open seats, snow and temperature per trip day, the resort's webcam links, and a link to the full trip card. Earlier, the small countdown strip shows as now. Only the next on trip. Checked at 375px and desktop; tests cover the 16-day rule and the summary text",
+      "parent": "t56",
+      "result": "Built 2026-12-03 (Sonnet child d1bb966, review fixes 63107ae): TripCompanion.vue replaces the board's countdown strip from 16 days before the next on trip until it ends (companionActive). Collapsed summary: countdown, snow total, my car; expands to who's going, booked stay, cars with free seats, forecast per trip day (hidden until it reaches one), webcams and Open trip (focuses the card). Three columns on wide screens. 110 tests; checked at 375px, 1280px and with the keyboard."
+    },
+    {
+      "id": "t61",
+      "title": "Add a shared packing checklist to on trips",
+      "kind": "labour",
+      "status": "done",
+      "importance": 2,
+      "size": "L",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "t56 shaping: one list per trip anyone can add to, each person ticking their own items, shown in the trip card and the companion.",
+      "doneWhen": "Migration adds checklist items per trip and per-person ticks with RLS (crew members only; anyone adds, only the adder or proposer removes, each ticks their own); LocalStore and SupabaseStore implement it; a starter list (pass, boots, helmet, chains) is offered once; the trip card and companion show items with your tick and a count of who has it; dry run passes and Juho pushes the migration live; tests cover RLS and the store",
+      "parent": "t56",
+      "result": "Built 2026-12-03 (Fable spec, Sonnet build 9710007, review fixes): migration 20261203200000 (checklist_items, checklist_ticks, add/remove/tick RPCs, get_crew and drop_member updated), pushed live by Juho and verified; ChecklistPanel in the trip card and compact in the companion; starter four, 40 chars, 30 items, no duplicates; adder or proposer removes with Undo. 114 tests; checked at 375px. Renamed from 20261203120000, which personal-assistant had taken."
+    },
+    {
+      "id": "t62",
+      "title": "Revoke PUBLIC execute on internal snow-window functions",
+      "kind": "labour",
+      "status": "done",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Found 2026-12-03 checking t61 grants: alter default privileges in schema cannot revoke PUBLIC's built-in execute, so drop_member (no auth check) and the require_* helpers are callable by any signed-in guest over the API; drop_member removes anyone from a crew and deletes their trips.",
+      "doneWhen": "A migration revokes execute from public on drop_member, require_member, require_owner, require_profile, require_stay_trip and require_car_trip (me() stays, RLS needs it); a migration test shows a member calling drop_member directly gets permission denied and fails on the old code; AGENTS.md says each migration revokes explicitly; dry run clean; Juho pushes; live acl checked",
+      "result": "Fixed 2026-12-03: migration 20261203210000 revokes PUBLIC execute on every app_snow_window function and grants me() to authenticated by name; pushed live by Juho. Live check: drop_member not executable by authenticated, no function open through PUBLIC, 32 app RPCs and me() keep their grants. Tests: a direct drop_member call is refused, and a sweep fails if any function stays open through PUBLIC (both failed before). AGENTS.md rule added."
+    },
+    {
+      "id": "t63",
+      "title": "Scout the next backlog round for snow-window",
+      "kind": "research",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "After t54-t62 the backlog holds only Juho's phone test (t35) and January's timetable recheck (t44); the goal needs fresh executable work.",
+      "doneWhen": "/goal research runs over the live app (companion, checklist, Mark days), the open critique notes and the crew's real use, and files 3-6 ranked tasks; Juho picks which to take",
+      "result": "Researched 2026-12-03 with three Sonnet scouts (gaps, cracks, sparks): filed t64-t77. Dropped on sifting: a PR-cancellation theory for the deploy flake (all failures were pushes to main), a PUBLIC-revoke lint (t62's test covers it), a status-transition check (Undo-cancel relies on cancelled to on) and a snow banner (the companion shows the snow total)."
+    },
+    {
+      "id": "t64",
+      "title": "Launch the real crew and watch the first run",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Success needs a real group, and everything so far was checked on LocalStore or seeded crews (t24, t25); no task covers Juho starting the live crew and inviting friends.",
+      "doneWhen": "Juho starts a crew on the live site and invites at least 4 friends; after about 3 days the session notes how many joined, marked days and where anyone stalled; each stall becomes a task",
+      "notes": "When sending the first invite, check the WhatsApp preview shows the Snow Window title and mountain card (t66); if it shows a bare link, WhatsApp may have cached the URL before the tags; add ?v=1 and resend."
+    },
+    {
+      "id": "t65",
+      "title": "Keep the trip companion visible alongside the next-step strip",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "App.vue shows the next-step strip v-if and the companion v-else-if, so an on trip within 16 days disappears whenever another trip waits for an answer or I have no days marked (scout, App.vue:749-766).",
+      "doneWhen": "With an on trip inside 16 days plus a trip waiting for my answer, the board shows both the strip and the companion; an app flow test covers it; checked at 375px",
+      "result": "Done 2026-12-03 (d5a9243, deployed): the companion now renders on its own condition, so a waiting answer shows the strip above it instead of hiding it; the small countdown still shows only when neither does. App flow test: an on trip 16 days out plus a trip Ben hasn't answered shows both. Checked at 375px: strip, then companion, no horizontal overflow."
+    },
+    {
+      "id": "t66",
+      "title": "Make invite links preview well in WhatsApp",
+      "kind": "labour",
+      "status": "done",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Invites travel as pasted links (t19), but index.html has no Open Graph tags, manifest or apple-touch icon, so a friend sees a bare Pages URL.",
+      "doneWhen": "index.html has og:title, og:description, og:image (existing hero art, 1200x630) and Twitter tags, plus a web manifest and apple-touch icon; a WhatsApp preview shows title and image, checked on a phone",
+      "result": "Done 2026-12-04 (b870758, deployed): index.html has og:title, og:description, og:image (1200x630 card: hero panorama plus wordmark, 118 KB JPEG to stay under WhatsApp's ~300 KB preview limit), og:url and Twitter large-image tags; a web manifest with 192/512 icons; an opaque 180 px apple-touch icon. Live check with a WhatsApp user agent: tags served, image 200 image/jpeg. Invite links are #join=<code>, so crawlers fetch the root page and every invite gets the card. A test keeps the preview image an absolute URL to an existing file. The real-phone preview check moved to t64 (Juho sees it on the first invite)."
+    },
+    {
+      "id": "t67",
+      "title": "Test the join link inside WhatsApp and Instagram browsers and iOS Safari",
+      "kind": "research",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "Friends open invites in in-app webviews, where storage may not persist and Google sign-in is blocked; t25 and t29 used Playwright only.",
+      "doneWhen": "On a real iPhone and Android phone, a join link opened from WhatsApp is checked for guest session survival after closing, the save-your-account path and fallback copy; a findings note lists each failure with a filed fix, or an Open in browser hint shows when a webview is detected"
+    },
+    {
+      "id": "t68",
+      "title": "Find and fix the flaky Pages deploy",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "deploy-pages failed with 'No artifacts named github-pages' on 4 of 11 pushes since 2026-12-02, each fixed by a manual dispatch; every failure was a push to main, so the PR-cancellation theory does not hold.",
+      "doneWhen": "The cause is shown from run logs (artifact upload vs deploy timing, action versions upload-pages-artifact@v3 with deploy-pages@v4, concurrency) and fixed or given a retry step; the next 5 pushes deploy green without a dispatch",
+      "notes": "Cause, from run logs: deploy-pages (v4, and still v5.0.1) lists the run's artifacts once with no retry; in the single deploy job it ran 0.4 s after upload-pages-artifact finalized and found 0 on 8 of 36 pushes since 2026-11-25. Both 'Multiple artifacts' failures were run_attempt 2: re-running the job uploaded a second github-pages artifact, so only a dispatch fixed it. Fix c47038b: build+upload and deploy are separate jobs (GitHub's template shape), and deploy retries once after 20 s if the first try fails. Pushes green without dispatch: 4/5 (c47038b, 4a57366, e521340, 14df444; retry not needed). Count each later push; mark done at 5, or look at the retry step if one fails.",
+      "result": "Done 2026-12-05: 5 pushes in a row deployed green with no dispatch and no retry (c47038b, 4a57366, e521340, 14df444, 69bb2f8). Cause, from run logs: deploy-pages (v4, still v5.0.1) lists the run's artifacts once with no retry; in the single deploy job it ran 0.4 s after upload-pages-artifact finalized and found 0 on 8 of 36 pushes since 2026-11-25. The two 'Multiple artifacts' failures were run_attempt 2: re-running uploaded a second github-pages artifact, so only a dispatch fixed it. Fix c47038b: build+upload and deploy are separate jobs (GitHub's template shape), and deploy retries once after 20 s. Lesson: never re-run a failed one-job Pages deploy."
+    },
+    {
+      "id": "t69",
+      "title": "Clarify what booked covers for a crew",
+      "kind": "clarify",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "A trip stops at marking a stay booked (t17); deposits, who pays, a cost split and transport bookings are not tracked.",
+      "doneWhen": "Juho answers 3-4 questions (who books, deposit deadline, split money or not, transport); the answers become a shaped build task or a decision that Snow Window stops at on plus stays, cars and packing"
+    },
+    {
+      "id": "t70",
+      "title": "Add a trip log with a verdict and album link",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "why": "After a trip ends the app goes quiet; a shared 'how was it' with a snow rating and a link to the crew's photo album closes the loop and gives the next trip a memory.",
+      "doneWhen": "An ended on trip shows How was it? on its card; each member sets 1-5 snow stars and a line up to 80 characters; any member pastes one album URL; migration plus LocalStore, tested; Juho pushes the migration",
+      "result": "Done 2026-12-05 (69bb2f8, deployed; migration 20261205120000 pushed live by Juho): once an on trip has ended its card shows How was it?, above the other panels. Each member taps 1-5 snow stars (saved at the tap) and saves a line of up to 80 characters; saving again replaces it. The header shows the crew average (\"3.7 from 3 verdicts\"). Any member pastes one https album link, changes or removes it. New trip_logs table, trips.album_url, rate_trip and set_trip_album behind require_ended_trip (server allows from the last day, the app asks from the day after); get_crew returns log and albumUrl; a leaver takes their verdict. LocalStore mirrors it. Tests: migration (not over, never on, cancelled, replace, limits, bad links, outsiders, direct writes, leaver, grants) and app flow (only the ended trip asks; star tap, line, average, album). Checked at 375px with seeded data. Live: migration applied, grants and RLS right, live bundle calls rate_trip. Not exercised live signed in. Ended trips still show Where to stay, Cars and Packing under it."
+    },
+    {
+      "id": "t71",
+      "title": "Reject null in set_days and guard stale overwrites",
+      "kind": "labour",
+      "status": "done",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "set_days (init migration) coalesces null to an empty array, so a null wipes a person's days, and two devices of one person overwrite each other between 30 s polls.",
+      "doneWhen": "set_days raises bad_days on null (migration test); a stale write from a second device is either merged or shown in a toast, with a test; Juho pushes the migration",
+      "result": "Done 2026-12-04 (e521340, deployed; migration 20261204120000 pushed live by Juho): the app now saves only what changed through a new change_days(add, remove) RPC, which applies it to the stored row under its lock and returns the merged days; the board adopts that answer, and only the latest of several quick saves redraws it. set_days stays for cached old apps but now raises bad_days on null or a null element instead of wiping the days; change_days refuses the same, plus over 366 days. Tests: migration (null refused on both RPCs, days kept; two devices each change only their own days) and app flow (a second device edit between polls merges with a tap; fails if the board ignores the server answer). Live check: migration applied, authenticated can execute change_days and anon cannot, live bundle calls change_days. Not exercised live signed in."
+    },
+    {
+      "id": "t72",
+      "title": "Audit RPC inputs for missing validation",
+      "kind": "research",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "The scout found add_stays takes jsonb with only a count check; other RPCs may trust inputs the same way.",
+      "doneWhen": "Every app_snow_window RPC's parameters are listed with what the function validates; each gap is filed as a task or noted as safe and why"
+    },
+    {
+      "id": "t73",
+      "title": "Roll the app's today over at midnight",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "AvailabilityTimeline and ResortsTab freeze today at mount while the countdown and companion recompute it, so a tab left open overnight disagrees with itself.",
+      "doneWhen": "One shared reactive today, refreshed on visibilitychange and at midnight; a fake-timer test crosses midnight and the timeline, week and countdown agree"
+    },
+    {
+      "id": "t74",
+      "title": "Build a season recap card",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "M",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A shareable end-of-season summary (trips, days on snow, best powder day, cars shared) reuses the share-card canvas and gets the crew talking in spring.",
+      "doneWhen": "A Recap button appears once a crew has an ended trip; it renders a PNG with at least 4 computed stats via the share-card code; stats unit-tested on a seeded crew"
+    },
+    {
+      "id": "t75",
+      "title": "Give unnamed trips a playful name and a weather vibe line",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A deterministic name (e.g. Powder Panic: Baqueira) and a one-line vibe from the forecast make trip cards feel owned by the crew, with no AI.",
+      "doneWhen": "Trips without a title get a stable name from a seeded word list keyed on resort and dates; the card shows one vibe line from the forecast; unit tests cover stability"
+    },
+    {
+      "id": "t76",
+      "title": "Show a small badge per member for trips taken",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 1,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A light reward for showing up (first trip, 3 trips, organiser) without a pressure score.",
+      "doneWhen": "Each member row shows at most one badge from 4 pure, tested rules based on ended on trips; badges can be hidden in the crew sheet"
+    },
+    {
+      "id": "t77",
+      "title": "Add a read-only usage status script",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "Nobody can tell when success happens: there is no count of crews, marked rows or accepted trips.",
+      "doneWhen": "A script prints counts only (crews, members with days, trips, on and all-going trips) from the sandbox with a read-only query, no personal data; a note says whether sandbox data persists through winter"
+    },
+    {
+      "id": "t78",
+      "title": "Make the repo ready for long orchestrated runs",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "why": "Legacy `.claude/goal.json` makes Claude ask before every edit; lint prints 96 warnings; there is no single check command. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
+      "doneWhen": "goal.json is at the repo root with the symlink left behind; `bun run check` exits 0 from a fresh worktree and AGENTS.md names it; lint warnings are fixed or their rules turned off with a reason."
+    },
+    {
+      "id": "t79",
+      "title": "Clear the dependency advisories",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "why": "`bun audit` lists 3 moderate advisories. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
+      "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
+    }
+  ],
+  "next": "t78",
+  "questions": [
+    {
+      "question": "Season range",
+      "answer": "Dec 2026 – Apr 2027",
+      "topic": "scope",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "Which holidays",
+      "answer": "National + Catalonia",
+      "topic": "scope",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "Select dates to highlight",
+      "answer": "The Scopely winter break from the wiki (Dec 28–31)",
+      "topic": "scope",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "Skier character",
+      "answer": "Original top-hat tycoon, not Hasbro's Monopoly mascot",
+      "topic": "art",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "Rufus",
+      "answer": "Small terrier type",
+      "topic": "art",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "Weather resorts",
+      "answer": "Catalan Pyrenees, Andorra, Aragon, Sierra Nevada",
+      "topic": "scope",
+      "at": "2026-11-25"
+    },
+    {
+      "question": "How people hear about changes",
+      "answer": "Copy-a-nudge: list non-responders on the trip card with a Copy nudge button (no email, push or Realtime).",
+      "topic": "notifications",
+      "at": "2026-11-27"
+    },
+    {
+      "question": "Car-share and packing lists",
+      "answer": "Car seats only: drivers offer seats, others claim them; no packing list.",
+      "topic": "scope",
+      "at": "2026-11-27"
+    },
+    {
+      "date": "2026-11-27",
+      "q": "Regions, home location, distance and who picks regions",
+      "a": "About 6 big resorts per region (Alps about 8, Finland 5, Sweden 5); home city picked from a fixed list; km plus a rough car or flight hint computed in the browser; regions are a crew setting any member edits, defaulting to Spain"
+    },
+    {
+      "question": "Layout of a mark-my-days mode on a phone",
+      "answer": "Month calendar: a full-screen sheet with Dec-Apr month grids stacked vertically",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "How you get into it",
+      "answer": "A Mark days button on your own row; the next-step strip points to it when you have no days. The board stays the home view",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "What it shows about the crew",
+      "answer": "A count per day of how many others are free",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Which shortcuts",
+      "answer": "All weekends, Holidays, Clear all (with Undo), a per-month toggle",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "How to paint a run of days without fighting scroll",
+      "answer": "Tap only; runs come from the shortcuts",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Phones only or everywhere",
+      "answer": "Everywhere: one component; desktop keeps board dragging too",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "When changes save",
+      "answer": "Each tap, like the board; Done only closes",
+      "topic": "t55",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: where the trip takes centre stage once on",
+      "answer": "Board strip grows: the countdown strip above the board becomes a compact trip panel; the board stays home",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: when it appears",
+      "answer": "From 16 days before start (the forecast range) until the trip ends; earlier only the small countdown strip",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Trip companion: what it shows",
+      "answer": "Who's going, stay and cars, forecast and webcams, packing checklist",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Settle the forecast rule (t57) in this shaping too",
+      "answer": "Yes, fold t57 in",
+      "topic": "t57",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Packing checklist: whose list",
+      "answer": "Shared per trip, anyone adds, ticks per person (needs a live migration)",
+      "topic": "t56",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Board forecast row: keep, near trips only, or remove",
+      "answer": "Keep it always; it already follows the next trip's resort",
+      "topic": "t57",
+      "at": "2026-12-03"
+    },
+    {
+      "question": "Companion size on a phone",
+      "answer": "Summary of one or two lines, tap to expand; the board stays in view",
+      "topic": "t56",
+      "at": "2026-12-03"
+    }
+  ],
+  "sideQuests": []
+}
