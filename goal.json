@@ -1132,14 +1132,15 @@
       "id": "t76",
       "title": "Show a small badge per member for trips taken",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 1,
       "size": "S",
       "flavour": [
         "fun"
       ],
       "why": "A light reward for showing up (first trip, 3 trips, organiser) without a pressure score.",
-      "doneWhen": "Each member row shows at most one badge from 4 pure, tested rules based on ended on trips; badges can be hidden in the crew sheet"
+      "doneWhen": "Each member row shows at most one badge from 4 pure, tested rules based on ended on trips; badges can be hidden in the crew sheet",
+      "result": "memberBadge in src/lib/badges.ts: at most one icon per board row by priority organiser > driver > regular (3+) > first trip, from ended on trips; per-device Show trip badges switch in the crew sheet (cd16343)."
     },
     {
       "id": "t77",
@@ -1208,7 +1209,7 @@
       "id": "t82",
       "title": "Add wind to the forecast and a windy vibe line",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 1,
       "size": "S",
       "flavour": [
@@ -1218,7 +1219,7 @@
       "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests"
     }
   ],
-  "next": "t76",
+  "next": "t82",
   "questions": [
     {
       "question": "Season range",
