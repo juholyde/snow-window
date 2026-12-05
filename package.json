@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "vue-tsc -b",
+    "usage": "bash scripts/usage.sh",
     "lint": "biome lint --error-on-warnings",
     "check": "bun run typecheck && bun run lint && bun run test && vite build"
   },

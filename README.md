@@ -35,6 +35,10 @@ Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app runs on 
 
 Schema `app_snow_window` in the shared Supabase sandbox (`~/projects/supabase-sandbox`), migration `supabase/migrations/20261125160000_app_snow_window__init.sql`. Visitors sign in anonymously (`signInAnonymously` with `data.app`), so every request carries a user. Tables `profiles`, `crews`, `crew_members`, `trips`, `responses` have read policies scoped to the crews you share; every write goes through security-definer functions (`save_profile`, `set_days`, `create_crew`, `crew_preview`, `join_crew`, `rename_crew`, `reset_invite`, `remove_member`, `leave_crew`, `get_crew`, `create_trip`, `respond`, `set_trip_status`) that enforce the limits: 20 people per crew, 10 crews started and 20 joined per person, 40 trips per crew, names ≤ 24 characters, days inside 1 Dec 2026 – 30 Apr 2027. In demo mode, stores sharing localStorage act as different people by the `snow-window:local:me` key.
 
+## Usage
+
+`bun run usage` prints counts only (crews, members with days, trips, trips on, trips on where everyone going said yes) through a read-only query. One-time setup: `supabase link --project-ref nodpzopicnfevgmhaaot --workdir .` (writes the gitignored `supabase/.temp/`). Sandbox data persists through winter: projects in a paid organization can't be paused (`~/projects/supabase-sandbox/README.md`, other limits).
+
 ## Look
 
 The interface uses the illustrated Pyrenees panorama and Snow Window wordmark, with indigo ink, warm paper, teal availability marks and apricot highlights. Shared colors are defined in `src/style.css`. Artwork and generation prompts are in `public/art/`. The calendar’s **Go to month** control jumps across the season, and **Calendar key** explains its markings. Resort photos in `public/resorts/` come from Wikimedia Commons under free licences; each card credits its author and licence and links the source page.
