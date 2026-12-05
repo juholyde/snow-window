@@ -1154,11 +1154,12 @@
       "id": "t78",
       "title": "Make the repo ready for long orchestrated runs",
       "kind": "labour",
-      "status": "todo",
+      "status": "done",
       "importance": 4,
       "size": "M",
       "why": "Legacy `.claude/goal.json` makes Claude ask before every edit; lint prints 96 warnings; there is no single check command. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
-      "doneWhen": "goal.json is at the repo root with the symlink left behind; `bun run check` exits 0 from a fresh worktree and AGENTS.md names it; lint warnings are fixed or their rules turned off with a reason."
+      "doneWhen": "goal.json is at the repo root with the symlink left behind; `bun run check` exits 0 from a fresh worktree and AGENTS.md names it; lint warnings are fixed or their rules turned off with a reason.",
+      "result": "Done 2026-12-05 (57f5905, deployed): goal.json moved to the repo root with .claude/goal.json left as a symlink. bun run check runs typecheck, Biome lint with warnings as errors, tests and a build; CI's test job runs it, AGENTS.md and README name it. Lint went from 96 warnings and 10 infos to 0: template strings, an unused import, a !important replaced by specificity, a non-null assertion in a test. noDescendingSpecificity is off for style.css (92 of the warnings; the file is ordered by feature on purpose), with the reason in biome.jsonc, renamed from biome.json so it can hold comments. useMathMinMax is ignored on one line, where its fix would have compared date strings with Math.min and returned NaN. Checked: bun run check exits 0 from a fresh worktree; the New crew button keeps its dashed border; masthead images load. Branches that still edit the old .claude/goal.json path conflict on merge (it is a symlink now)."
     },
     {
       "id": "t79",
@@ -1171,7 +1172,7 @@
       "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
     }
   ],
-  "next": "t78",
+  "next": "t72",
   "questions": [
     {
       "question": "Season range",
