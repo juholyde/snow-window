@@ -2,7 +2,7 @@ import { AREAS, type Area } from '../config/resorts'
 import { CITIES } from '../config/cities'
 import type { Person } from './overlap'
 import { type Day, todayLocal } from './dates'
-import { cleanAlbumUrl, cleanChecklistItem, cleanDays, cleanEmoji, cleanName, cleanStars, cleanVerdictLine, MAX_CHECKLIST_ITEMS, MAX_CREW_NAME, MAX_ITEM_TEXT, MAX_PEOPLE, MAX_VERDICT_LINE } from './rules'
+import { cleanAlbumUrl, cleanChecklistItem, cleanDays, cleanEmoji, cleanName, cleanStars, cleanVerdictLine, MAX_CHECKLIST_ITEMS, MAX_CREW_NAME, MAX_ITEM_TEXT, MAX_PEOPLE, MAX_VERDICT_LINE, plainText } from './rules'
 import {
   type Answer,
   type Car,
@@ -122,6 +122,7 @@ export const ERROR_COPY: Record<string, string> = {
   bad_stars: 'Give the snow 1 to 5 stars.',
   bad_line: `Keep it to ${MAX_VERDICT_LINE} characters.`,
   bad_album: 'The album link must start with https://',
+  bad_text: 'That text has hidden characters in it. Retype it and try again.',
   identity_already_exists:
     "That Google account already has a login here. Use Sign in with Google instead (this device's guest crews stay behind).",
   manual_linking_disabled: "Saving with Google isn't switched on yet. Save with your email for now.",
@@ -552,7 +553,7 @@ function drop(d: LocalData, crewId: string, userId: string): LocalData {
 }
 
 export function cleanCrewName(name: string): string {
-  const clean = name.trim().replace(/\s+/g, ' ')
+  const clean = plainText(name).trim().replace(/\s+/g, ' ')
   if (!clean || clean.length > MAX_CREW_NAME) throw new Error(`Give the crew a name of up to ${MAX_CREW_NAME} characters.`)
   return clean
 }

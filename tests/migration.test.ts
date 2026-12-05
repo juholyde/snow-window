@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql', '20261205120000_app_snow_window__trip_log.sql'].map((f) =>
+const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql', '20261205120000_app_snow_window__trip_log.sql', '20261205180000_app_snow_window__plain_text.sql'].map((f) =>
   readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -458,6 +458,32 @@ describe('regions and home city', () => {
     await expect(as(juho, 'select app_snow_window.set_crew_regions($1, null)', [crew])).rejects.toThrow(/bad_regions/)
     await expect(as(outsider, "select app_snow_window.set_crew_regions($1, '{alps}')", [crew])).rejects.toThrow(/not_member/)
     expect(await regions()).toEqual(['alps', 'sweden'])
+  })
+})
+
+describe('plain text', () => {
+  const ZWSP = String.fromCodePoint(0x200b)
+  const RLO = String.fromCodePoint(0x202e)
+  const LRM = String.fromCodePoint(0x200e)
+
+  it('refuses names and short text with invisible or bidi characters, keeping emoji and line breaks', async () => {
+    const juho = await newUser('Juho')
+    const save = (name: string) => as(juho, "select app_snow_window.save_profile($1, '⛷️')", [name])
+    await expect(save(ZWSP + ZWSP)).rejects.toThrow(/bad_text/)
+    await expect(save(`Ann${RLO}nhoj`)).rejects.toThrow(/bad_text/)
+    await expect(save(String.fromCodePoint(0x200d))).rejects.toThrow(/bad_text/) // a lone joiner shows as nothing
+    await save('Juho 👨‍👩‍👧')
+    await expect(as(juho, 'select app_snow_window.create_crew($1)', [ZWSP])).rejects.toThrow(/bad_text/)
+
+    const { crew } = await crewWith(juho)
+    await expect(
+      as(juho, "select app_snow_window.create_trip($1, 'baqueira', '2027-01-09', '2027-01-10', $2, null)", [crew, `Powder${LRM}`]),
+    ).rejects.toThrow(/bad_text/)
+    const trip = await as<string>(juho, "select app_snow_window.create_trip($1, 'baqueira', '2027-01-09', '2027-01-10', null, $2)", [crew, 'Bring skins\nand snacks'])
+    await as(juho, "select app_snow_window.set_trip_status($1, 'on')", [trip])
+    // add_stays takes jsonb, so only the table check stands between it and a hidden character.
+    const stay = JSON.stringify([{ name: `Cabin${ZWSP}`, url: null, price: null, why: null }])
+    await expect(as(juho, 'select app_snow_window.add_stays($1, $2::jsonb)', [trip, stay])).rejects.toThrow(/bad_text/)
   })
 })
 

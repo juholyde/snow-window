@@ -2,6 +2,7 @@ import { SEASON } from '../config/calendar'
 import { RESORTS } from '../config/resorts'
 import { type Day, daysBetween, eachDay, formatDayMonth, formatLong, isDay } from './dates'
 import type { Person } from './overlap'
+import { plainText } from './rules'
 
 /** Trip suggestions. The database enforces the same limits (…__trips.sql). */
 export const MAX_TRIPS = 40
@@ -95,19 +96,21 @@ export function cleanDraft(d: TripDraft): TripDraft {
   if (d.start < SEASON.start || d.end > SEASON.end) throw new Error('Pick dates inside the season')
   if (d.end < d.start) throw new Error('The trip ends before it starts')
   if (nights(d) >= MAX_TRIP_DAYS) throw new Error(`A trip is at most ${MAX_TRIP_DAYS} days`)
-  if (d.title.trim().length > 60) throw new Error('Title is at most 60 characters')
-  if (d.note.trim().length > 500) throw new Error('Note is at most 500 characters')
-  return { ...d, title: d.title.trim(), note: d.note.trim() }
+  const title = plainText(d.title).trim()
+  const note = plainText(d.note).trim()
+  if (title.length > 60) throw new Error('Title is at most 60 characters')
+  if (note.length > 500) throw new Error('Note is at most 500 characters')
+  return { ...d, title, note }
 }
 
 export function cleanStay(s: StayDraft): StayDraft {
-  const name = s.name.trim().replace(/\s+/g, ' ')
+  const name = plainText(s.name).trim().replace(/\s+/g, ' ')
   if (!name || name.length > 80) throw new Error('Give the place a name of up to 80 characters')
   const url = s.url?.trim() || null
   if (url && (!/^https:\/\/\S+$/.test(url) || url.length > 500)) throw new Error('The link must start with https://')
   const price = s.price ?? null
   if (price !== null && !(price >= 0 && price < 10_000)) throw new Error('Price per night looks wrong')
-  const why = s.why?.trim() || null
+  const why = plainText(s.why ?? '').trim() || null
   if (why && why.length > 300) throw new Error('The note is at most 300 characters')
   return { name, url, price, why }
 }
@@ -217,7 +220,7 @@ export type CarAction =
 /** Fail fast on a car the database would refuse; returns the trimmed note (null when empty). */
 export function cleanCar(seats: number, note: string): { seats: number; note: string | null } {
   if (!Number.isInteger(seats) || seats < 1 || seats > MAX_SEATS) throw new Error(`A car offers 1 to ${MAX_SEATS} seats`)
-  const clean = note.trim()
+  const clean = plainText(note).trim()
   if (clean.length > MAX_CAR_NOTE) throw new Error(`Keep the note to ${MAX_CAR_NOTE} characters`)
   return { seats, note: clean || null }
 }

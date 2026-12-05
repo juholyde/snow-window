@@ -58,7 +58,9 @@ Every `app_snow_window` function, its parameters, and what refuses a bad value. 
 - `Ann` + U+202E + `nhoj`, which displays reversed and can make one member look like another;
 - a crew name of one zero-width space.
 
-The same goes for trip titles, stay names, car notes, packing items and verdict lines. Crews are invite-only friends, so it's low risk, but a name is how members tell each other apart. Filed as its own task: refuse these characters in the functions and mirror the rule in `src/lib/rules.ts`.
+The same goes for trip titles, stay names, car notes, packing items and verdict lines. Crews are invite-only friends, so it's low risk, but a name is how members tell each other apart.
+
+**Fixed in t80** (`20261205180000_app_snow_window__plain_text.sql`): a `bad_text_*` check on every short-text column refuses these characters, and the app strips them before saving. Joiners and variation selectors stay allowed inside text, since emoji are built from them, but text made only of them is refused.
 
 ## Noted as safe
 
