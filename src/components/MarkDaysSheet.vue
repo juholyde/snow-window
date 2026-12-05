@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { type Day, formatFull, todayLocal } from '../lib/dates'
+import { type Day, formatFull } from '../lib/dates'
+import { useToday } from '../lib/today'
 import { allMarked, clearOpen, toggleGroup } from '../lib/markShortcuts'
 import { monthGrid } from '../lib/monthGrid'
 import { markDay } from '../lib/overlap'
@@ -32,7 +33,7 @@ watch(
 
 const months = computed(() => monthGrid(props.days).map((m) => ({ ...m, days: m.cells.filter((c): c is Day => c !== null) })))
 const marked = computed(() => new Set(props.mine))
-const today = computed(() => todayLocal())
+const today = useToday()
 const weekends = computed(() => props.days.filter((d) => markDay(d).weekend))
 const holidays = computed(() => props.days.filter((d) => markDay(d).holiday))
 const hasOpen = (group: readonly Day[]) => group.some((d) => d >= today.value)

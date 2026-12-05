@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { RESORTS } from '../config/resorts'
 import { homeHint, formatHint } from '../lib/distance'
-import { addDays, type Day, formatLong, todayLocal } from '../lib/dates'
+import { addDays, type Day, formatLong } from '../lib/dates'
+import { useToday } from '../lib/today'
 import type { Person } from '../lib/overlap'
 import { downloadIcs, tripIcs } from '../lib/ics'
 import { nudgeMessage, tripSummary } from '../lib/share'
@@ -80,7 +81,8 @@ const CELEBRATE_TEXT = "Everyone's in! The whole crew said Going."
 const FLAKES = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37) % 100, delay: (i % 5) * 0.25, size: 4 + (i % 3) * 2 }))
 const isMine = computed(() => props.mine.some((p) => p.id === props.trip.proposerId))
 const closed = computed(() => props.trip.status === 'cancelled')
-const over = computed(() => isOver(props.trip, todayLocal()))
+const today = useToday()
+const over = computed(() => isOver(props.trip, today.value))
 const dates = computed(() =>
   n.value === 0 ? formatLong(props.trip.start) : `${formatLong(props.trip.start)} – ${formatLong(props.trip.end)}`,
 )

@@ -654,3 +654,32 @@ it('17 days before the trip the board keeps the small countdown strip', async ()
   expect(document.querySelector('.countdown')?.textContent).toContain('In 17 days')
   vi.useRealTimers()
 })
+
+it('a tab left open overnight rolls over at midnight: the timeline, week and countdown agree on the new today', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 23, 30))
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  await seedTrip(seed, { start: '2026-12-05', end: '2026-12-06', on: true })
+  await openApp('ann')
+  const timelineToday = () => document.querySelector('.today[data-day]')?.getAttribute('data-day')
+  const countdown = () => document.querySelector('.countdown-head strong')?.textContent
+  const firstWeekday = () => document.querySelector('.week .wd')?.textContent
+  await click(tab(/Resorts/))
+
+  expect(timelineToday()).toBe('2026-12-03')
+  expect(countdown()).toBe('In 2 days')
+  expect(firstWeekday()).toBe('Th')
+
+  await vi.advanceTimersByTimeAsync(31 * 60_000)
+  await flushPromises()
+  expect(timelineToday()).toBe('2026-12-04')
+  expect(countdown()).toBe('Tomorrow')
+  expect(firstWeekday()).toBe('Fr')
+
+  // The timer re-arms: the next midnight rolls over too.
+  await vi.advanceTimersByTimeAsync(24 * 3_600_000)
+  await flushPromises()
+  expect(timelineToday()).toBe('2026-12-05')
+  expect(countdown()).toBe('On now (day 1 of 2)')
+  vi.useRealTimers()
+})

@@ -16,6 +16,7 @@ import { HOLIDAYS, KEY_DATES, SEASON } from './config/calendar'
 import { type Area, RESORTS } from './config/resorts'
 import { boardResort, companionActive, nextOnTrip } from './lib/countdown'
 import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib/dates'
+import { useToday } from './lib/today'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
 import { type StepKind, nextStep } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
@@ -46,6 +47,7 @@ const markOpen = ref(false)
 const startError = ref<string | null>(null)
 
 const people = shallowRef<Person[]>([])
+const today = useToday()
 const trips = shallowRef<Trip[]>([])
 const loaded = ref(false)
 const busy = ref(false)
@@ -96,7 +98,7 @@ watch(
 )
 /** The id of the next on trip I picked another board resort for; that trip no longer steers the board. */
 const resortFor = ref(localStorage.getItem('snow-window:resort-for'))
-const nextTrip = computed(() => nextOnTrip(trips.value, todayLocal()))
+const nextTrip = computed(() => nextOnTrip(trips.value, today.value))
 const boardResortId = computed(() =>
   boardResort(resortId.value, nextTrip.value, resortFor.value, allowed.value.map((r) => r.id)),
 )
@@ -454,7 +456,7 @@ function answerTrips() {
 /** The next on trip once it is within the companion's 16 days; the small countdown shows before that. */
 const companionTrip = computed(() => {
   const next = nextTrip.value
-  return next && companionActive(next, todayLocal()) ? next : null
+  return next && companionActive(next, today.value) ? next : null
 })
 async function openTrip(id: string) {
   answerTrips()
@@ -773,7 +775,7 @@ onBeforeUnmount(() => {
           <TripCompanion
             v-if="companionTrip"
             :trip="companionTrip"
-            :today="todayLocal()"
+            :today="today"
             :forecasts="forecasts"
             :people="people"
             :me="me"

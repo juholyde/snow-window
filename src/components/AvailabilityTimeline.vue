@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { type Day, daysBetween, formatLong, formatMonth, todayLocal } from '../lib/dates'
+import { type Day, daysBetween, formatLong, formatMonth } from '../lib/dates'
+import { useToday } from '../lib/today'
 import { type DayMark, markDay, type Person } from '../lib/overlap'
 import { modeFor, type PaintMode, paint, type Range, span, tapRange } from '../lib/selection'
 import { MAX_TRIP_DAYS } from '../lib/trips'
@@ -38,7 +39,7 @@ const focus = (d: Day) => {
   if (!picking.value) emit('focus', d)
 }
 
-const today = todayLocal()
+const today = useToday()
 const marks = computed(() => new Map(props.days.map((d) => [d, markDay(d)] as const)))
 const markOf = (d: Day): DayMark => marks.value.get(d) ?? { weekend: false }
 
@@ -64,7 +65,7 @@ function columnClass(d: Day) {
     weekend: m.weekend,
     holiday: Boolean(m.holiday),
     keydate: Boolean(m.keyDate),
-    today: d === today,
+    today: d === today.value,
     focused: d === props.focused,
     lit: lit.value !== null && d >= lit.value.start && d <= lit.value.end,
   }
@@ -174,7 +175,7 @@ function onUp(e: PointerEvent) {
 const col = ref<Day | null>(null)
 const stopDay = computed<Day | null>(() => {
   if (col.value && props.days.includes(col.value)) return col.value
-  return props.days.includes(today) ? today : (props.days[0] ?? null)
+  return props.days.includes(today.value) ? today.value : (props.days[0] ?? null)
 })
 const tabStop = (d: Day) => (d === stopDay.value ? 0 : -1)
 const freeText = (d: Day) => `${props.counts.get(d) ?? 0} of ${total.value} free${heat(d) === 'all' ? ', everyone free' : ''}`

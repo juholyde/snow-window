@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import { RESORTS } from '../config/resorts'
 import { anySnow, countdownText, nextOnTrip, powderDays } from '../lib/countdown'
-import { type Day, todayLocal } from '../lib/dates'
+import { useToday } from '../lib/today'
 import type { Trip } from '../lib/trips'
 import type { Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{ trips: readonly Trip[]; forecasts: Forecasts | null }>()
 
-const today = computed<Day>(() => todayLocal())
+const today = useToday()
 const trip = computed(() => nextOnTrip(props.trips, today.value))
 const text = computed(() => (trip.value ? countdownText(trip.value, today.value) : null))
 const resort = computed(() => RESORTS.find((r) => r.id === trip.value?.resortId))

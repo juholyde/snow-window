@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { Resort } from '../config/resorts'
 import { groupByArea } from '../lib/areas'
-import { type Day, addDays, formatWeekday, todayLocal } from '../lib/dates'
+import { type Day, addDays, formatWeekday } from '../lib/dates'
+import { useToday } from '../lib/today'
 import type { Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import ResortTravel from './ResortTravel.vue'
@@ -12,12 +13,13 @@ const emit = defineEmits<{ use: [id: string]; account: [] }>()
 
 const base = import.meta.env.BASE_URL
 
-const week: Day[] = Array.from({ length: 7 }, (_, i) => addDays(todayLocal(), i))
+const today = useToday()
+const week = computed<Day[]>(() => Array.from({ length: 7 }, (_, i) => addDays(today.value, i)))
 
 /** Resorts with the most snow in the coming week first. */
 const cards = computed(() =>
   props.resorts.map((r) => {
-    const days = week.map((d) => ({ day: d, w: props.forecasts?.[r.id]?.[d] ?? null }))
+    const days = week.value.map((d) => ({ day: d, w: props.forecasts?.[r.id]?.[d] ?? null }))
     const snow = days.reduce((sum, x) => sum + (x.w?.snowCm ?? 0), 0)
     return { r, days, snow }
   }).sort((a, b) => b.snow - a.snow),
