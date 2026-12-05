@@ -1090,14 +1090,15 @@
       "id": "t73",
       "title": "Roll the app's today over at midnight",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
         "fun"
       ],
       "why": "AvailabilityTimeline and ResortsTab freeze today at mount while the countdown and companion recompute it, so a tab left open overnight disagrees with itself.",
-      "doneWhen": "One shared reactive today, refreshed on visibilitychange and at midnight; a fake-timer test crosses midnight and the timeline, week and countdown agree"
+      "doneWhen": "One shared reactive today, refreshed on visibilitychange and at midnight; a fake-timer test crosses midnight and the timeline, week and countdown agree",
+      "result": "useToday() in src/lib/today.ts: one shared today, midnight timer plus visibilitychange; overnight fake-timer test (2544f74)."
     },
     {
       "id": "t74",
@@ -1116,7 +1117,7 @@
       "id": "t75",
       "title": "Give unnamed trips a playful name and a weather vibe line",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 2,
       "size": "S",
       "flavour": [
@@ -1142,7 +1143,7 @@
       "id": "t77",
       "title": "Add a read-only usage status script",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 2,
       "size": "S",
       "flavour": [
@@ -1201,7 +1202,7 @@
       ]
     }
   ],
-  "next": "t73",
+  "next": "t77",
   "questions": [
     {
       "question": "Season range",
