@@ -2,6 +2,7 @@ import { RESORTS } from '../config/resorts'
 import { formatLong } from './dates'
 import type { Person } from './overlap'
 import { icsFilename } from './ics'
+import { type Recap, recapStats } from './recap'
 import { nights, type Trip, tally, tripLabel } from './trips'
 
 export const CARD_W = 1080
@@ -177,12 +178,11 @@ export async function drawTripCard(trip: Trip, people: readonly Person[], base: 
 
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
 
-/** Render the card and share it as a file, or download it when the browser cannot share files. */
-export async function shareTripCard(trip: Trip, people: readonly Person[], text: string, base: string): Promise<void> {
-  const canvas = await drawTripCard(trip, people, base)
+/** Share a drawn card as a PNG file, or download it when the browser cannot share files. */
+async function shareCanvas(canvas: HTMLCanvasElement | null, filename: string, text: string): Promise<void> {
   const blob = canvas && (await toBlob(canvas))
   if (!blob) throw new Error('Could not draw the card in this browser.')
-  const file = new File([blob], cardFilename(trip), { type: 'image/png' })
+  const file = new File([blob], filename, { type: 'image/png' })
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text })
@@ -198,4 +198,69 @@ export async function shareTripCard(trip: Trip, people: readonly Person[], text:
   a.download = file.name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Render the card and share it as a file, or download it when the browser cannot share files. */
+export async function shareTripCard(trip: Trip, people: readonly Person[], text: string, base: string): Promise<void> {
+  await shareCanvas(await drawTripCard(trip, people, base), cardFilename(trip), text)
+}
+
+const RECAP_MAX_VALUE = 18
+
+/** Paints the season recap onto a 1080x1350 canvas. Returns null when there is no 2D context (happy-dom). */
+export async function drawRecapCard(recap: Recap, crewName: string, base: string): Promise<HTMLCanvasElement | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = CARD_W
+  canvas.height = CARD_H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  try {
+    await Promise.all([document.fonts.load(`800 80px ${DISPLAY}`), document.fonts.load(`700 40px ${SANS}`)])
+  } catch {
+    // Fall back to the system font rather than refuse to share.
+  }
+  ctx.fillStyle = '#f5f1e9'
+  ctx.fillRect(0, 0, CARD_W, CARD_H)
+  ctx.fillStyle = '#ff9569'
+  ctx.fillRect(0, 0, CARD_W, 12)
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+  const x = 72
+  const maxW = CARD_W - x * 2
+  ctx.fillStyle = '#9b351a'
+  ctx.font = `800 40px ${DISPLAY}`
+  ctx.fillText(`SEASON RECAP ${recap.season}`, x, 110)
+  ctx.fillStyle = '#24243d'
+  const name = clip(crewName || 'Our crew', 28)
+  shrinkToFit(ctx, name, (px) => `800 ${px}px ${DISPLAY}`, 128, maxW)
+  ctx.fillText(name, x, 250)
+
+  let y = 360
+  for (const s of recapStats(recap)) {
+    ctx.fillStyle = '#23777b'
+    const value = clip(s.value, RECAP_MAX_VALUE)
+    shrinkToFit(ctx, value, (px) => `800 ${px}px ${DISPLAY}`, 110, maxW)
+    ctx.fillText(value, x, y)
+    ctx.fillStyle = '#494960'
+    ctx.font = `600 32px ${SANS}`
+    ctx.fillText(clip(s.label, 48), x, y + 46)
+    y += 150
+  }
+
+  try {
+    const logo = await loadImage(`${base}art/logo-wordmark@512.png`)
+    const lw = 260
+    ctx.drawImage(logo, x - 12, CARD_H - 36 - (logo.height * lw) / logo.width, lw, (logo.height * lw) / logo.width)
+  } catch {
+    ctx.fillStyle = '#24243d'
+    ctx.font = `800 44px ${DISPLAY}`
+    ctx.fillText('SNOW WINDOW', x, CARD_H - 56)
+  }
+  return canvas
+}
+
+/** Render the season recap and share or download it as a PNG. */
+export async function shareRecapCard(recap: Recap, crewName: string, base: string): Promise<void> {
+  const text = `${crewName || 'Our crew'}: ${recap.trips} ${recap.trips === 1 ? 'trip' : 'trips'}, ${recap.daysOnSnow} days on snow this season.`
+  await shareCanvas(await drawRecapCard(recap, crewName, base), `snow-window-recap-${recap.season.replace('/', '-')}.png`, text)
 }

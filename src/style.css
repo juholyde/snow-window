@@ -913,3 +913,4 @@ small { font-size: 12px; }
 }
 .companion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .companion-body .primary { align-self: flex-start; justify-self: start; }
+.recap-btn { margin-left: auto; }

@@ -6,6 +6,9 @@ import AppIcon from './AppIcon.vue'
 import { type Day, formatLong } from '../lib/dates'
 import { type Person, stretchPicks } from '../lib/overlap'
 import { type Range, span } from '../lib/selection'
+import { seasonRecap } from '../lib/recap'
+import { shareRecapCard } from '../lib/shareCard'
+import { useToday } from '../lib/today'
 import {
   type Answer,
   MAX_TRIP_DAYS,
@@ -13,6 +16,7 @@ import {
   type ChecklistAction,
   type LogAction,
   type StayAction,
+  isOver,
   sortTrips,
   type Trip,
   type TripDraft,
@@ -107,6 +111,20 @@ watch(
   },
 )
 
+const today = useToday()
+const hasEnded = computed(() => props.trips.some((t) => isOver(t, today.value)))
+const recapping = ref(false)
+async function shareRecap() {
+  recapping.value = true
+  try {
+    await shareRecapCard(seasonRecap(props.trips, props.people, today.value), props.crewName, import.meta.env.BASE_URL)
+  } catch {
+    window.alert('Could not make the recap card on this device.')
+  } finally {
+    recapping.value = false
+  }
+}
+
 const showCancelled = ref(false)
 const sorted = computed(() => sortTrips(props.trips))
 const visible = computed(() => sorted.value.filter((t) => showCancelled.value || t.status !== 'cancelled'))
@@ -143,6 +161,7 @@ const waiting = computed(
           Answer <span v-if="waiting" class="tab-count">{{ waiting }}</span>
         </button>
       </div>
+      <button v-if="hasEnded" type="button" class="ghost recap-btn" :disabled="recapping" @click="shareRecap">Recap</button>
       <label v-if="view === 'answer' && cancelled" class="toggle">
         <input v-model="showCancelled" type="checkbox" /> Show {{ cancelled }} cancelled
       </label>
