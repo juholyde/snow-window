@@ -14,7 +14,7 @@ export type Recap = {
   seatsShared: number
   /** Highest average stars among rated trips (first wins a tie), else null. */
   bestTrip: { label: string; stars: number } | null
-  /** Resort most trips went to (first in the list wins a tie), else null. */
+  /** Resort with at least 2 ended trips and strictly more than any other, else null. */
   topResort: { name: string; trips: number } | null
   /** e.g. 2026/27, from the latest ended trip. */
   season: string
@@ -38,7 +38,9 @@ export function seasonRecap(trips: readonly Trip[], people: readonly Person[], t
     if (stars !== null && (!best || stars > best.stars)) best = { label: tripLabel(t), stars }
   }
   let top: Recap['topResort'] = null
-  for (const [id, n] of byResort) if (!top || n > top.trips) top = { name: RESORTS.find((r) => r.id === id)?.name ?? id, trips: n }
+  const counts = [...byResort].sort((a, b) => b[1] - a[1])
+  const lead = counts[0]
+  if (lead && lead[1] >= 2 && lead[1] > (counts[1]?.[1] ?? 0)) top = { name: RESORTS.find((r) => r.id === lead[0])?.name ?? lead[0], trips: lead[1] }
   const last = ended.map((t) => t.end).sort().at(-1) ?? ''
   const y = Number(last.slice(0, 4))
   const m = Number(last.slice(5, 7))

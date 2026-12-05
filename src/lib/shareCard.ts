@@ -207,6 +207,21 @@ export async function shareTripCard(trip: Trip, people: readonly Person[], text:
 
 const RECAP_MAX_VALUE = 18
 
+/** Break text into at most `maxLines` lines that fit `maxW`; the last line takes the rest. */
+function wrapWords(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
+  const lines: string[] = []
+  let line = ''
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (line && lines.length < maxLines - 1 && ctx.measureText(next).width > maxW) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  lines.push(line)
+  return lines
+}
+
 /** Paints the season recap onto a 1080x1350 canvas. Returns null when there is no 2D context (happy-dom). */
 export async function drawRecapCard(recap: Recap, crewName: string, base: string): Promise<HTMLCanvasElement | null> {
   const canvas = document.createElement('canvas')
@@ -235,17 +250,20 @@ export async function drawRecapCard(recap: Recap, crewName: string, base: string
   shrinkToFit(ctx, name, (px) => `800 ${px}px ${DISPLAY}`, 128, maxW)
   ctx.fillText(name, x, 250)
 
-  let y = 360
-  for (const s of recapStats(recap)) {
+  const colW = (maxW - 40) / 2
+  recapStats(recap).forEach((s, i) => {
+    const cx = x + (i % 2) * (colW + 40)
+    const y = 390 + Math.floor(i / 2) * 250
     ctx.fillStyle = '#23777b'
     const value = clip(s.value, RECAP_MAX_VALUE)
-    shrinkToFit(ctx, value, (px) => `800 ${px}px ${DISPLAY}`, 110, maxW)
-    ctx.fillText(value, x, y)
+    shrinkToFit(ctx, value, (px) => `800 ${px}px ${DISPLAY}`, 110, colW)
+    ctx.fillText(value, cx, y)
     ctx.fillStyle = '#494960'
-    ctx.font = `600 32px ${SANS}`
-    ctx.fillText(clip(s.label, 48), x, y + 46)
-    y += 150
-  }
+    ctx.font = `600 30px ${SANS}`
+    wrapWords(ctx, clip(s.label, 60), colW, 2).forEach((line, j) => {
+      ctx.fillText(line, cx, y + 50 + j * 38)
+    })
+  })
 
   try {
     const logo = await loadImage(`${base}art/logo-wordmark@512.png`)

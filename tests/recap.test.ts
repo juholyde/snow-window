@@ -31,10 +31,18 @@ it('counts only ended on trips', () => {
   expect(r.season).toBe('2026/27')
 })
 
+it('names a favourite resort only when one leads with at least 2 trips', () => {
+  const at = (...ids: string[]) => ids.map((resortId, i) => trip({ id: `x${i}`, resortId }))
+  expect(seasonRecap(at('cerler'), people, TODAY).topResort).toBeNull()
+  expect(seasonRecap(at('cerler', 'baqueira'), people, TODAY).topResort).toBeNull()
+  expect(seasonRecap(at('cerler', 'cerler', 'baqueira', 'baqueira'), people, TODAY).topResort).toBeNull()
+  expect(seasonRecap(at('cerler', 'cerler', 'baqueira'), people, TODAY).topResort?.trips).toBe(2)
+})
+
 it('is empty before any trip has ended, and omits stats it has no data for', () => {
   const r = seasonRecap(crew, people, '2026-12-05')
   expect(r.trips).toBe(0)
   const bare = seasonRecap([crew[2] as Trip], people, TODAY)
-  expect(recapStats(bare).map((s) => s.label)).toEqual(['trip taken', 'day on snow', 'skier went', 'favourite resort (1 trip)'])
+  expect(recapStats(bare).map((s) => s.label)).toEqual(['trip taken', 'day on snow', 'skier went'])
   expect(recapStats(seasonRecap(crew, people, TODAY)).length).toBe(6)
 })
