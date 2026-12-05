@@ -1209,17 +1209,18 @@
       "id": "t82",
       "title": "Add wind to the forecast and a windy vibe line",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 1,
       "size": "S",
       "flavour": [
         "fun"
       ],
       "why": "t75's vibe line has no windy case because the forecast fetch has no wind; wind closes lifts in the Pyrenees.",
-      "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests"
+      "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests",
+      "result": "Forecast fetches wind_speed_10m_max and wind_gusts_10m_max; vibeLine says Windy up top at gusts >= 60 or wind >= 40 km/h, ranked below storm, above snow; unknown wind never windy (c5ca203)."
     }
   ],
-  "next": "t82",
+  "next": "t64",
   "questions": [
     {
       "question": "Season range",
