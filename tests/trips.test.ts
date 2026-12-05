@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Person } from '../src/lib/overlap'
 import { LocalStore } from '../src/lib/store'
-import { allGoing, awaitingAnswer, checklistCount, cleanDraft, coverage, overlappingTrips, overlapWarning, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally } from '../src/lib/trips'
+import { allGoing, awaitingAnswer, checklistCount, cleanDraft, coverage, overlappingTrips, overlapWarning, parseStays, sortTrips, stayPrompt, type Trip, type TripDraft, tally, tripName } from '../src/lib/trips'
 
 const person = (id: string, days: string[]): Person => ({ id, name: id, emoji: '🏂', days, homeCity: null })
 const draft = (over: Partial<TripDraft> = {}): TripDraft => ({
@@ -219,8 +219,8 @@ describe('overlappingTrips', () => {
   it('words one overlap by name and dates, several as a count', () => {
     const a = trip({ resortId: 'baqueira', start: '2026-12-09', end: '2026-12-13' })
     const b = trip({ title: 'Easter', start: '2026-12-28', end: '2027-01-02' })
-    expect(overlapWarning([a])).toBe('Overlaps Baqueira-Beret, 9–13 Dec.')
-    expect(overlapWarning([a, b])).toBe('Overlaps 2 trips: Baqueira-Beret, 9–13 Dec; Easter, 28 Dec – 2 Jan.')
+    expect(overlapWarning([a])).toBe(`Overlaps ${tripName(a)}, 9–13 Dec.`)
+    expect(overlapWarning([a, b])).toBe(`Overlaps 2 trips: ${tripName(a)}, 9–13 Dec; Easter, 28 Dec – 2 Jan.`)
     expect(overlapWarning([])).toBe('')
   })
 })

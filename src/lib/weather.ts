@@ -97,3 +97,21 @@ export async function loadForecasts(
     throw e
   }
 }
+
+/**
+ * One short vibe line for a trip, from the forecast days that fall inside it.
+ * Null when no forecast covers the dates: never invent weather. Wind is not in the forecast we fetch, so there is no windy line.
+ */
+export function vibeLine(days: readonly DayWeather[]): string | null {
+  if (!days.length) return null
+  const snowCm = days.reduce((sum, d) => sum + d.snowCm, 0)
+  const has = (k: WeatherKind) => days.some((d) => d.kind === k)
+  const share = (k: WeatherKind) => days.filter((d) => d.kind === k).length / days.length
+  if (has('storm')) return 'Storm risk: keep an eye on the lifts.'
+  if (snowCm >= 10) return 'Fresh snow on the way: powder hopes are high.'
+  if (snowCm >= 3) return 'A dusting of fresh snow is forecast.'
+  if (days.every((d) => d.tMax >= 8)) return 'Warm and slushy: spring skiing, go early.'
+  if (share('rain') >= 0.5) return 'Wet one: pack the waterproofs.'
+  if (share('sun') + share('partly') >= 0.5) return 'Bluebird skies: sunglasses and sunscreen.'
+  return 'Grey and calm: flat light, bring the yellow lenses.'
+}

@@ -409,6 +409,7 @@ body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .trip.fresh { animation: none; box-shadow: 0 0 0 4px var(--orange); } }
 .trip h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1; text-transform: uppercase; }
 .trip-sub { margin: 3px 0 0; font-size: 14px; font-weight: 650; }
+.trip-vibe { margin: 2px 0 0; font-size: 13px; font-style: italic; color: var(--ink-2, inherit); }
 .trip-len { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 10px; background: var(--ink); color: var(--snow-1); font-size: 12px; font-weight: 650; line-height: 1; }
 .trip-len strong { font-family: var(--display); font-size: 26px; font-weight: 800; }
 .trip-len.day { background: var(--glacier-wash); color: var(--ink); }

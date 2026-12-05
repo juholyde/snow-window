@@ -2,7 +2,7 @@ import { RESORTS } from '../config/resorts'
 import { addDays } from './dates'
 import type { Person } from './overlap'
 import { tripSummary } from './share'
-import type { Trip } from './trips'
+import { type Trip, tripLabel } from './trips'
 
 /** RFC 5545 TEXT escaping: backslash first, then , ; and newlines. */
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\r?\n/g, '\\n')
@@ -48,7 +48,7 @@ export function tripIcs(trip: Trip, people: readonly Person[], crewName: string,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART;VALUE=DATE:${compact(trip.start)}`,
     `DTEND;VALUE=DATE:${compact(addDays(trip.end, 1))}`,
-    `SUMMARY:${esc(`🏂 ${trip.title || resort}`)}`,
+    `SUMMARY:${esc(`🏂 ${tripLabel(trip)}`)}`,
     `LOCATION:${esc(resort)}`,
     `DESCRIPTION:${esc([tripSummary(trip, people, crewName, crewUrl), trip.note].filter(Boolean).join('\n\n'))}`,
     ...(stay?.url ? [`URL:${stay.url}`] : []),

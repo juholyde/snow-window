@@ -245,8 +245,27 @@ export function shortRange(start: Day, end: Day): string {
 
 /** One line for the suggest form: "Overlaps Baqueira, 9–13 Dec." or "Overlaps 2 trips: …". Empty when none. */
 export function overlapWarning(trips: readonly Trip[]): string {
-  const part = (t: Trip) => `${t.title || RESORTS.find((r) => r.id === t.resortId)?.name || 'a trip'}, ${shortRange(t.start, t.end)}`
+  const part = (t: Trip) => `${tripLabel(t)}, ${shortRange(t.start, t.end)}`
   if (!trips.length) return ''
   if (trips.length === 1 && trips[0]) return `Overlaps ${part(trips[0])}.`
   return `Overlaps ${trips.length} trips: ${trips.map(part).join('; ')}.`
 }
+
+const NAME_LEADS = ['Powder Panic', 'Fresh Tracks', 'Piste Party', 'Chairlift Chatter', 'Slope Shenanigans', 'Goggle Tan', 'Lift Line Legends', 'Summit Snacks', 'Carve Club', 'Apres Dash', 'Cold Cheeks', 'Edge Case']
+
+/** FNV-1a: small, stable across runs and engines; the name must never change for the same trip. */
+function hash(s: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
+  return h >>> 0
+}
+
+/** A playful, stable name for a trip with no title, e.g. "Powder Panic: Baqueira". Display only, never saved. */
+export function tripName(trip: Pick<Trip, 'resortId' | 'start' | 'end'>): string {
+  const resort = RESORTS.find((r) => r.id === trip.resortId)?.name ?? trip.resortId
+  const lead = NAME_LEADS[hash(`${trip.resortId}|${trip.start}|${trip.end}`) % NAME_LEADS.length]
+  return `${lead}: ${resort}`
+}
+
+/** What a trip is called everywhere: its title, else the generated name. */
+export const tripLabel = (trip: Pick<Trip, 'title' | 'resortId' | 'start' | 'end'>): string => trip.title || tripName(trip)

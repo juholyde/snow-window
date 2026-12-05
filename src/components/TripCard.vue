@@ -2,14 +2,14 @@
 import { computed, ref, watch } from 'vue'
 import { RESORTS } from '../config/resorts'
 import { homeHint, formatHint } from '../lib/distance'
-import { addDays, type Day, formatLong } from '../lib/dates'
+import { addDays, type Day, eachDay, formatLong } from '../lib/dates'
 import { useToday } from '../lib/today'
 import type { Person } from '../lib/overlap'
 import { downloadIcs, tripIcs } from '../lib/ics'
 import { nudgeMessage, tripSummary } from '../lib/share'
 import { shareTripCard } from '../lib/shareCard'
-import { type Answer, allGoing, type ChecklistAction, coverage, isOver, type LogAction, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally } from '../lib/trips'
-import type { DayWeather } from '../lib/weather'
+import { type Answer, allGoing, type ChecklistAction, coverage, isOver, type LogAction, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally, tripLabel } from '../lib/trips'
+import { type DayWeather, vibeLine } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import CarPanel from './CarPanel.vue'
 import ChecklistPanel from './ChecklistPanel.vue'
@@ -98,6 +98,12 @@ const snow = computed(() => {
     }
   }
   return known ? cm : null
+})
+
+const vibe = computed(() => {
+  if (!props.forecast) return null
+  const f = props.forecast
+  return vibeLine(eachDay(props.trip.start, props.trip.end).flatMap((d) => (f[d] ? [f[d]] : [])))
 })
 
 const copied = ref(false)
@@ -212,10 +218,11 @@ const GROUPS: { id: Answer | 'none'; label: string }[] = [
     <div class="trip-body">
       <header class="trip-head">
         <div>
-          <h3 tabindex="-1">{{ trip.title || resort?.name }}</h3>
+          <h3 tabindex="-1">{{ tripLabel(trip) }}</h3>
           <p class="trip-sub">
             {{ dates }} · {{ n === 0 ? 'day trip' : `${n} ${n === 1 ? 'night' : 'nights'}` }}<template v-if="trip.title"> · {{ resort?.name }}</template>
           </p>
+          <p v-if="vibe" class="trip-vibe">{{ vibe }}</p>
         </div>
         <span v-if="trip.status === 'on'" class="badge on">It's on</span>
         <span v-else-if="closed" class="badge off">Cancelled</span>
@@ -293,7 +300,7 @@ const GROUPS: { id: Answer | 'none'; label: string }[] = [
         </button>
         <button v-else-if="primary === 'reopen'" type="button" class="ghost" @click="emit('status', trip.proposerId, 'open')">Reopen</button>
         <button v-else type="button" class="ghost" @click="emit('show')">Show on board</button>
-        <MoreMenu v-if="menu.length" :items="menu" :label="`More actions for ${trip.title || resort?.name || 'this trip'}`" @pick="onMenu" />
+        <MoreMenu v-if="menu.length" :items="menu" :label="`More actions for ${tripLabel(trip)}`" @pick="onMenu" />
       </footer>
     </div>
   </article>

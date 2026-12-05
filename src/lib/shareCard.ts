@@ -2,7 +2,7 @@ import { RESORTS } from '../config/resorts'
 import { formatLong } from './dates'
 import type { Person } from './overlap'
 import { icsFilename } from './ics'
-import { nights, type Trip, tally } from './trips'
+import { nights, type Trip, tally, tripLabel } from './trips'
 
 export const CARD_W = 1080
 export const CARD_H = 1350
@@ -35,7 +35,7 @@ export function cardLayout(trip: Trip, people: readonly Person[]): CardLayout {
   const yes = tally(trip, people).yes.map((p) => `${p.emoji} ${clip(p.name, MAX_NAME)}`)
   const stay = trip.stays.find((s) => s.id === trip.bookedStay)
   return {
-    heading: clip(trip.title || resortName, MAX_TITLE),
+    heading: clip(tripLabel(trip), MAX_TITLE),
     resortLine: trip.title ? resortName : null,
     dates: `${dates} · ${n === 0 ? 'day trip' : `${n} ${n === 1 ? 'night' : 'nights'}`}`,
     going: yes.slice(0, MAX_GOING),
