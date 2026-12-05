@@ -6,7 +6,7 @@ import { MAX_CREW_NAME, MAX_PEOPLE } from '../lib/rules'
 import type { Crew } from '../lib/store'
 
 /** The current crew in the crew sheet: who's in, the invite link, and the owner's controls. */
-const props = defineProps<{ crew: Crew; people: Person[]; me: string; busy: boolean }>()
+const props = defineProps<{ crew: Crew; people: Person[]; me: string; busy: boolean; badges: boolean }>()
 const emit = defineEmits<{
   rename: [name: string]
   regions: [regions: Area[]]
@@ -14,6 +14,7 @@ const emit = defineEmits<{
   reset: []
   remove: [person: Person]
   leave: []
+  showBadges: [on: boolean]
 }>()
 
 const owner = computed(() => props.crew.ownerId === props.me)
@@ -76,6 +77,11 @@ function saveName() {
         </label>
       </div>
     </fieldset>
+
+    <label class="crew-badges">
+      <input type="checkbox" :checked="badges" @change="emit('showBadges', ($event.target as HTMLInputElement).checked)" />
+      Show trip badges <small>on this device</small>
+    </label>
 
     <div class="crew-invite">
       <button type="button" class="primary" :disabled="people.length >= MAX_PEOPLE" @click="emit('copy')">

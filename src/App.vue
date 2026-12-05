@@ -16,6 +16,7 @@ import { HOLIDAYS, KEY_DATES, SEASON } from './config/calendar'
 import { type Area, RESORTS } from './config/resorts'
 import { boardResort, companionActive, nextOnTrip } from './lib/countdown'
 import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib/dates'
+import { memberBadges } from './lib/badges'
 import { useToday } from './lib/today'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
 import { type StepKind, nextStep } from './lib/nextStep'
@@ -83,6 +84,14 @@ async function refreshForecast() {
     forecastError.value = true
   }
 }
+/** Trip badges are a per-device preference, on by default. */
+const BADGES_KEY = 'snow-window:badges'
+const showBadges = ref(localStorage.getItem(BADGES_KEY) !== 'off')
+function setShowBadges(on: boolean) {
+  showBadges.value = on
+  localStorage.setItem(BADGES_KEY, on ? 'on' : 'off')
+}
+const badges = computed(() => (showBadges.value ? memberBadges(people.value.map((p) => p.id), trips.value, today.value) : {}))
 const timeline = ref<InstanceType<typeof AvailabilityTimeline> | null>(null)
 
 const crew = computed(() => crews.value.find((c) => c.id === crewId.value) ?? null)
@@ -815,6 +824,7 @@ onBeforeUnmount(() => {
             :resort-id="boardResortId"
             :resorts="allowed"
             :forecast="forecasts?.[boardResortId] ?? null"
+            :badges="badges"
             @resort="chooseResort"
             @change="change"
             @focus="(d) => (focused = d)"
@@ -948,6 +958,8 @@ onBeforeUnmount(() => {
       :me="me"
       :guest="session.guest"
       :busy="busy"
+      :badges="showBadges"
+      @show-badges="setShowBadges"
       @close="crewOpen = false"
       @select="pickCrew"
       @create="newCrew"

@@ -24,6 +24,7 @@ export type IconName =
   | 'paste'
   | 'chevron'
   | 'star'
+  | 'flag'
 
 withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
 </script>
@@ -118,5 +119,8 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
     </g>
     <path v-else-if="name === 'chevron'" d="M7 10l5 5 5-5" />
     <path v-else-if="name === 'star'" d="M12 4.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" />
+    <g v-else-if="name === 'flag'">
+      <path d="M6 20.5V4M6 5h11l-2.5 3.5L17 12H6" />
+    </g>
   </svg>
 </template>

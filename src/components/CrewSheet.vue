@@ -15,6 +15,7 @@ const props = defineProps<{
   me: string
   guest: boolean
   busy: boolean
+  badges: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   reset: []
   remove: [person: Person]
   leave: []
+  showBadges: [on: boolean]
 }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -67,12 +69,14 @@ function onClick(e: MouseEvent) {
         :people="people"
         :me="me"
         :busy="busy"
+        :badges="badges"
         @rename="(n) => emit('rename', n)"
         @regions="(r) => emit('regions', r)"
         @copy="emit('copy')"
         @reset="emit('reset')"
         @remove="(p) => emit('remove', p)"
         @leave="emit('leave')"
+        @show-badges="(on) => emit('showBadges', on)"
       />
 
       <p v-if="guest" class="guest-note">

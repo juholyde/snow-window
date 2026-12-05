@@ -7,6 +7,7 @@ import { modeFor, type PaintMode, paint, type Range, span, tapRange } from '../l
 import { MAX_TRIP_DAYS } from '../lib/trips'
 import { RESORTS, type Resort } from '../config/resorts'
 import type { DayWeather } from '../lib/weather'
+import type { Badge } from '../lib/badges'
 import AppIcon from './AppIcon.vue'
 import PickMenu from './PickMenu.vue'
 
@@ -20,6 +21,8 @@ const props = defineProps<{
   resortId: string
   resorts: Resort[]
   forecast: Record<Day, DayWeather> | null
+  /** One small badge per member who has one; empty when hidden. */
+  badges?: Record<string, Badge>
   /** 'pick' turns taps and drags into picking a date range (trip suggestions) instead of marking days. */
   mode?: 'paint' | 'pick'
 }>()
@@ -447,6 +450,9 @@ defineExpose({ scrollToDay })
             </button>
             <small v-if="editable.has(p.id)">you<span class="days-part"> · {{ p.days.length }} days</span></small>
             <small v-else>{{ p.days.length }} days</small>
+          </span>
+          <span v-if="badges?.[p.id]" class="member-badge" role="img" :title="badges[p.id]?.text" :aria-label="badges[p.id]?.text">
+            <AppIcon :name="badges[p.id]?.icon ?? 'star'" :size="14" />
           </span>
           <span v-if="named === p.id" class="name-pop" aria-hidden="true">{{ p.name }}</span>
           <button

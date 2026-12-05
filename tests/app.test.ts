@@ -700,3 +700,30 @@ it('the Recap button shows once the crew has an ended on trip, not before', asyn
   await click(tab(/Trips/))
   expect(buttonNamed('Recap')).toBeDefined()
 })
+
+it('a member who ran an ended trip shows a badge, and the crew sheet switch hides it on this device', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 10, 12))
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann' },
+    { id: 'ben', name: 'Ben' },
+  ])
+  await seedTrip(seed, { start: '2026-12-05', end: '2026-12-06', on: true })
+  await seedTrip(seed, { start: '2026-12-19', end: '2026-12-20', on: true })
+  await openApp('ann')
+  const badges = () => [...document.querySelectorAll('.member-badge')]
+  expect(badges().map((b) => b.getAttribute('aria-label'))).toEqual(['Organiser: suggested a trip that happened'])
+  expect(document.querySelector('[role=row][aria-label="Ann"] .member-badge')).not.toBeNull()
+
+  await click(document.querySelector('.crew-button'))
+  const sw = document.querySelector<HTMLInputElement>('.crew-badges input')
+  expect(sw?.checked).toBe(true)
+  if (sw) {
+    sw.checked = false
+    sw.dispatchEvent(new Event('change'))
+  }
+  await flushPromises()
+  expect(badges()).toHaveLength(0)
+  expect(localStorage.getItem('snow-window:badges')).toBe('off')
+  vi.useRealTimers()
+})

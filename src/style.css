@@ -629,6 +629,9 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
 .crew-list li { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; }
 .crew-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .crew-name small { font-weight: 500; color: var(--ink-3); }
+.crew-badges { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; font-weight: 650; }
+.crew-badges small { font-weight: 500; color: var(--ink-3); }
+.member-badge { flex: none; display: inline-flex; align-items: center; color: var(--glacier); }
 .crew-role { color: var(--glacier); font-size: 12px; font-weight: 650; }
 .crew-list .remove-member { margin-left: auto; padding: 4px 8px; border: 0; background: transparent; font-size: 12px; font-weight: 650; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .crew-list .remove-member:hover:not(:disabled) { color: var(--ink); }
