@@ -1166,11 +1166,12 @@
       "id": "t79",
       "title": "Clear the dependency advisories",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "why": "`bun audit` lists 3 moderate advisories. From the 2026-12-04 project review (personal-wiki reference/orchestration-readiness-2026-12-04).",
-      "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass."
+      "doneWhen": "`bun audit` reports none, or each remaining one has a written reason, and lint, typecheck and tests pass.",
+      "result": "Overrode glob ^14.0.6 and minimatch ^11.0.8 (dev-only, via @vue/test-utils > js-beautify); bun audit clean (26365ec)."
     },
     {
       "id": "t80",
@@ -1185,6 +1186,19 @@
       "why": "t72 audit: btrim and \\s miss zero-width spaces, bidi overrides and control characters, so a profile name can be blank-looking or display reversed and pass for another member; crew names, trip titles, stay names, car notes, packing items and verdict lines take them too (docs/audits/rpc-inputs-2026-12-05.md).",
       "doneWhen": "The functions that store short text raise a stable code on control characters (Cc), zero-width characters and bidi controls, or strip them; rules.ts mirrors it with the same copy; migration and rules tests cover a zero-width-only name and an RTL-override name; Juho pushes the migration",
       "notes": "Done 2026-12-06 (fd6eefd): bad_text_* table checks on every short-text column (Juho pushed 20261205180000); the app strips the same set first via plainText in rules.ts. Joiners and variation selectors allowed inside text for emoji, refused alone."
+    },
+    {
+      "id": "t81",
+      "title": "Drop the glob and minimatch overrides",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 1,
+      "size": "S",
+      "why": "They exist only because js-beautify 2.0.3 pins glob ^13 (t79); overrides across majors are debt.",
+      "doneWhen": "A js-beautify release allows glob 14, the overrides are removed, and bun audit stays clean",
+      "dependsOn": [
+        "t79"
+      ]
     }
   ],
   "next": "t73",
