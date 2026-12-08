@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import { SEASON } from '../config/calendar'
 import { type Day, formatLong } from '../lib/dates'
+import { type BestDraft, draftText } from '../lib/draft'
 import { bestWindows, type TripWindow } from '../lib/overlap'
 
-const props = defineProps<{ counts: Map<Day, number>; people: number; waiting: number }>()
-const emit = defineEmits<{ pick: [w: TripWindow]; suggest: [w: TripWindow] }>()
+const props = defineProps<{ counts: Map<Day, number>; people: number; waiting: number; draft: BestDraft | null }>()
+const emit = defineEmits<{ pick: [w: TripWindow]; suggest: [w: TripWindow]; draft: []; copyDraft: [] }>()
 
 const result = computed(() => bestWindows(SEASON, props.counts, props.people))
 
@@ -28,6 +29,11 @@ function range(w: TripWindow) {
         {{ waiting }} {{ waiting === 1 ? "person hasn't" : "people haven't" }} marked any days yet and {{ waiting === 1 ? "isn't" : "aren't" }} counted.
       </p>
     </header>
+    <div v-if="draft" class="trip-nudge draft">
+      <span>{{ draftText(draft) }}{{ draft.vibe ? ` ${draft.vibe}` : '' }}</span>
+      <button type="button" class="primary" @click="emit('draft')">Use this draft</button>
+      <button type="button" class="ghost" @click="emit('copyDraft')">Copy for WhatsApp</button>
+    </div>
     <ol v-if="result.windows.length">
       <li v-for="w in result.windows" :key="w.start" class="window-row">
         <button type="button" class="window" @click="emit('pick', w)">

@@ -1,3 +1,4 @@
+import { type BestDraft, draftText } from './draft'
 import { type Trip, tripLabel } from './trips'
 
 export type StepKind = 'answer' | 'mark' | 'nudge' | 'suggest' | 'windows' | 'markOn'
@@ -32,6 +33,8 @@ export type CrewState = {
   trips: readonly Pick<Trip, 'status'>[]
   /** An open trip of mine that is ready to mark on (see readyToMarkOn). */
   ready?: Pick<Trip, 'id' | 'title' | 'resortId' | 'start' | 'end'> | null
+  /** The top snow window as a trip draft (see bestDraft); the suggest step offers it. */
+  draft?: BestDraft | null
 }
 
 /** The one thing the crew should do next, or null when nothing needs saying. */
@@ -46,6 +49,10 @@ export function nextStep(s: CrewState): Step | null {
   if (s.trips.some((t) => t.status === 'on')) return null
   if (s.marked < 2) return { kind: 'nudge', text: 'Waiting for the others to mark their days.', button: 'Copy invite link' }
   if (s.trips.some((t) => t.status === 'open')) return null
-  if (s.hasWindow) return { kind: 'suggest', text: 'You share free days. Suggest a trip.', button: 'Suggest a trip' }
+  if (s.hasWindow) {
+    return s.draft
+      ? { kind: 'suggest', text: draftText(s.draft), button: 'Use this draft' }
+      : { kind: 'suggest', text: 'You share free days. Suggest a trip.', button: 'Suggest a trip' }
+  }
   return { kind: 'windows', text: 'No shared stretch yet. See where days nearly line up.', button: 'Snow windows' }
 }

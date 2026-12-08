@@ -71,3 +71,12 @@ describe('readyToMarkOn', () => {
     expect(step).toMatchObject({ kind: 'markOn', button: 'Mark it on', tripId: 't1', text: 'Answers are in for Cerler 13-14 Feb. Mark it on?' })
   })
 })
+
+describe('nextStep with a draft', () => {
+  const draft = { start: '2026-12-12', end: '2026-12-13', resortId: 'baqueira', resortName: 'Baqueira', people: 3, marked: 3, snowCm: 18, vibe: null }
+
+  it('the suggest step offers the draft, and plain copy without one', () => {
+    expect(nextStep(state({ draft }))).toMatchObject({ kind: 'suggest', button: 'Use this draft', text: expect.stringContaining('18 cm of snow at Baqueira') })
+    expect(nextStep(state())?.button).toBe('Suggest a trip')
+  })
+})

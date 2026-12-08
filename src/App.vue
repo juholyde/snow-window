@@ -20,6 +20,7 @@ import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib
 import { memberBadges } from './lib/badges'
 import { useToday } from './lib/today'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
+import { type BestDraft, bestDraft, draftMessage } from './lib/draft'
 import { type Step, nextStep, readyToMarkOn } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
 import { inviteMessage, markNudgeMessage } from './lib/share'
@@ -496,6 +497,10 @@ async function openTrip(id: string) {
   await focusAt(`${tripSel(id)} h3`)
 }
 
+const draft = computed(() =>
+  bestDraft(SEASON, counts.value, marked.value, allowed.value, forecasts.value, today.value),
+)
+
 const step = computed(() => {
   const state = {
     people: people.value.length,
@@ -504,6 +509,7 @@ const step = computed(() => {
     waiting: waiting.value,
     hasWindow: bestWindows(SEASON, counts.value, marked.value).windows.length > 0,
     trips: trips.value,
+    draft: draft.value,
     ready: readyToMarkOn(trips.value, people.value.map((p) => p.id), me.value, Date.now()),
   }
   return nextStep(state)
@@ -521,8 +527,29 @@ function runStep({ kind, tripId }: Step) {
   else if (kind === 'nudge') copyInvite()
   else if (kind === 'windows') tab.value = 'windows'
   else if (kind === 'suggest') {
-    tripsPicked.value = 'suggest'
-    tab.value = 'trips'
+    if (draft.value) openDraft(draft.value)
+    else {
+      tripsPicked.value = 'suggest'
+      tab.value = 'trips'
+    }
+  }
+}
+
+/** Opens the suggest form with the draft's dates and resort filled in. */
+function openDraft(d: BestDraft) {
+  chooseResort(d.resortId)
+  tripRange.value = { start: d.start, end: d.end }
+  tripsPicked.value = 'suggest'
+  tab.value = 'trips'
+}
+
+async function copyDraft(d: BestDraft) {
+  const text = draftMessage(d, crewUrl.value)
+  try {
+    await navigator.clipboard.writeText(text)
+    say('Copied. Paste it in the crew chat.')
+  } catch {
+    window.prompt('Copy this line:', text)
   }
 }
 
@@ -915,7 +942,7 @@ onBeforeUnmount(() => {
 
       </section>
       <section v-if="tab === 'windows'" id="panel-windows" class="panel split" role="tabpanel" aria-labelledby="tab-windows">
-        <BestWindows :counts="counts" :people="marked" :waiting="people.length - marked" @pick="pickWindow" @suggest="suggestFrom" />
+        <BestWindows :counts="counts" :people="marked" :waiting="people.length - marked" :draft="draft" @pick="pickWindow" @suggest="suggestFrom" @draft="draft && openDraft(draft)" @copy-draft="draft && copyDraft(draft)" />
         <section class="holidays">
           <h2>Holidays &amp; dates</h2>
           <ul>

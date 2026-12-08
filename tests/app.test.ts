@@ -801,3 +801,33 @@ it('a failed refresh shows when the board was last updated, and the next good on
   await flushPromises()
   expect(chip()).toBe('')
 })
+
+it('the suggest step offers the top window as a draft: the form opens with its dates and resort', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-12', '2026-12-13'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-12', '2026-12-13'] },
+  ])
+  await openApp('ann')
+  const strip = document.querySelector('.trip-nudge')
+  expect(strip?.textContent).toContain('Everyone is free Sat 12 Dec – Sun 13 Dec')
+  await click(buttonNamed('Use this draft'))
+  expect(document.querySelector('.composer .pick-row')?.textContent).toContain('Sat 12 Dec – Sun 13 Dec')
+  expect(document.querySelector('.resort-chips .chip.on')?.textContent?.trim()).toBe(RESORTS[0]?.name)
+  vi.useRealTimers()
+})
+
+it('with no shared days the board offers no draft', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 3, 12))
+  await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days: ['2026-12-12'] },
+    { id: 'ben', name: 'Ben', days: ['2026-12-20'] },
+  ])
+  await openApp('ann')
+  expect(buttonNamed('Use this draft')).toBeUndefined()
+  await click(tab(/Windows/))
+  expect(buttonNamed('Copy for WhatsApp')).toBeUndefined()
+  vi.useRealTimers()
+})
