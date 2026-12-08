@@ -772,3 +772,15 @@ it('resort cards show the crew verdicts from ended rated trips, and nothing for 
   expect(memory?.textContent).toContain('Bluebird all day')
   expect(document.querySelectorAll('[data-resort-memory]')).toHaveLength(1)
 })
+
+it('the welcome card links to a "What we store" sheet that lists the data and how to delete it', async () => {
+  await openApp('ann')
+  const link = buttonNamed('What we store')
+  expect(link).toBeTruthy()
+  const sheet = document.querySelector<HTMLDialogElement>('dialog.notice')
+  expect(sheet?.open).toBe(false)
+  await click(link)
+  expect(sheet?.open).toBe(true)
+  expect(sheet?.textContent).toMatch(/Supabase/)
+  expect(sheet?.textContent).toMatch(/Leave crew/)
+})

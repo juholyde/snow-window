@@ -4,6 +4,7 @@ import type { Person } from '../lib/overlap'
 import type { Session } from '../lib/store'
 import AppIcon from './AppIcon.vue'
 import ProfileFields from './ProfileFields.vue'
+import StoreNotice from './StoreNotice.vue'
 
 /** You: name and avatar, saving a guest account by email, signing in elsewhere, signing out. */
 const props = defineProps<{ open: boolean; session: Session; profile: Person | null; busy: boolean; google: boolean; taken?: readonly { name: string; emoji: string }[] }>()
@@ -87,5 +88,6 @@ watch(
         <button type="button" class="ghost" @click="emit('signOut')">Sign out</button>
       </template>
     </section>
+    <p class="account-block muted-note"><StoreNotice /></p>
   </dialog>
 </template>

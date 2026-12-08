@@ -4,6 +4,7 @@ import { MAX_CREW_NAME } from '../lib/rules'
 import type { Person } from '../lib/overlap'
 import type { CrewPreview } from '../lib/store'
 import ProfileFields from './ProfileFields.vue'
+import StoreNotice from './StoreNotice.vue'
 
 /** First screen without a crew: start one, or join the crew an invite link points to. */
 const props = defineProps<{
@@ -73,6 +74,7 @@ function submit() {
       <p class="welcome-note">
         No sign-up: you start as a guest. Save your account later to use it on another device.
         <button v-if="!profile" type="button" class="link-button" @click="emit('account')">I already have an account</button>
+        <StoreNotice />
       </p>
     </form>
   </section>
