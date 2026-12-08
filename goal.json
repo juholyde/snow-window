@@ -1326,7 +1326,7 @@
       "id": "t90",
       "title": "Add a short What we store notice",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1334,7 +1334,8 @@
       ],
       "why": "Names, days, home city, trips and saved emails sit in Supabase and the crew is in the EU; there is no notice anywhere in the app or repo.",
       "doneWhen": "A plain-language sheet lists what is stored, where, and how to delete it (leave crew, delete profile, or ask the owner); linked from the join screen and the account dialog; a component test shows the link",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "StoreNotice.vue: What we store sheet linked from the welcome card and account dialog; lists stored data from the schema, no region stated (none recorded), deletion = leave crew or owner removes; self-serve delete filed as follow-up."
     },
     {
       "id": "t91",
@@ -1422,6 +1423,20 @@
       "why": "Trips stall at maybe; a deadline on the card and in the copied summary gives the crew a reason to answer.",
       "doneWhen": "A trip can carry an optional answer-by date (migration plus store), the card and share text show days left, it turns urgent on the last day and hides once on or cancelled; tests cover the date logic; Juho pushes the migration",
       "notes": "From /goal research 2026-12-08. Needs a live migration push, so it waits for Juho's go."
+    },
+    {
+      "id": "t97",
+      "title": "Let people delete their own profile",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "The What we store notice (t90) can only say ask the owner: there is no way to delete your profile or sign-in yourself, and the crew is in the EU.",
+      "doneWhen": "A security-definer function deletes the caller's profile, memberships and rows (and the auth user, or documents why not), a Delete my data button in the account dialog asks to confirm and calls it, migration and app tests cover it; Juho pushes the migration",
+      "notes": "Follow-up from t90. Needs a live migration push."
     }
   ],
   "next": "t85",
