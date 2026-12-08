@@ -554,7 +554,7 @@ function drop(d: LocalData, crewId: string, userId: string): LocalData {
 
 export function cleanCrewName(name: string): string {
   const clean = plainText(name).trim().replace(/\s+/g, ' ')
-  if (!clean || clean.length > MAX_CREW_NAME) throw new Error(`Give the crew a name of up to ${MAX_CREW_NAME} characters.`)
+  if (!clean || [...clean].length > MAX_CREW_NAME) throw new Error(`Give the crew a name of up to ${MAX_CREW_NAME} characters.`)
   return clean
 }
 

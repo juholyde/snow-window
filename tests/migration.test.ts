@@ -1,24 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { PGlite } from '@electric-sql/pglite'
+import type { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-const migrations = ['20261125160000_app_snow_window__init.sql', '20261126120000_app_snow_window__stays.sql', '20261127120000_app_snow_window__cars.sql', '20261128120000_app_snow_window__regions.sql', '20261203200000_app_snow_window__checklist.sql', '20261203210000_app_snow_window__revoke_public.sql', '20261204120000_app_snow_window__change_days.sql', '20261205120000_app_snow_window__trip_log.sql', '20261205180000_app_snow_window__plain_text.sql'].map((f) =>
-  readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'),
-)
-
-// Just enough of Supabase auth and the sandbox platform for the migration to run.
-const stub = `
-  create role anon; create role authenticated; create role service_role;
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable
-    as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth to authenticated;
-  grant execute on function auth.uid() to authenticated;
-  create schema platform;
-  create table platform.apps (slug text primary key, name text, join_mode text, allow_anonymous boolean, redirect_urls text[]);
-  create function platform.gate_tables(slug text) returns void language sql as 'select';
-`
+import { bootDb, rowsAs } from './helpers/pglite'
 
 let db: PGlite
 
@@ -35,15 +17,7 @@ async function as<T = unknown>(user: string, sql: string, params: unknown[] = []
   return (row ? Object.values(row)[0] : undefined) as T
 }
 
-async function rows(user: string, sql: string, params: unknown[] = []) {
-  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [user])
-  await db.exec('set role authenticated')
-  try {
-    return (await db.query<Record<string, unknown>>(sql, params)).rows
-  } finally {
-    await db.exec('reset role')
-  }
-}
+const rows = (user: string, sql: string, params: unknown[] = []) => rowsAs(db, user, sql, params)
 
 async function crewWith(owner: string, ...others: string[]) {
   const crew = await as<string>(owner, "select app_snow_window.create_crew('Pyrenees gang')")
@@ -53,9 +27,7 @@ async function crewWith(owner: string, ...others: string[]) {
 }
 
 beforeEach(async () => {
-  db = new PGlite()
-  await db.exec(stub)
-  for (const m of migrations) await db.exec(m)
+  db = await bootDb()
 })
 
 describe('crews', () => {

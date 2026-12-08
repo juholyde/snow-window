@@ -32,7 +32,7 @@ export function cleanName(name: string): string {
 export function cleanEmoji(emoji: string): string {
   const trimmed = plainText(emoji).trim()
   if (!trimmed) throw new Error('Pick an emoji')
-  if (trimmed.length > MAX_EMOJI) throw new Error('Pick a single emoji')
+  if ([...trimmed].length > MAX_EMOJI) throw new Error('Pick a single emoji')
   return trimmed
 }
 
