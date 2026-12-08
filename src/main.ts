@@ -19,4 +19,7 @@ const store: CrewStore =
     ? new SupabaseStore(createClient(url, key), location.origin + location.pathname)
     : new LocalStore(localStorage)
 
-createApp(App, { store, authError }).mount('#app')
+const app = createApp(App, { store, authError })
+// Last resort: errors the boundary can't see (event handlers, watchers) are logged, never swallowed.
+app.config.errorHandler = (err) => console.error(err)
+app.mount('#app')

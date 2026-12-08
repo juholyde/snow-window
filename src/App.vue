@@ -4,6 +4,7 @@ import AccountDialog from './components/AccountDialog.vue'
 import AppIcon from './components/AppIcon.vue'
 import AvailabilityTimeline from './components/AvailabilityTimeline.vue'
 import BestWindows from './components/BestWindows.vue'
+import ErrorBoundary from './components/ErrorBoundary.vue'
 import CrewSheet from './components/CrewSheet.vue'
 import AppToasts from './components/AppToasts.vue'
 import MarkDaysSheet from './components/MarkDaysSheet.vue'
@@ -691,7 +692,17 @@ function flushOnHide() {
   if (document.visibilityState === 'hidden') undoSlot.flush()
 }
 
+/** A promise nobody caught: log it, and tell the crew once per visit that something failed. */
+let toldRejection = false
+function onRejection(e: PromiseRejectionEvent) {
+  console.error(e.reason)
+  if (toldRejection) return
+  toldRejection = true
+  say('Something went wrong in the background. If the board looks stale, reload.', true)
+}
+
 onMounted(async () => {
+  window.addEventListener('unhandledrejection', onRejection)
   refreshForecast()
   weatherPoll = setInterval(refreshForecast, 30 * 60_000)
   await start()
@@ -709,6 +720,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', flushOnHide)
   window.removeEventListener('pagehide', flushNow)
   window.removeEventListener('hashchange', onHash)
+  window.removeEventListener('unhandledrejection', onRejection)
   undoSlot.dispose()
 })
 </script>
@@ -761,6 +773,7 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
+    <ErrorBoundary>
     <main class="stage">
       <section v-if="startError" class="welcome">
         <div class="welcome-card">
@@ -953,6 +966,7 @@ onBeforeUnmount(() => {
       </section>
       </template>
     </main>
+    </ErrorBoundary>
 
     <MarkDaysSheet
       v-if="session && profile"
