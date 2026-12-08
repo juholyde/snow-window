@@ -1253,7 +1253,7 @@
       "id": "t85",
       "title": "Tell the proposer when a trip is ready to mark on",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1261,7 +1261,8 @@
       ],
       "why": "With a trip open, nextStep returns null, so once everyone has answered nobody is prompted to mark it on and the trip stalls.",
       "doneWhen": "When every member has answered, or the first Going is over 3 days old, the proposer sees a next step to mark it on or copy a reminder; nextStep tests cover it",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "readyToMarkOn in nextStep.ts: the proposer of an open trip with a yes sees Answers are in for <trip>. Mark it on? once everyone answered or the trip is 3+ days old (createdAt; responses carry no time). Copy-reminder not added."
     },
     {
       "id": "t86",
