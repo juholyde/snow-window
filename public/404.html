@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#24243d" />
+    <meta name="robots" content="noindex" />
+    <title>Snow Window — taking you to the board</title>
+    <link rel="icon" type="image/png" href="/snow-window/art/logo@512.png" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #24243d; color: #f5f1e9; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: center; }
+      img { width: 120px; height: 120px; }
+      h1 { margin: 16px 0 8px; font-size: 24px; }
+      p { margin: 0 0 20px; color: #d9e0f7; }
+      a { display: inline-block; padding: 10px 18px; border-radius: 999px; background: #ff9569; color: #24243d; font-weight: 700; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/snow-window/art/logo@512.png" alt="Snow Window" />
+      <h1>That page isn't here.</h1>
+      <p>Taking you to the board…</p>
+      <a href="/snow-window/">Back to the board</a>
+    </main>
+    <script>
+      // Keep a #join= code (or any hash) so a mistyped path still opens the invite.
+      location.replace('/snow-window/' + location.hash)
+    </script>
+  </body>
+</html>
