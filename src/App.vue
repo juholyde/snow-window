@@ -23,6 +23,7 @@ import { type BestDraft, bestDraft, draftMessage } from './lib/draft'
 import { type Step, nextStep, readyToMarkOn } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
 import { inviteMessage, markNudgeMessage } from './lib/share'
+import { loadSnapshot, saveSnapshot, sinceLastVisit, takeSnapshot } from './lib/sinceLastVisit'
 import { type Range, span } from './lib/selection'
 import { type Crew, type CrewPreview, type CrewStore, ERROR_COPY, inviteLink, parseInvite, type Session, storeError } from './lib/store'
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
@@ -199,6 +200,21 @@ async function loadMine() {
   if (pick?.id !== crewId.value) selectCrew(pick?.id ?? null)
 }
 
+/** The "Since your last visit" line, and the crews already loaded in this visit. */
+const sinceLine = ref('')
+const visited = new Set<string>()
+watch(crewId, () => { sinceLine.value = '' })
+/** Compares with the snapshot saved by the previous visit on the crew's first load only, so the line stays put while polls run; later loads and hiding save the current board for the next visit. */
+function trackVisit(id: string) {
+  if (!visited.has(id)) {
+    visited.add(id)
+    const prev = loadSnapshot(localStorage, id)
+    sinceLine.value = sinceLastVisit(prev, people.value, trips.value, me.value)
+    if (prev) return
+  }
+  saveSnapshot(localStorage, id, takeSnapshot(people.value, trips.value))
+}
+
 let lastLoadError = ''
 async function refresh() {
   const id = crewId.value
@@ -208,6 +224,7 @@ async function refresh() {
     if (id !== crewId.value) return
     people.value = board.people
     trips.value = board.trips
+    trackVisit(id)
     const first = !loaded.value
     loaded.value = true
     lastLoadedAt.value = new Date()
@@ -757,7 +774,9 @@ const onHash = () => {
 /** A removal waiting on Undo is committed when the page is left or hidden, so it isn't lost. */
 const flushNow = () => undoSlot.flush()
 function flushOnHide() {
-  if (document.visibilityState === 'hidden') undoSlot.flush()
+  if (document.visibilityState !== 'hidden') return
+  undoSlot.flush()
+  if (crewId.value && visited.has(crewId.value) && loaded.value) saveSnapshot(localStorage, crewId.value, takeSnapshot(people.value, trips.value))
 }
 
 /** A promise nobody caught: log it, and tell the crew once per visit that something failed. */
@@ -878,6 +897,10 @@ onBeforeUnmount(() => {
           <div v-if="step" class="trip-nudge">
             <span>{{ step.text }}</span>
             <button v-if="step.button" type="button" class="primary" @click="runStep(step)">{{ step.button }}</button>
+          </div>
+          <div v-if="sinceLine" class="since">
+            <span>{{ sinceLine }}</span>
+            <button type="button" class="ghost" aria-label="Dismiss" @click="sinceLine = ''">×</button>
           </div>
           <div v-if="unmarked.length" class="unmarked">
             <span class="unmarked-names">Not marked yet: {{ unmarked.map((p) => `${p.emoji} ${p.name}`).join(', ') }}</span>

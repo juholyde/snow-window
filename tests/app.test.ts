@@ -885,3 +885,26 @@ it('a poll that fails with not_signed_in offers "Sign in again", which starts ag
   expect(buttonNamed('Sign in again')).toBeUndefined()
   expect(document.querySelector('.row.editable')).not.toBeNull()
 })
+
+it('shows what changed since the last visit, once, and can be dismissed', async () => {
+  const days = ['2027-01-10', '2027-01-11']
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days }, { id: 'ben', name: 'Ben' }])
+  const line = () => document.querySelector('.since')
+
+  await openApp('ann') // first visit: nothing to compare with
+  expect(line()).toBeNull()
+  closeApps()
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+
+  await openApp('ann') // back with nothing new
+  expect(line()).toBeNull()
+  closeApps()
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+
+  await storeFor('ben').changeDays(days, [])
+  await storeFor('ben').createTrip(seed.crewId, { resortId: 'baqueira', title: 'Powder run', note: '', start: '2027-01-10', end: '2027-01-11' })
+  await openApp('ann')
+  expect(line()?.textContent).toContain('Since your last visit: Ben marked days, 1 new trip')
+  await click(buttonNamedLabel('Dismiss'))
+  expect(line()).toBeNull()
+})
