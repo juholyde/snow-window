@@ -1344,7 +1344,7 @@
       "id": "t91",
       "title": "Show what changed since your last visit",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -1352,7 +1352,8 @@
       ],
       "why": "Updates are poll-only, so a returning friend sees no sign anything happened and nothing pulls them back in.",
       "doneWhen": "The app keeps a last-seen snapshot per crew on the device and on return shows a dismissible line such as 2 people marked days, 1 new trip; no line on first visit or when nothing changed; tests cover all three",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "Per-crew localStorage snapshot (day counts, trip statuses); a dismissible Since your last visit line (names who marked days, new / on / cancelled trips), my own changes ignored; pure diff in src/lib/sinceLastVisit.ts."
     },
     {
       "id": "t92",
@@ -1444,7 +1445,7 @@
       "notes": "Follow-up from t90. Needs a live migration push."
     }
   ],
-  "next": "t85",
+  "next": "t64",
   "questions": [
     {
       "question": "Season range",
