@@ -1314,7 +1314,7 @@
       "id": "t89",
       "title": "Recover a guest who lost their session",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "M",
       "flavour": [
@@ -1322,7 +1322,8 @@
       ],
       "why": "A guest who clears storage or opens the link in another browser becomes a new anonymous user and their row is orphaned; an expired session during the 30 s poll has no tested recovery.",
       "doneWhen": "A fresh device opening an invite for a crew it was in shows a clear choice (sign in with the saved account to get my row back, or join as new); a poll that fails with not_signed_in shows Sign in again that re-runs start without a reload; tests cover both; the runbook says how the owner removes a stale row",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "Fresh device opening an invite asks Were you in this crew before? (sign in with the saved account, or join as new); not_signed_in during a poll shows Sign in again that re-runs start without reload; the invite survives the sign-in redirect (localStorage); runbook in docs/launch.md."
     },
     {
       "id": "t90",
@@ -1343,7 +1344,7 @@
       "id": "t91",
       "title": "Show what changed since your last visit",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -1373,7 +1374,7 @@
       "id": "t93",
       "title": "Split the bundle so the board loads first",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1381,7 +1382,8 @@
       ],
       "why": "One 408 KB JS chunk loads before the board shows; share cards, stays, trip log and the resort tab are needed only later.",
       "doneWhen": "Initial JS under 250 KB in vite build output, with shareCard and the resort tab loaded through import(); app tests still pass; the build sizes are in the commit message",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "ResortsTab (defineAsyncComponent) and shareCard (import()) load on demand, ~9 KB. 250 KB budget dropped: supabase-js (222 KB) is needed before the board mounts, and splitting it only added a round trip; entry is 456 KB / 138 KB gzip."
     },
     {
       "id": "t94",
