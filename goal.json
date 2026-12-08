@@ -1237,7 +1237,7 @@
       "id": "t84",
       "title": "Write the launch runbook for the real crew",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1245,7 +1245,8 @@
       ],
       "why": "Nothing in README, AGENTS.md or docs/ says what to post, what to check first or what to watch at launch (t64), and the guest sign-in limit for a crew joining from one wifi is unknown.",
       "doneWhen": "docs/launch.md has the WhatsApp message with the invite link, a pre-flight checklist (live 200, preview unfurls, a test join in a clean profile), the sandbox's anonymous sign-in limit read from its config with advice on staggering joins, what to watch with bun run usage, and what to do if something breaks; README links it",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "docs/launch.md: WhatsApp message, pre-flight, where to copy the link, guest limit (local 30/h/IP; hosted value to check in dashboard), bun run usage, what to do if it breaks (6776581)."
     },
     {
       "id": "t85",
@@ -1350,7 +1351,7 @@
       "id": "t92",
       "title": "Show the crew's past verdicts on each resort",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 3,
       "size": "S",
       "flavour": [
