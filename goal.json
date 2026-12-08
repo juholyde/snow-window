@@ -1326,7 +1326,7 @@
       "id": "t90",
       "title": "Add a short What we store notice",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1398,7 +1398,7 @@
       "id": "t95",
       "title": "Add a branded 404 page that keeps join links working",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 2,
       "size": "S",
       "flavour": [
@@ -1406,7 +1406,8 @@
       ],
       "why": "A mistyped or truncated link under /snow-window/ lands on GitHub's stock 404 during the first WhatsApp wave.",
       "doneWhen": "The build emits dist/404.html with Snow Window branding that sends the visitor to the app root, keeping a #join= hash; curl of a missing path after deploy shows it",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "public/404.html: branded page that location.replace()s to /snow-window/ keeping the hash, with a no-JS link; tests/notFound.test.ts."
     },
     {
       "id": "t96",
