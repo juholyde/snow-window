@@ -698,6 +698,8 @@ it('a tab left open overnight rolls over at midnight: the timeline, week and cou
   const countdown = () => document.querySelector('.countdown-head strong')?.textContent
   const firstWeekday = () => document.querySelector('.week .wd')?.textContent
   await click(tab(/Resorts/))
+  await vi.dynamicImportSettled() // the Resorts tab is a lazy chunk
+  await flushPromises()
 
   expect(timelineToday()).toBe('2026-12-03')
   expect(countdown()).toBe('In 2 days')

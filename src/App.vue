@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import AccountDialog from './components/AccountDialog.vue'
 import AppIcon from './components/AppIcon.vue'
 import AvailabilityTimeline from './components/AvailabilityTimeline.vue'
@@ -10,7 +10,6 @@ import AppToasts from './components/AppToasts.vue'
 import MarkDaysSheet from './components/MarkDaysSheet.vue'
 import TripCompanion from './components/TripCompanion.vue'
 import TripCountdown from './components/TripCountdown.vue'
-import ResortsTab from './components/ResortsTab.vue'
 import TripsTab, { type TripsView } from './components/TripsTab.vue'
 import WelcomeCard from './components/WelcomeCard.vue'
 import { HOLIDAYS, KEY_DATES, SEASON } from './config/calendar'
@@ -29,6 +28,8 @@ import { type Crew, type CrewPreview, type CrewStore, ERROR_COPY, inviteLink, pa
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
 import { type Answer, awaitingAnswer, type CarAction, type ChecklistAction, type LogAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
 import { type Forecasts, loadForecasts } from './lib/weather'
+
+const ResortsTab = defineAsyncComponent(() => import('./components/ResortsTab.vue'))
 
 const props = defineProps<{ store: CrewStore; authError?: string | null }>()
 

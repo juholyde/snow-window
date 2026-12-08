@@ -7,7 +7,6 @@ import { type Day, formatLong } from '../lib/dates'
 import { type Person, stretchPicks } from '../lib/overlap'
 import { type Range, span } from '../lib/selection'
 import { seasonRecap } from '../lib/recap'
-import { shareRecapCard } from '../lib/shareCard'
 import { useToday } from '../lib/today'
 import {
   type Answer,
@@ -117,7 +116,7 @@ const recapping = ref(false)
 async function shareRecap() {
   recapping.value = true
   try {
-    await shareRecapCard(seasonRecap(props.trips, props.people, today.value), props.crewName, import.meta.env.BASE_URL)
+    await (await import('../lib/shareCard')).shareRecapCard(seasonRecap(props.trips, props.people, today.value), props.crewName, import.meta.env.BASE_URL)
   } catch {
     window.alert('Could not make the recap card on this device.')
   } finally {

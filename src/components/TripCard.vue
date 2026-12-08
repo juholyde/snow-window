@@ -7,7 +7,6 @@ import { useToday } from '../lib/today'
 import type { Person } from '../lib/overlap'
 import { downloadIcs, tripIcs } from '../lib/ics'
 import { nudgeMessage, tripSummary } from '../lib/share'
-import { shareTripCard } from '../lib/shareCard'
 import { type Answer, allGoing, type ChecklistAction, coverage, isOver, type LogAction, nights, type CarAction, type StayAction, type Trip, type TripStatus, tally, tripLabel } from '../lib/trips'
 import { type DayWeather, vibeLine } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
@@ -143,7 +142,7 @@ const sharing = ref(false)
 async function shareCard() {
   sharing.value = true
   try {
-    await shareTripCard(props.trip, props.people, tripSummary(props.trip, props.people, props.crewName, props.crewUrl), import.meta.env.BASE_URL)
+    await (await import('../lib/shareCard')).shareTripCard(props.trip, props.people, tripSummary(props.trip, props.people, props.crewName, props.crewUrl), import.meta.env.BASE_URL)
   } catch {
     window.alert('Could not make the card on this device. Try Copy summary instead.')
   } finally {
