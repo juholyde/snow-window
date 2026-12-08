@@ -39,6 +39,10 @@ Schema `app_snow_window` in the shared Supabase sandbox (`~/projects/supabase-sa
 
 `bun run usage` prints counts only (crews, members with days, trips, trips on, trips on where everyone going said yes) through a read-only query. One-time setup: `supabase link --project-ref nodpzopicnfevgmhaaot --workdir .` (writes the gitignored `supabase/.temp/`). Sandbox data persists through winter: projects in a paid organization can't be paused (`~/projects/supabase-sandbox/README.md`, other limits).
 
+## Launch
+
+The launch-day runbook for the real crew (WhatsApp message, pre-flight checks, sign-in limit, what to watch): [`docs/launch.md`](docs/launch.md).
+
 ## Look
 
 The interface uses the illustrated Pyrenees panorama and Snow Window wordmark, with indigo ink, warm paper, teal availability marks and apricot highlights. Shared colors are defined in `src/style.css`. Artwork and generation prompts are in `public/art/`. The calendar’s **Go to month** control jumps across the season, and **Calendar key** explains its markings. Resort photos in `public/resorts/` come from Wikimedia Commons under free licences; each card credits its author and licence and links the source page.
