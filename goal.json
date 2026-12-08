@@ -1298,7 +1298,7 @@
       "id": "t88",
       "title": "Turn the best snow window into a one-tap trip draft",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "M",
       "flavour": [
@@ -1307,13 +1307,14 @@
       ],
       "why": "Suggesting a trip opens a blank form; picking dates is where a casual friend stalls. Joining the forecast (weather.ts) with the free windows (overlap.ts) also gives a reason to reopen: everyone free Sat, 18 cm at Baqueira.",
       "doneWhen": "The suggest step and the Windows tab offer the top window as a draft: TripForm opens with its dates and the resort with the best forecast snow (or the crew's first resort without a forecast); a copyable line for WhatsApp; tests cover the prefill and the no-overlap case",
-      "notes": "From /goal research 2026-12-08. Merges the gaps scout's prefilled draft and the sparks scout's powder alert."
+      "notes": "From /goal research 2026-12-08. Merges the gaps scout's prefilled draft and the sparks scout's powder alert.",
+      "result": "src/lib/draft.ts bestDraft joins the top free window with the crew resort forecasting most snow; the board suggest step and the Windows tab offer Use this draft (prefilled TripForm) and Copy for WhatsApp. Lead fixed wording (All N of us) and the phone layout."
     },
     {
       "id": "t89",
       "title": "Recover a guest who lost their session",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 4,
       "size": "M",
       "flavour": [
@@ -1372,7 +1373,7 @@
       "id": "t93",
       "title": "Split the bundle so the board loads first",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1386,7 +1387,7 @@
       "id": "t94",
       "title": "Test LocalStore and SupabaseStore against one contract",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "M",
       "flavour": [
@@ -1394,7 +1395,8 @@
       ],
       "why": "All component tests run on LocalStore while the real rules live in SQL; a rule that drifts (name limits, crew cap, status changes, change_days merge) passes tests and fails live.",
       "doneWhen": "One shared case table runs against LocalStore and against the PGlite migration database; any drift is fixed or listed in the test as known",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "tests/storeContract.test.ts runs one 39-row rule table against LocalStore and SupabaseStore over the PGlite migrations; fixed client length checks counting UTF-16 units instead of characters (emoji, crew name, trip title/note, stay, car note)."
     },
     {
       "id": "t95",
