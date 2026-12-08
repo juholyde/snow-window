@@ -1267,7 +1267,7 @@
       "id": "t86",
       "title": "Catch render errors with a reload screen",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1352,7 +1352,7 @@
       "id": "t92",
       "title": "Show the crew's past verdicts on each resort",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 3,
       "size": "S",
       "flavour": [
@@ -1361,7 +1361,8 @@
       ],
       "why": "Trip-log stars and lines (TripLogPanel) are never reused; seeing your crew's 4.5 at Formigal helps pick the next trip.",
       "doneWhen": "Resort cards show the crew's average stars, trip count and latest verdict line for resorts with rated ended trips, nothing otherwise; a test covers both",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "resortMemories in src/lib/resortMemory.ts: resort cards show crew average stars, rated-trip count and latest line from ended rated trips (bdcd38d rebased)."
     },
     {
       "id": "t93",
