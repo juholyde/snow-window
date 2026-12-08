@@ -1268,7 +1268,7 @@
       "id": "t86",
       "title": "Catch render errors with a reload screen",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1276,13 +1276,14 @@
       ],
       "why": "main.ts mounts with no app.config.errorHandler, so one render throw (bad row data, a weather parse) blanks the app for the whole crew.",
       "doneWhen": "A child component that throws shows a Something broke, Reload card instead of a blank page; unhandled promise rejections toast once; a test mounts a throwing component and finds the fallback",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "ErrorBoundary.vue wraps the main stage (onErrorCaptured -> Something broke card with Reload); unhandledrejection toasts once; app.config.errorHandler logs."
     },
     {
       "id": "t87",
       "title": "Show when the board is stale or offline",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 4,
       "size": "S",
       "flavour": [
