@@ -24,6 +24,9 @@ const emit = defineEmits<{
 const name = ref(props.profile?.name ?? '')
 const emoji = ref(props.profile?.emoji ?? '⛷️')
 const crewName = ref('')
+/** A fresh device can't know who you were: asks before joining, and "Join as new" opens the form. */
+const asNew = ref(false)
+const choosing = computed(() => Boolean(props.preview) && !props.profile && !asNew.value)
 const ready = computed(() => Boolean(name.value.trim() && emoji.value.trim()))
 
 function submit() {
@@ -55,27 +58,36 @@ function submit() {
         </p>
       </template>
 
-      <ProfileFields v-if="!profile" v-model:name="name" v-model:emoji="emoji" :taken="preview?.members" />
-      <p v-else class="welcome-as">
-        <span class="avatar">{{ profile.emoji }}</span> As <strong>{{ profile.name }}</strong>
-      </p>
-
-      <label v-if="!preview" class="field">
-        <span>Crew name</span>
-        <input v-model="crewName" type="text" :maxlength="MAX_CREW_NAME" placeholder="Pyrenees gang" required />
-      </label>
-
-      <div class="welcome-actions">
-        <button type="submit" class="primary" :disabled="busy || !ready || (!preview && !crewName.trim())">
-          {{ preview ? 'Join the crew' : 'Create crew' }}
-        </button>
-        <button v-if="canCancel" type="button" class="ghost" @click="emit('cancel')">Cancel</button>
+      <div v-if="choosing" class="welcome-choice">
+        <p class="welcome-lead">Were you in this crew before? Sign in with your saved account.</p>
+        <div class="welcome-actions">
+          <button type="button" class="primary" @click="emit('account')">Sign in with my saved account</button>
+          <button type="button" class="ghost" @click="asNew = true">Join as new</button>
+        </div>
       </div>
-      <p class="welcome-note">
-        No sign-up: you start as a guest. Save your account later to use it on another device.
-        <button v-if="!profile" type="button" class="link-button" @click="emit('account')">I already have an account</button>
-        <StoreNotice />
-      </p>
+      <template v-else>
+        <ProfileFields v-if="!profile" v-model:name="name" v-model:emoji="emoji" :taken="preview?.members" />
+        <p v-else class="welcome-as">
+          <span class="avatar">{{ profile.emoji }}</span> As <strong>{{ profile.name }}</strong>
+        </p>
+  
+        <label v-if="!preview" class="field">
+          <span>Crew name</span>
+          <input v-model="crewName" type="text" :maxlength="MAX_CREW_NAME" placeholder="Pyrenees gang" required />
+        </label>
+  
+        <div class="welcome-actions">
+          <button type="submit" class="primary" :disabled="busy || !ready || (!preview && !crewName.trim())">
+            {{ preview ? 'Join the crew' : 'Create crew' }}
+          </button>
+          <button v-if="canCancel" type="button" class="ghost" @click="emit('cancel')">Cancel</button>
+        </div>
+        <p class="welcome-note">
+          No sign-up: you start as a guest. Save your account later to use it on another device.
+          <button v-if="!profile" type="button" class="link-button" @click="emit('account')">I already have an account</button>
+          <StoreNotice />
+        </p>
+      </template>
     </form>
   </section>
 </template>

@@ -2,7 +2,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RESORTS } from '../src/config/resorts'
-import { LocalStore } from '../src/lib/store'
+import { LocalStore, storeError } from '../src/lib/store'
 import { closeApps, openApp, resetBrowser, seedCrew, seedTrip, storeFor } from './helpers/app'
 
 beforeEach(resetBrowser)
@@ -77,6 +77,7 @@ it('a second person joins by invite link and lands in the crew', async () => {
   await openApp('ben')
 
   expect(text()).toContain('Join Pyrenees gang')
+  await click(buttonNamed('Join as new'))
   await typeInto(document.querySelector('input.name-input'), 'Ben')
   await click(buttonNamed('Join the crew'))
 
@@ -200,6 +201,7 @@ it('my own row is listed first on the board, above longer-standing members', asy
   const { code } = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann', days: ['2026-12-05'] }])
   location.hash = `#join=${code}`
   await openApp('ben')
+  await click(buttonNamed('Join as new'))
   await typeInto(document.querySelector('input.name-input'), 'Ben')
   await click(buttonNamed('Join the crew'))
 
@@ -830,4 +832,46 @@ it('with no shared days the board offers no draft', async () => {
   await click(tab(/Windows/))
   expect(buttonNamed('Copy for WhatsApp')).toBeUndefined()
   vi.useRealTimers()
+})
+
+it('a fresh device opening an invite is asked if it was in the crew before; the saved account lands in the crew', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  await seed.ownerStore.saveAccount('ann@example.com')
+  localStorage.removeItem('snow-window:local:me')
+  location.hash = `#join=${seed.code}`
+  await openApp('fresh')
+  expect(text()).toContain('Were you in this crew before?')
+  expect(document.querySelector('input.name-input')).toBeNull()
+
+  await click(buttonNamed('Sign in with my saved account'))
+  await typeInto(document.querySelector('dialog.account input[type=email]'), 'ann@example.com')
+  await click(document.querySelector('dialog.account form button.primary'))
+  expect(text()).not.toContain('Were you in this crew before?')
+  expect(text()).toContain('Welcome back to Pyrenees gang.')
+  expect(document.querySelector('.row.editable')).not.toBeNull()
+})
+
+it('"Join as new" opens the usual join form', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  location.hash = `#join=${seed.code}`
+  await openApp('fresh')
+  await click(buttonNamed('Join as new'))
+  expect(text()).not.toContain('Were you in this crew before?')
+  expect(document.querySelector('input.name-input')).not.toBeNull()
+  expect(buttonNamed('Join the crew')).toBeTruthy()
+})
+
+it('a poll that fails with not_signed_in offers "Sign in again", which starts again without a reload', async () => {
+  await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  await openApp('ann')
+  expect(buttonNamed('Sign in again')).toBeUndefined()
+  const failing = vi.spyOn(LocalStore.prototype, 'loadCrew').mockRejectedValue(storeError('not_signed_in'))
+  document.dispatchEvent(new Event('visibilitychange'))
+  await flushPromises()
+  expect(buttonNamed('Sign in again')).toBeTruthy()
+
+  failing.mockRestore()
+  await click(buttonNamed('Sign in again'))
+  expect(buttonNamed('Sign in again')).toBeUndefined()
+  expect(document.querySelector('.row.editable')).not.toBeNull()
 })

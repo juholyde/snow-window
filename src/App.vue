@@ -25,7 +25,7 @@ import { type Step, nextStep, readyToMarkOn } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
 import { inviteMessage, markNudgeMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
-import { type Crew, type CrewPreview, type CrewStore, inviteLink, parseInvite, type Session, storeError } from './lib/store'
+import { type Crew, type CrewPreview, type CrewStore, ERROR_COPY, inviteLink, parseInvite, type Session, storeError } from './lib/store'
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
 import { type Answer, awaitingAnswer, type CarAction, type ChecklistAction, type LogAction, MAX_TRIP_DAYS, type StayAction, type Trip, type TripDraft, type TripStatus } from './lib/trips'
 import { type Forecasts, loadForecasts } from './lib/weather'
@@ -56,6 +56,8 @@ const loaded = ref(false)
 /** When the board last loaded, and whether the latest refresh failed: a stale board says so. */
 const lastLoadedAt = ref<Date | null>(null)
 const loadFailed = ref(false)
+/** The latest refresh said the session is gone; shows "Sign in again" until a refresh works. */
+const signedOut = ref(false)
 const staleChip = computed(() => {
   if (!loadFailed.value) return ''
   const at = lastLoadedAt.value?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -208,6 +210,7 @@ async function refresh() {
     loaded.value = true
     lastLoadedAt.value = new Date()
     loadFailed.value = false
+    signedOut.value = false
     lastLoadError = ''
     if (first) {
       await nextTick()
@@ -223,6 +226,7 @@ async function refresh() {
     // The poll retries every 30s: say each distinct failure once.
     loadFailed.value = true
     const message = (e as Error).message
+    signedOut.value = message === ERROR_COPY.not_signed_in
     if (message !== lastLoadError) say(`Couldn't load the crew: ${message}`, true)
     lastLoadError = message
   }
@@ -242,6 +246,13 @@ async function start() {
     history.replaceState(null, '', location.pathname + location.search)
     await openInvite(code)
   }
+}
+
+/** Re-runs the start (a fresh session) without a page reload, then reloads the board. */
+async function signInAgain() {
+  lastLoadError = ''
+  await start()
+  if (!startError.value) await refresh()
 }
 
 async function openInvite(code: string) {
@@ -421,7 +432,16 @@ async function signIn(email: string) {
   if (!(await act(() => props.store.signIn(email)))) return
   accountOpen.value = false
   if (props.store.kind === 'shared') say('Check your email for the sign-in link.')
-  else await start()
+  else {
+    await start()
+    // Signed in from an invite: if that account was already in the crew, land in it.
+    const back = preview.value && crews.value.find((c) => c.id === preview.value?.id)
+    if (back) {
+      cancelWelcome()
+      selectCrew(back.id)
+      say(`Welcome back to ${back.name}.`)
+    }
+  }
 }
 
 async function google(mode: 'save' | 'signin') {
@@ -813,6 +833,10 @@ onBeforeUnmount(() => {
 
     <ErrorBoundary>
     <main class="stage">
+      <p v-if="signedOut" class="welcome-warn signed-out" role="alert">
+        You were signed out.
+        <button type="button" class="link-button" @click="signInAgain">Sign in again</button>
+      </p>
       <section v-if="startError" class="welcome">
         <div class="welcome-card">
           <h2>Couldn't start</h2>

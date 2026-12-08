@@ -65,5 +65,6 @@ It prints counts only: `crews`, `members_with_days`, `trips`, `trips_on`, `trips
 - **"That invite link no longer works".** The link was reset or the code is wrong. Copy a fresh one from the crew sheet.
 - **Google sign-in blocked in WhatsApp's browser.** Ask the person to open the link in Safari/Chrome, or use the email link.
 - **Someone joined the wrong crew or a stranger got the link.** Crew sheet, remove the person, then **Make a new link**.
+- **Someone lost their guest session** (cleared storage, new browser) and shows twice in the crew. If they saved an account they sign in with it and the old row is theirs again. If not, the old row is stale: open the crew sheet, tap **Remove** on it (the owner's remove-member action), then they join again from the invite link as new.
 - **Crew full (20).** Start a second crew, or remove inactive people.
 - **Anything else.** Screenshot it, then write it down as a task with what the person did and what they saw. Do not edit the database by hand.
