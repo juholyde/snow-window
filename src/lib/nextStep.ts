@@ -41,7 +41,7 @@ export function nextStep(s: CrewState): Step | null {
     return { kind: 'answer', text, button: 'Answer' }
   }
   if (s.people < 2) return null
-  if (s.ready) return { kind: 'markOn', text: `Everyone has answered ${tripLabel(s.ready)}. Mark it on?`, button: 'Mark it on', tripId: s.ready.id }
+  if (s.ready) return { kind: 'markOn', text: `Answers are in for ${tripLabel(s.ready)}. Mark it on?`, button: 'Mark it on', tripId: s.ready.id }
   if (!s.iMarked) return { kind: 'mark', text: 'Mark the days you are free.', button: 'Mark days' }
   if (s.trips.some((t) => t.status === 'on')) return null
   if (s.marked < 2) return { kind: 'nudge', text: 'Waiting for the others to mark their days.', button: 'Copy invite link' }

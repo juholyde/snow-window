@@ -68,6 +68,6 @@ describe('readyToMarkOn', () => {
 
   it('becomes the next step with a mark-on button', () => {
     const step = nextStep(state({ trips: [{ status: 'open' }], ready: trip() }))
-    expect(step).toMatchObject({ kind: 'markOn', button: 'Mark it on', tripId: 't1', text: 'Everyone has answered Cerler 13-14 Feb. Mark it on?' })
+    expect(step).toMatchObject({ kind: 'markOn', button: 'Mark it on', tripId: 't1', text: 'Answers are in for Cerler 13-14 Feb. Mark it on?' })
   })
 })
