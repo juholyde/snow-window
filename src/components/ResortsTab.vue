@@ -3,17 +3,20 @@ import { computed } from 'vue'
 import type { Resort } from '../config/resorts'
 import { groupByArea } from '../lib/areas'
 import { type Day, addDays, formatWeekday } from '../lib/dates'
+import { resortMemories } from '../lib/resortMemory'
 import { useToday } from '../lib/today'
+import type { Trip } from '../lib/trips'
 import type { Forecasts } from '../lib/weather'
 import AppIcon from './AppIcon.vue'
 import ResortTravel from './ResortTravel.vue'
 
-const props = defineProps<{ forecasts: Forecasts | null; resortId: string; resorts: Resort[]; homeCity: string | null; error: boolean }>()
+const props = defineProps<{ forecasts: Forecasts | null; resortId: string; resorts: Resort[]; homeCity: string | null; error: boolean; trips?: Trip[] }>()
 const emit = defineEmits<{ use: [id: string]; account: [] }>()
 
 const base = import.meta.env.BASE_URL
 
 const today = useToday()
+const memories = computed(() => resortMemories(props.trips ?? [], today.value))
 const week = computed<Day[]>(() => Array.from({ length: 7 }, (_, i) => addDays(today.value, i)))
 
 /** Resorts with the most snow in the coming week first. */
@@ -21,7 +24,7 @@ const cards = computed(() =>
   props.resorts.map((r) => {
     const days = week.value.map((d) => ({ day: d, w: props.forecasts?.[r.id]?.[d] ?? null }))
     const snow = days.reduce((sum, x) => sum + (x.w?.snowCm ?? 0), 0)
-    return { r, days, snow }
+    return { r, days, snow, memory: memories.value[r.id] ?? null }
   }).sort((a, b) => b.snow - a.snow),
 )
 
@@ -53,6 +56,11 @@ const groups = computed(() => groupByArea(cards.value, (c) => c.r.area))
             <small>next 7 days</small>
           </span>
         </header>
+        <p v-if="c.memory" class="resort-memory" :data-resort-memory="c.r.id">
+          <AppIcon name="star" :size="14" />
+          <span><strong>{{ c.memory.stars }}</strong> from your crew · {{ c.memory.trips }} {{ c.memory.trips === 1 ? 'trip' : 'trips' }}</span>
+          <q v-if="c.memory.line" class="memory-line">{{ c.memory.line }}</q>
+        </p>
         <ResortTravel :resort="c.r" :home-city="homeCity" @setup="emit('account')" />
         <ol class="week">
           <li v-for="x in c.days" :key="x.day" :class="{ fresh: (x.w?.snowCm ?? 0) >= 5 }">

@@ -920,3 +920,6 @@ small { font-size: 12px; }
 .companion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .companion-body .primary { align-self: flex-start; justify-self: start; }
 .recap-btn { margin-left: auto; }
+.resort-memory { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; font-size: 13px; color: var(--ink-2); }
+.resort-memory strong { color: var(--ink); }
+.memory-line { flex-basis: 100%; font-style: italic; }

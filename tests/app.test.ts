@@ -757,3 +757,18 @@ it('a member who ran an ended trip shows a badge, and the crew sheet switch hide
   expect(localStorage.getItem('snow-window:badges')).toBe('off')
   vi.useRealTimers()
 })
+
+it('resort cards show the crew verdicts from ended rated trips, and nothing for other resorts', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 10, 12))
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }, { id: 'ben', name: 'Ben' }])
+  const past = await seedTrip(seed, { start: '2026-12-05', end: '2026-12-06', on: true })
+  await storeFor('ben').rateTrip(past, 5, 'Bluebird all day')
+  await openApp('ann')
+  await click(tab(/Resorts/))
+  const memory = document.querySelector('[data-resort-memory="baqueira"]')
+  expect(memory?.textContent).toContain('5')
+  expect(memory?.textContent).toContain('1 trip')
+  expect(memory?.textContent).toContain('Bluebird all day')
+  expect(document.querySelectorAll('[data-resort-memory]')).toHaveLength(1)
+})

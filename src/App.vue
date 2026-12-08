@@ -942,7 +942,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-if="tab === 'resorts'" id="panel-resorts" class="panel scroll-panel" role="tabpanel" aria-labelledby="tab-resorts">
-        <ResortsTab :forecasts="forecasts" :resort-id="boardResortId" :resorts="allowed" :home-city="homeCity" :error="forecastError" @use="useResort" @account="accountOpen = true" />
+        <ResortsTab :forecasts="forecasts" :resort-id="boardResortId" :resorts="allowed" :home-city="homeCity" :error="forecastError" :trips="trips" @use="useResort" @account="accountOpen = true" />
         <p class="credits">
           Weather from <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a>, 16 days ahead, refreshed every 30 minutes.
           Webcams open on each resort's own site.
