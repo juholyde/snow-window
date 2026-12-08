@@ -30,7 +30,7 @@ const dialog = ref<HTMLDialogElement | null>(null)
       </p>
       <h3>Delete it</h3>
       <ul>
-        <li><strong>Leave crew</strong> (in Your crews) removes you from that crew and deletes your days, answers, trips and ratings in it.</li>
+        <li><strong>Leave crew</strong> (in Your crews) removes you from that crew and deletes your answers, ratings, car seats and the trips you suggested in it. Your free days stay on your profile.</li>
         <li>The crew owner can remove you from the crew too.</li>
         <li>Your profile and sign-in can't be deleted in the app yet. Ask the crew owner to remove you, or the app's owner to delete the rest.</li>
       </ul>
