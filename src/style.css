@@ -313,6 +313,8 @@ body { overflow: hidden; }
 .trips-bar .seg > button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; font-size: 15px; }
 .trip-nudge { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: var(--orange-wash); color: var(--orange-deep); font-weight: 650; }
 .trip-nudge .primary { flex: none; padding: 7px 14px; }
+.trip-nudge.draft { flex-wrap: wrap; justify-content: flex-start; }
+.trip-nudge.draft > span { flex: 1 1 100%; }
 .unmarked { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; line-height: 1.25; }
 .unmarked-names { min-width: 0; overflow-wrap: anywhere; }
 .unmarked .ghost { flex: none; }
@@ -747,7 +749,7 @@ a.stay-name { text-decoration: underline; text-decoration-color: var(--orange); 
   .side { max-height: 36dvh; }
   .board-key .legend { max-width: 260px; }
   .split { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
-  .split > section { overflow: visible; }
+  .split > section { overflow: visible; min-height: auto; }
   .tab-count { display: none; }
   .window-row { flex-direction: column; }
   .suggest-view { gap: 8px; }

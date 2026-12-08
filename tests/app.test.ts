@@ -811,7 +811,7 @@ it('the suggest step offers the top window as a draft: the form opens with its d
   ])
   await openApp('ann')
   const strip = document.querySelector('.trip-nudge')
-  expect(strip?.textContent).toContain('Everyone is free Sat 12 Dec – Sun 13 Dec')
+  expect(strip?.textContent).toContain('All 2 of us are free Sat 12 Dec – Sun 13 Dec')
   await click(buttonNamed('Use this draft'))
   expect(document.querySelector('.composer .pick-row')?.textContent).toContain('Sat 12 Dec – Sun 13 Dec')
   expect(document.querySelector('.resort-chips .chip.on')?.textContent?.trim()).toBe(RESORTS[0]?.name)

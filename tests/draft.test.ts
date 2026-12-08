@@ -24,9 +24,9 @@ describe('bestDraft', () => {
     const d = draft([ann, ben], { baqueira: forecast(2), masella: forecast(18) })
     if (!d) throw new Error('expected a draft')
     expect(d).toMatchObject({ start: '2026-12-12', end: '2026-12-13', resortId: 'masella', resortName: 'Masella', snowCm: 18, people: 2, marked: 2 })
-    expect(draftText(d)).toBe('Everyone is free Sat 12 Dec – Sun 13 Dec, 18 cm of snow at Masella. Suggest it?')
+    expect(draftText(d)).toBe('All 2 of us are free Sat 12 Dec – Sun 13 Dec, 18 cm of snow at Masella. Suggest it?')
     expect(draftMessage(d, 'https://x/#c')).toBe(
-      "🏂 We're all free Sat 12 Dec – Sun 13 Dec with 18 cm of fresh snow forecast at Masella. Shall we make it a trip? https://x/#c",
+      "🏂 All 2 of us are free Sat 12 Dec – Sun 13 Dec with 18 cm of fresh snow forecast at Masella. Shall we make it a trip? https://x/#c",
     )
   })
 

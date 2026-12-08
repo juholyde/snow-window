@@ -54,17 +54,17 @@ export function bestDraft(
 }
 
 const dates = (d: Range) => (d.start === d.end ? formatLong(d.start) : `${formatLong(d.start)} – ${formatLong(d.end)}`)
-const all = (d: BestDraft) => d.people >= d.marked
-const partial = (d: BestDraft) => `${d.people} of ${d.marked} of us are free`
+/** Counts only people who marked days, like the Windows header: "everyone" would include those who haven't. */
+const who = (d: BestDraft) => (d.people >= d.marked ? `All ${d.marked} of us are free` : `${d.people} of ${d.marked} of us are free`)
 
 /** The draft in one friendly sentence: the strip's text on the board. */
 export function draftText(d: BestDraft): string {
   const snow = d.snowCm ? `, ${d.snowCm} cm of snow at ${d.resortName}` : `, ${d.resortName}`
-  return `${all(d) ? 'Everyone is free' : partial(d)} ${dates(d)}${snow}. Suggest it?`
+  return `${who(d)} ${dates(d)}${snow}. Suggest it?`
 }
 
 /** The draft as a line to paste into WhatsApp. */
 export function draftMessage(d: BestDraft, crewUrl: string): string {
   const snow = d.snowCm ? ` with ${d.snowCm} cm of fresh snow forecast at ${d.resortName}` : ` for ${d.resortName}`
-  return `🏂 ${all(d) ? "We're all free" : partial(d)} ${dates(d)}${snow}. Shall we make it a trip? ${crewUrl}`
+  return `🏂 ${who(d)} ${dates(d)}${snow}. Shall we make it a trip? ${crewUrl}`
 }
