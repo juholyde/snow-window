@@ -1218,9 +1218,207 @@
       "why": "t75's vibe line has no windy case because the forecast fetch has no wind; wind closes lifts in the Pyrenees.",
       "doneWhen": "forecastUrl requests wind_speed_10m_max (or gusts), vibeLine returns a windy line above a threshold, with tests",
       "result": "Forecast fetches wind_speed_10m_max and wind_gusts_10m_max; vibeLine says Windy up top at gusts >= 60 or wind >= 40 km/h, ranked below storm, above snow; unknown wind never windy (c5ca203)."
+    },
+    {
+      "id": "t83",
+      "title": "List who has not marked days yet, with a copy-nudge",
+      "kind": "labour",
+      "status": "doing",
+      "importance": 5,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "nextStep.ts only says Waiting for the others; with 8 invited and 3 marked nobody sees who is missing or what to say. The t42 nudge covers trip answers, not marking days.",
+      "doneWhen": "The Board lists crew members with no marked days (name and emoji) and a button copies a WhatsApp message naming them with the invite link; a component test covers none, some and all marked",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t84",
+      "title": "Write the launch runbook for the real crew",
+      "kind": "labour",
+      "status": "doing",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Nothing in README, AGENTS.md or docs/ says what to post, what to check first or what to watch at launch (t64), and the guest sign-in limit for a crew joining from one wifi is unknown.",
+      "doneWhen": "docs/launch.md has the WhatsApp message with the invite link, a pre-flight checklist (live 200, preview unfurls, a test join in a clean profile), the sandbox's anonymous sign-in limit read from its config with advice on staggering joins, what to watch with bun run usage, and what to do if something breaks; README links it",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t85",
+      "title": "Tell the proposer when a trip is ready to mark on",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "With a trip open, nextStep returns null, so once everyone has answered nobody is prompted to mark it on and the trip stalls.",
+      "doneWhen": "When every member has answered, or the first Going is over 3 days old, the proposer sees a next step to mark it on or copy a reminder; nextStep tests cover it",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t86",
+      "title": "Catch render errors with a reload screen",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "main.ts mounts with no app.config.errorHandler, so one render throw (bad row data, a weather parse) blanks the app for the whole crew.",
+      "doneWhen": "A child component that throws shows a Something broke, Reload card instead of a blank page; unhandled promise rejections toast once; a test mounts a throwing component and finds the fallback",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t87",
+      "title": "Show when the board is stale or offline",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "A failed poll toasts once and goes silent (App.vue load error path), so on a mountain signal someone reads an old board with no hint it is old.",
+      "doneWhen": "After a failed refresh the board shows a Last updated HH:MM chip, cleared on the next success; a component test with a failing store covers both states",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t88",
+      "title": "Turn the best snow window into a one-tap trip draft",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "interesting",
+        "fun"
+      ],
+      "why": "Suggesting a trip opens a blank form; picking dates is where a casual friend stalls. Joining the forecast (weather.ts) with the free windows (overlap.ts) also gives a reason to reopen: everyone free Sat, 18 cm at Baqueira.",
+      "doneWhen": "The suggest step and the Windows tab offer the top window as a draft: TripForm opens with its dates and the resort with the best forecast snow (or the crew's first resort without a forecast); a copyable line for WhatsApp; tests cover the prefill and the no-overlap case",
+      "notes": "From /goal research 2026-12-08. Merges the gaps scout's prefilled draft and the sparks scout's powder alert."
+    },
+    {
+      "id": "t89",
+      "title": "Recover a guest who lost their session",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 4,
+      "size": "M",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "A guest who clears storage or opens the link in another browser becomes a new anonymous user and their row is orphaned; an expired session during the 30 s poll has no tested recovery.",
+      "doneWhen": "A fresh device opening an invite for a crew it was in shows a clear choice (sign in with the saved account to get my row back, or join as new); a poll that fails with not_signed_in shows Sign in again that re-runs start without a reload; tests cover both; the runbook says how the owner removes a stale row",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t90",
+      "title": "Add a short What we store notice",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Names, days, home city, trips and saved emails sit in Supabase and the crew is in the EU; there is no notice anywhere in the app or repo.",
+      "doneWhen": "A plain-language sheet lists what is stored, where, and how to delete it (leave crew, delete profile, or ask the owner); linked from the join screen and the account dialog; a component test shows the link",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t91",
+      "title": "Show what changed since your last visit",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "Updates are poll-only, so a returning friend sees no sign anything happened and nothing pulls them back in.",
+      "doneWhen": "The app keeps a last-seen snapshot per crew on the device and on return shows a dismissible line such as 2 people marked days, 1 new trip; no line on first visit or when nothing changed; tests cover all three",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t92",
+      "title": "Show the crew's past verdicts on each resort",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful",
+        "fun"
+      ],
+      "why": "Trip-log stars and lines (TripLogPanel) are never reused; seeing your crew's 4.5 at Formigal helps pick the next trip.",
+      "doneWhen": "Resort cards show the crew's average stars, trip count and latest verdict line for resorts with rated ended trips, nothing otherwise; a test covers both",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t93",
+      "title": "Split the bundle so the board loads first",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "One 408 KB JS chunk loads before the board shows; share cards, stays, trip log and the resort tab are needed only later.",
+      "doneWhen": "Initial JS under 250 KB in vite build output, with shareCard and the resort tab loaded through import(); app tests still pass; the build sizes are in the commit message",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t94",
+      "title": "Test LocalStore and SupabaseStore against one contract",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "M",
+      "flavour": [
+        "interesting"
+      ],
+      "why": "All component tests run on LocalStore while the real rules live in SQL; a rule that drifts (name limits, crew cap, status changes, change_days merge) passes tests and fails live.",
+      "doneWhen": "One shared case table runs against LocalStore and against the PGlite migration database; any drift is fixed or listed in the test as known",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t95",
+      "title": "Add a branded 404 page that keeps join links working",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "flavour": [
+        "fun"
+      ],
+      "why": "A mistyped or truncated link under /snow-window/ lands on GitHub's stock 404 during the first WhatsApp wave.",
+      "doneWhen": "The build emits dist/404.html with Snow Window branding that sends the visitor to the app root, keeping a #join= hash; curl of a missing path after deploy shows it",
+      "notes": "From /goal research 2026-12-08."
+    },
+    {
+      "id": "t96",
+      "title": "Let the proposer set an answer-by date",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 3,
+      "size": "S",
+      "flavour": [
+        "meaningful"
+      ],
+      "why": "Trips stall at maybe; a deadline on the card and in the copied summary gives the crew a reason to answer.",
+      "doneWhen": "A trip can carry an optional answer-by date (migration plus store), the card and share text show days left, it turns urgent on the last day and hides once on or cancelled; tests cover the date logic; Juho pushes the migration",
+      "notes": "From /goal research 2026-12-08. Needs a live migration push, so it waits for Juho's go."
     }
   ],
-  "next": "t64",
+  "next": "t83",
   "questions": [
     {
       "question": "Season range",
