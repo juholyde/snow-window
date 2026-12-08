@@ -1283,7 +1283,7 @@
       "id": "t87",
       "title": "Show when the board is stale or offline",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1291,13 +1291,14 @@
       ],
       "why": "A failed poll toasts once and goes silent (App.vue load error path), so on a mountain signal someone reads an old board with no hint it is old.",
       "doneWhen": "After a failed refresh the board shows a Last updated HH:MM chip, cleared on the next success; a component test with a failing store covers both states",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "App.vue shows an \"Offline · last updated HH:MM\" chip (aria-live polite) beside the board when a refresh fails; the next good load clears it. App test covers both."
     },
     {
       "id": "t88",
       "title": "Turn the best snow window into a one-tap trip draft",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 4,
       "size": "M",
       "flavour": [
@@ -1385,7 +1386,7 @@
       "id": "t94",
       "title": "Test LocalStore and SupabaseStore against one contract",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 3,
       "size": "M",
       "flavour": [
