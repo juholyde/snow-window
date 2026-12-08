@@ -2,6 +2,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RESORTS } from '../src/config/resorts'
+import { LocalStore } from '../src/lib/store'
 import { closeApps, openApp, resetBrowser, seedCrew, seedTrip, storeFor } from './helpers/app'
 
 beforeEach(resetBrowser)
@@ -783,4 +784,20 @@ it('the welcome card links to a "What we store" sheet that lists the data and ho
   expect(sheet?.open).toBe(true)
   expect(sheet?.textContent).toMatch(/Supabase/)
   expect(sheet?.textContent).toMatch(/Leave crew/)
+})
+
+it('a failed refresh shows when the board was last updated, and the next good one clears it', async () => {
+  await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  await openApp('ann')
+  const chip = () => document.querySelector('.stale')?.textContent?.trim() ?? ''
+  expect(chip()).toBe('')
+  const failing = vi.spyOn(LocalStore.prototype, 'loadCrew').mockRejectedValueOnce(new Error('no signal'))
+  document.dispatchEvent(new Event('visibilitychange'))
+  await flushPromises()
+  expect(chip()).toMatch(/^Offline · last updated \d{1,2}[:.]\d{2}/)
+  expect(document.querySelector('.stale')?.getAttribute('aria-live')).toBe('polite')
+  failing.mockRestore()
+  document.dispatchEvent(new Event('visibilitychange'))
+  await flushPromises()
+  expect(chip()).toBe('')
 })

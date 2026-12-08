@@ -52,6 +52,14 @@ const people = shallowRef<Person[]>([])
 const today = useToday()
 const trips = shallowRef<Trip[]>([])
 const loaded = ref(false)
+/** When the board last loaded, and whether the latest refresh failed: a stale board says so. */
+const lastLoadedAt = ref<Date | null>(null)
+const loadFailed = ref(false)
+const staleChip = computed(() => {
+  if (!loadFailed.value) return ''
+  const at = lastLoadedAt.value?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return at ? `Offline · last updated ${at}` : 'Offline'
+})
 const busy = ref(false)
 const toast = ref<{ text: string; error?: boolean } | null>(null)
 /** Messages for the always-mounted live region; screen readers miss text that arrives with its own element. */
@@ -197,6 +205,8 @@ async function refresh() {
     trips.value = board.trips
     const first = !loaded.value
     loaded.value = true
+    lastLoadedAt.value = new Date()
+    loadFailed.value = false
     lastLoadError = ''
     if (first) {
       await nextTick()
@@ -210,6 +220,7 @@ async function refresh() {
     }
   } catch (e) {
     // The poll retries every 30s: say each distinct failure once.
+    loadFailed.value = true
     const message = (e as Error).message
     if (message !== lastLoadError) say(`Couldn't load the crew: ${message}`, true)
     lastLoadError = message
@@ -842,6 +853,7 @@ onBeforeUnmount(() => {
               <span><i class="sw sw-fresh"><AppIcon name="snow" :size="10" /></i> Fresh snow</span>
             </div>
             </details>
+            <span class="stale" aria-live="polite">{{ staleChip }}</span>
             <span v-if="store.kind === 'local'" class="demo">Demo: saved in this browser only</span>
           </div>
           <AvailabilityTimeline

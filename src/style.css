@@ -112,6 +112,8 @@ body { overflow: hidden; }
 .board-key .legend { position: absolute; top: 100%; right: 0; z-index: 6; width: 220px; background: var(--snow-1); border: 1px solid var(--snow-3); border-radius: 8px; padding: 12px; box-shadow: 0 6px 16px #24243d24; }
 .board-key .legend span { width: 100%; padding: 3px; }
 .board-top .demo { font-size: 12px; }
+.stale { font-size: 12px; color: var(--ink-2); background: var(--snow-2); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.stale:empty { display: none; }
 .month-jump .pick-button { width: 100%; justify-content: space-between; font-size: 12px; }
 @media (max-height: 560px) { .masthead-sun { display: none; } .masthead { height: 68px; } .brand h1 img { width: 180px; } .tagline { display: none; } }
 /* Legend */
