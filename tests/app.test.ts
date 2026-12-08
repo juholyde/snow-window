@@ -851,6 +851,14 @@ it('a fresh device opening an invite is asked if it was in the crew before; the 
   expect(document.querySelector('.row.editable')).not.toBeNull()
 })
 
+it('an invite kept across a sign-in redirect is picked up on return, with no code in the link', async () => {
+  const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
+  localStorage.setItem('snow-window:pending-invite', seed.code)
+  await openApp('ann')
+  expect(text()).toContain("You're already in Pyrenees gang.")
+  expect(localStorage.getItem('snow-window:pending-invite')).toBeNull()
+})
+
 it('"Join as new" opens the usual join form', async () => {
   const seed = await seedCrew('Pyrenees gang', [{ id: 'ann', name: 'Ann' }])
   location.hash = `#join=${seed.code}`

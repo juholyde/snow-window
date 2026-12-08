@@ -33,6 +33,7 @@ import { type Forecasts, loadForecasts } from './lib/weather'
 const props = defineProps<{ store: CrewStore; authError?: string | null }>()
 
 const CREW_KEY = 'snow-window:crew'
+const PENDING_INVITE_KEY = 'snow-window:pending-invite'
 const art = `${import.meta.env.BASE_URL}art/`
 const days = eachDay(SEASON.start, SEASON.end)
 
@@ -241,11 +242,17 @@ async function start() {
     startError.value = (e as Error).message
     return
   }
-  const code = parseInvite(location.hash)
+  const code = parseInvite(location.hash) ?? localStorage.getItem(PENDING_INVITE_KEY)
+  localStorage.removeItem(PENDING_INVITE_KEY)
   if (code) {
     history.replaceState(null, '', location.pathname + location.search)
     await openInvite(code)
   }
+}
+
+/** Sign-in from an invite leaves the page (email link, Google): keep the invite so the return lands in the crew. */
+function keepInviteAcrossRedirect() {
+  if (invite.value && props.store.kind === 'shared') localStorage.setItem(PENDING_INVITE_KEY, invite.value)
 }
 
 /** Re-runs the start (a fresh session) without a page reload, then reloads the board. */
@@ -430,6 +437,7 @@ async function saveAccount(email: string) {
 
 async function signIn(email: string) {
   if (!(await act(() => props.store.signIn(email)))) return
+  keepInviteAcrossRedirect()
   accountOpen.value = false
   if (props.store.kind === 'shared') say('Check your email for the sign-in link.')
   else {
@@ -446,6 +454,7 @@ async function signIn(email: string) {
 
 async function google(mode: 'save' | 'signin') {
   // Success leaves the page for Google; only a failure comes back here.
+  keepInviteAcrossRedirect()
   await act(() => props.store.google(mode))
 }
 
