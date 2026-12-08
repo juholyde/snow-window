@@ -1,7 +1,23 @@
-import type { Trip } from './trips'
+import { type Trip, tripLabel } from './trips'
 
-export type StepKind = 'answer' | 'mark' | 'nudge' | 'suggest' | 'windows'
-export type Step = { kind: StepKind; text: string; button: string | null }
+export type StepKind = 'answer' | 'mark' | 'nudge' | 'suggest' | 'windows' | 'markOn'
+export type Step = { kind: StepKind; text: string; button: string | null; tripId?: string }
+
+export const STALE_DAYS = 3
+
+/**
+ * An open trip of mine that is ready to mark on: someone said Going, and either every member has answered
+ * or the trip was suggested over 3 days ago (responses carry no timestamp, so createdAt stands in).
+ */
+export function readyToMarkOn(trips: readonly Trip[], peopleIds: readonly string[], me: string, now: number): Trip | null {
+  const old = (t: Trip) => now - Date.parse(t.createdAt) > STALE_DAYS * 86_400_000
+  return (
+    trips.find((t) => {
+      if (t.status !== 'open' || t.proposerId !== me || !Object.values(t.responses).includes('yes')) return false
+      return peopleIds.every((id) => t.responses[id]) || old(t)
+    }) ?? null
+  )
+}
 
 export type CrewState = {
   /** People in the crew; with fewer than two the invite band owns the board. */
@@ -14,6 +30,8 @@ export type CrewState = {
   /** Whether the crew shares at least one free stretch. */
   hasWindow: boolean
   trips: readonly Pick<Trip, 'status'>[]
+  /** An open trip of mine that is ready to mark on (see readyToMarkOn). */
+  ready?: Pick<Trip, 'id' | 'title' | 'resortId' | 'start' | 'end'> | null
 }
 
 /** The one thing the crew should do next, or null when nothing needs saying. */
@@ -23,6 +41,7 @@ export function nextStep(s: CrewState): Step | null {
     return { kind: 'answer', text, button: 'Answer' }
   }
   if (s.people < 2) return null
+  if (s.ready) return { kind: 'markOn', text: `Everyone has answered ${tripLabel(s.ready)}. Mark it on?`, button: 'Mark it on', tripId: s.ready.id }
   if (!s.iMarked) return { kind: 'mark', text: 'Mark the days you are free.', button: 'Mark days' }
   if (s.trips.some((t) => t.status === 'on')) return null
   if (s.marked < 2) return { kind: 'nudge', text: 'Waiting for the others to mark their days.', button: 'Copy invite link' }

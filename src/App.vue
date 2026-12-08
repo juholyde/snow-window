@@ -19,7 +19,7 @@ import { type Day, eachDay, formatDayMonth, formatLong, todayLocal } from './lib
 import { memberBadges } from './lib/badges'
 import { useToday } from './lib/today'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
-import { type StepKind, nextStep } from './lib/nextStep'
+import { type Step, nextStep, readyToMarkOn } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
 import { inviteMessage, markNudgeMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
@@ -492,6 +492,7 @@ const step = computed(() => {
     waiting: waiting.value,
     hasWindow: bestWindows(SEASON, counts.value, marked.value).windows.length > 0,
     trips: trips.value,
+    ready: readyToMarkOn(trips.value, people.value.map((p) => p.id), me.value, Date.now()),
   }
   return nextStep(state)
 })
@@ -501,8 +502,9 @@ watch(
   (text) => text && announce(text),
 )
 
-function runStep(kind: StepKind) {
-  if (kind === 'answer') answerTrips()
+function runStep({ kind, tripId }: Step) {
+  if (kind === 'markOn' && tripId) void setStatus(tripId, me.value, 'on')
+  else if (kind === 'answer') answerTrips()
   else if (kind === 'mark') markOpen.value = true
   else if (kind === 'nudge') copyInvite()
   else if (kind === 'windows') tab.value = 'windows'
@@ -790,7 +792,7 @@ onBeforeUnmount(() => {
         <div class="board">
           <div v-if="step" class="trip-nudge">
             <span>{{ step.text }}</span>
-            <button v-if="step.button" type="button" class="primary" @click="runStep(step.kind)">{{ step.button }}</button>
+            <button v-if="step.button" type="button" class="primary" @click="runStep(step)">{{ step.button }}</button>
           </div>
           <div v-if="unmarked.length" class="unmarked">
             <span class="unmarked-names">Not marked yet: {{ unmarked.map((p) => `${p.emoji} ${p.name}`).join(', ') }}</span>

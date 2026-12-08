@@ -1,5 +1,6 @@
+import type { Trip } from '../src/lib/trips'
 import { describe, expect, it } from 'vitest'
-import { type CrewState, nextStep } from '../src/lib/nextStep'
+import { type CrewState, nextStep, readyToMarkOn } from '../src/lib/nextStep'
 
 const state = (over: Partial<CrewState> = {}): CrewState => ({
   people: 3,
@@ -37,5 +38,36 @@ describe('nextStep', () => {
 
   it('leaves a one-person crew to the invite band', () => {
     expect(kind({ people: 1, marked: 0, iMarked: false })).toBeNull()
+  })
+})
+
+describe('readyToMarkOn', () => {
+  const NOW = Date.parse('2026-12-10T12:00:00Z')
+  const trip = (over: Partial<Trip> = {}) =>
+    ({ id: 't1', proposerId: 'a', resortId: 'cerler', start: '2027-02-13', end: '2027-02-14', title: 'Cerler 13-14 Feb', status: 'open', createdAt: '2026-12-10T00:00:00Z', responses: {}, ...over }) as Trip
+  const ready = (t: Trip, me = 'a') => readyToMarkOn([t], ['a', 'b'], me, NOW)
+
+  it('is ready once everyone answered and someone is going', () => {
+    expect(ready(trip({ responses: { a: 'yes', b: 'maybe' } }))?.id).toBe('t1')
+    expect(ready(trip({ responses: { a: 'yes' } }))).toBeNull()
+    expect(ready(trip({ responses: { a: 'no', b: 'no' } }))).toBeNull()
+  })
+
+  it('is ready when an unanswered trip is over 3 days old', () => {
+    const old = '2026-12-06T00:00:00Z'
+    expect(ready(trip({ createdAt: old, responses: { a: 'yes' } }))?.id).toBe('t1')
+    expect(ready(trip({ createdAt: old }))).toBeNull()
+  })
+
+  it('shows only to the proposer, only for open trips', () => {
+    const t = trip({ responses: { a: 'yes', b: 'yes' } })
+    expect(ready(t, 'b')).toBeNull()
+    expect(ready({ ...t, status: 'on' })).toBeNull()
+    expect(ready({ ...t, status: 'cancelled' })).toBeNull()
+  })
+
+  it('becomes the next step with a mark-on button', () => {
+    const step = nextStep(state({ trips: [{ status: 'open' }], ready: trip() }))
+    expect(step).toMatchObject({ kind: 'markOn', button: 'Mark it on', tripId: 't1', text: 'Everyone has answered Cerler 13-14 Feb. Mark it on?' })
   })
 })
