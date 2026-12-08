@@ -14,7 +14,7 @@ onErrorCaptured((err) => {
 <template>
   <section v-if="broken" class="crash-card" role="alert">
     <h2>Something broke</h2>
-    <p>Something broke on this screen. Reload to try again; your marked days are saved.</p>
+    <p>This screen hit an error. Reload to try again; your marked days are saved.</p>
     <button type="button" class="primary" @click="reload">Reload</button>
   </section>
   <slot v-else />
