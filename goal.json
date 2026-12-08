@@ -1223,7 +1223,7 @@
       "id": "t83",
       "title": "List who has not marked days yet, with a copy-nudge",
       "kind": "labour",
-      "status": "doing",
+      "status": "done",
       "importance": 5,
       "size": "S",
       "flavour": [
@@ -1231,7 +1231,8 @@
       ],
       "why": "nextStep.ts only says Waiting for the others; with 8 invited and 3 marked nobody sees who is missing or what to say. The t42 nudge covers trip answers, not marking days.",
       "doneWhen": "The Board lists crew members with no marked days (name and emoji) and a button copies a WhatsApp message naming them with the invite link; a component test covers none, some and all marked",
-      "notes": "From /goal research 2026-12-08."
+      "notes": "From /goal research 2026-12-08.",
+      "result": "Board shows Not marked yet: names, with Copy nudge (markNudgeMessage in share.ts) when 2+ people and someone has no days (8a4dd7a rebased)."
     },
     {
       "id": "t84",
@@ -1252,7 +1253,7 @@
       "id": "t85",
       "title": "Tell the proposer when a trip is ready to mark on",
       "kind": "labour",
-      "status": "todo",
+      "status": "doing",
       "importance": 4,
       "size": "S",
       "flavour": [
@@ -1419,7 +1420,7 @@
       "notes": "From /goal research 2026-12-08. Needs a live migration push, so it waits for Juho's go."
     }
   ],
-  "next": "t83",
+  "next": "t85",
   "questions": [
     {
       "question": "Season range",
