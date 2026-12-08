@@ -31,3 +31,8 @@ export function nudgeMessage(trip: Trip, waiting: readonly Person[], crewUrl: st
   const when = trip.start === trip.end ? formatLong(trip.start) : `${formatLong(trip.start)} – ${formatLong(trip.end)}`
   return `${names(waiting)}: can you answer the ${tripLabel(trip)} trip (${when})? Going / Maybe / Can't here: ${crewUrl}`
 }
+
+/** A nudge for the people who have not marked any days yet, to paste into the crew chat. */
+export function markNudgeMessage(unmarked: readonly Person[], crewUrl: string): string {
+  return `${names(unmarked)}: can you mark the days you can ski? We'll find the dates that work: ${crewUrl}`
+}

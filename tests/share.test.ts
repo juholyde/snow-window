@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inviteMessage, nudgeMessage, tripSummary } from '../src/lib/share'
+import { inviteMessage, markNudgeMessage, nudgeMessage, tripSummary } from '../src/lib/share'
 import { cardFilename, cardLayout } from '../src/lib/shareCard'
 import type { Trip } from '../src/lib/trips'
 
@@ -71,5 +71,13 @@ describe('nudge message', () => {
   it('falls back to the resort name and a single day', () => {
     const m = nudgeMessage(trip({ start: '2027-01-02', end: '2027-01-02' }), [people[2]] as typeof people, URL)
     expect(m).toContain('Cerler trip (Sat 2 Jan)')
+  })
+})
+
+describe('mark nudge message', () => {
+  it('names who has not marked and ends with the link', () => {
+    const m = markNudgeMessage([people[1], people[2]] as typeof people, URL)
+    expect(m.startsWith('⛷️ Bo, 🎿 Cy: can you mark the days')).toBe(true)
+    expect(m.endsWith(URL)).toBe(true)
   })
 })

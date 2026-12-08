@@ -21,7 +21,7 @@ import { useToday } from './lib/today'
 import { bestWindows, countByDay, markDay, type Person, type TripWindow } from './lib/overlap'
 import { type StepKind, nextStep } from './lib/nextStep'
 import { MAX_PEOPLE } from './lib/rules'
-import { inviteMessage } from './lib/share'
+import { inviteMessage, markNudgeMessage } from './lib/share'
 import { type Range, span } from './lib/selection'
 import { type Crew, type CrewPreview, type CrewStore, inviteLink, parseInvite, type Session, storeError } from './lib/store'
 import { createUndoSlot, type Undoable } from './lib/undoSlot'
@@ -339,6 +339,18 @@ async function copyInvite() {
     say('Invite message copied. Anyone who opens it can join the crew.')
   } catch {
     window.prompt('Copy this invite message:', inviteMessage(crew.value.name, link))
+  }
+}
+
+const unmarked = computed(() => (people.value.length >= 2 ? people.value.filter((p) => !p.days.length) : []))
+
+async function copyMarkNudge() {
+  const text = markNudgeMessage(unmarked.value, crewUrl.value)
+  try {
+    await navigator.clipboard.writeText(text)
+    say('Nudge copied. Paste it in the crew chat.')
+  } catch {
+    window.prompt('Copy this nudge:', text)
   }
 }
 
@@ -779,6 +791,10 @@ onBeforeUnmount(() => {
           <div v-if="step" class="trip-nudge">
             <span>{{ step.text }}</span>
             <button v-if="step.button" type="button" class="primary" @click="runStep(step.kind)">{{ step.button }}</button>
+          </div>
+          <div v-if="unmarked.length" class="unmarked">
+            <span class="unmarked-names">Not marked yet: {{ unmarked.map((p) => `${p.emoji} ${p.name}`).join(', ') }}</span>
+            <button type="button" class="ghost" @click="copyMarkNudge"><AppIcon name="copy" :size="15" /> Copy nudge</button>
           </div>
           <!-- A near trip's companion stays up under the strip: a next step elsewhere must not hide it. -->
           <TripCompanion

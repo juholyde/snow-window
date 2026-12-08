@@ -270,6 +270,36 @@ it('Copy nudge names the people who have not answered, and is hidden when only I
   expect(buttonNamed(/Copy nudge/)).toBeUndefined()
 })
 
+it('the board lists who has not marked days, copies a nudge, and hides when all have marked', async () => {
+  const written: string[] = []
+  vi.stubGlobal('navigator', { clipboard: { writeText: async (t: string) => void written.push(t) } })
+  const days = ['2026-12-05']
+  const seed = await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days },
+    { id: 'ben', name: 'Ben' },
+    { id: 'cy', name: 'Cy' },
+  ])
+  await openApp('ann')
+  const list = () => document.querySelector('.unmarked')
+  expect(list()?.textContent).toContain('Ben')
+  expect(list()?.textContent).toContain('Cy')
+  expect(list()?.textContent).not.toContain('Ann')
+  await click(buttonNamed(/Copy nudge/))
+  expect(written[0]).toContain('Ben')
+  expect(written[0]).toContain('Cy')
+  expect(written[0]).not.toContain('Ann')
+  expect(written[0]).toContain(seed.code)
+
+  closeApps()
+  resetBrowser()
+  await seedCrew('Pyrenees gang', [
+    { id: 'ann', name: 'Ann', days },
+    { id: 'ben', name: 'Ben', days },
+  ])
+  await openApp('ann')
+  expect(list()).toBeNull()
+})
+
 it('one person offers a car and another takes a seat, then a full car stays full', async () => {
   const seed = await seedCrew('Pyrenees gang', [
     { id: 'ann', name: 'Ann', days: ['2026-12-05'] },
