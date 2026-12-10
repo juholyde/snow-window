@@ -1443,6 +1443,16 @@
       "why": "The What we store notice (t90) can only say ask the owner: there is no way to delete your profile or sign-in yourself, and the crew is in the EU.",
       "doneWhen": "A security-definer function deletes the caller's profile, memberships and rows (and the auth user, or documents why not), a Delete my data button in the account dialog asks to confirm and calls it, migration and app tests cover it; Juho pushes the migration",
       "notes": "Follow-up from t90. Needs a live migration push."
+    },
+    {
+      "id": "t98",
+      "title": "Stop duplicate stays when the same STAY lines are pasted twice",
+      "kind": "labour",
+      "status": "todo",
+      "importance": 2,
+      "size": "S",
+      "why": "Found in the t17 live test (Open tasks, 15b1eced, 2026-11-28) and noted only in t17; handed off by the chat-loop sweep 2026-12-10.",
+      "doneWhen": "Pasting the same STAY lines twice leaves one stay per line, with a test."
     }
   ],
   "next": "t64",
